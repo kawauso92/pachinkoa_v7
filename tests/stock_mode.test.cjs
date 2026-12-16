@@ -74,7 +74,7 @@ const chips = ['自分', '代1'].map(name => ({textContent:name, selected:false,
 chips.forEach(chip => { chip.classList.owner = chip; });
 context.document.querySelectorAll = () => chips;
 context.document.querySelector = () => chips.find(chip => chip.selected) || null;
-context.localStorage.getItem = key => key === 'pachinkoLog_v5' ? JSON.stringify({uchi:'ノリうち'}) : null;
+context.localStorage.getItem = key => key === 'pachinkoLog_v8' ? JSON.stringify({uchi:'ノリうち'}) : null;
 vm.runInContext('updateRotationModeUI=()=>{}; renderRotSegments=()=>{}; updateInvestBallBadge=()=>{}; updateStockClampNote=()=>{}; getRuikeiData=()=>({rewardVersion:1}); updateHeader=()=>{}; updateTrialMode=()=>{}', context);
 vm.runInContext('loadData()', context);
 assert.equal(vm.runInContext('S.noriuchi', context), true);

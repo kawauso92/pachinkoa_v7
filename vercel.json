@@ -1,6 +1,6 @@
 {
   "$schema": "https://openapi.vercel.sh/vercel.json",
-  "buildCommand": "mkdir -p dist && cp index.html dist/",
+  "buildCommand": "mkdir -p dist && cp -r index.html cash.js v8.js meter.js keypad.js v8.css meter.css keypad.css assets dist/",
   "outputDirectory": "dist",
   "headers": [
     {

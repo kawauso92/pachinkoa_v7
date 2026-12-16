@@ -86,7 +86,7 @@ assert.equal(serializeUndoHistory(null), '');
 assert.ok(html.includes('id="undoBtn"'));
 assert.ok(/id="undoBtn"[^>]*aria-disabled="true"/.test(html), '履歴が空のときは押せない見た目');
 assert.ok(html.indexOf('id="undoBtn"') < html.indexOf('id="refreshBtn"'), '「更新」の左に「戻す」');
-assert.ok(html.includes("const UNDO_KEY = 'draft_undo_v1'"), '履歴は別キーに保存');
+assert.ok(html.includes("const UNDO_KEY = 'draft_undo_v8'"), '履歴は別キーに保存');
 assert.ok(html.includes('function applyDataToScreen'), 'loadData の中身を切り出して使う');
 assert.ok(html.includes('clearUndoHistory(); // 送信前に戻して二重送信するのを防ぐ'));
 assert.ok(html.includes('clearUndoHistory(); // 元に戻すの履歴も消す'));

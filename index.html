@@ -527,8 +527,11 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 .sw-state.on{color:var(--fg);}
 .switch[aria-disabled="true"]{opacity:.4;pointer-events:none;}
 </style>
+<link rel="stylesheet" href="meter.css">
+<link rel="stylesheet" href="v8.css">
+<link rel="stylesheet" href="keypad.css">
 </head>
-<body>
+<body data-skin="mako"><div class="v-wall"></div>
 <div class="app">
 <div class="save-indicator" id="saveIndicator" aria-live="polite">保存</div>
 <div class="save-indicator" id="undoIndicator" aria-live="polite">1つ前に戻しました</div>
@@ -551,6 +554,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <div id="main-body" style="display:none;">
 
     <!-- 1. 期待時給（レース＝台枠の光とランプ／計器盤＝2本針のメーター。DOMは共通） -->
+    <div id="v-meter" class="rich"><section class="mako gold"></section><section class="rail"></section><section class="eva"></section></div>
     <section class="meter" id="kitai-meter" aria-label="期待時給">
       <div class="stage" id="kitai-stage">
         <div class="kitai-head"><span>期待時給（実力・持ち玉100%）</span><span class="tier" id="kpi-kitai-sub">—</span></div>
@@ -639,7 +643,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       </span></h2>
       <div class="inputs" id="simple-rot-inputs">
         <div class="field"><label for="in-rot-start">開始回転</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-rot-start" oninput="recalc();save()"></div>
-        <div class="field"><label for="in-rot-end">終了回転</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-rot-end" oninput="recalc();save()"></div>
+        <div class="field"><label for="in-rot-end">現在回転</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-rot-end" oninput="recalc();save()"></div>
       </div>
       <div id="segment-rot-panel" style="display:none;">
         <div class="note" style="display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 52px;gap:8px;margin-bottom:6px;"><span>開始・時短抜け</span><span>終了・当たり</span><span></span></div>
@@ -654,15 +658,17 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <section class="group" id="section-money" aria-label="収支の入力">
       <h2>収支入力</h2>
       <!-- 台帳に記録がない店では、貯玉のかたまりをここ（一番上）へ移す -->
+      <button type="button" id="v-cash-open" hidden>途中換金</button>
       <div id="stock-block-top"></div>
       <div class="inputs">
         <div class="field calc-field" id="invest-ball-field">
-          <label for="in-invest-ball">投資玉数 <span id="invest-ball-badge" class="badge-auto">自動</span></label>
+          <label for="in-invest-ball">使用玉数 <span id="invest-ball-badge" class="badge-auto">自動</span></label>
           <div class="calc-view" id="invest-ball-view">
             <span class="num calc-v" id="invest-ball-disp">—</span>
             <span class="calc-src" id="invest-ball-src">開始時貯玉と投資終了時貯玉から出します</span>
           </div>
-          <input class="n" type="number" inputmode="numeric" placeholder="0" id="in-invest-ball" oninput="onInvestBallInput()" hidden>
+          <input class="n" type="number" inputmode="numeric" placeholder="0" id="in-invest-ball" min="0" oninput="onInvestBallInput()">
+          <div class="v-steps"><button type="button" data-inc="-125">−125</button><button type="button" data-inc="125">＋125</button></div>
           <button type="button" class="link-btn" id="invest-ball-mode" onclick="toggleInvestBallManual()">手で入れる</button>
         </div>
         <div class="field" id="invest-field"><label for="in-invest">投資金額</label><div class="yen"><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-invest" oninput="recalc();save()"></div></div>
@@ -676,7 +682,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
         <p class="stock-first" id="stock-first-note" hidden>この店は台帳に記録がありません。開始時貯玉を入れてください（貯玉がなければ0）。</p>
         <div class="inputs">
           <div class="field"><label for="in-stock-card">貯玉カード</label><input type="text" id="in-stock-card" list="stock-card-options" maxlength="80" placeholder="打ち手のカード" oninput="onStockCardInput()"><datalist id="stock-card-options"></datalist></div>
-          <div class="field" id="stock-start-field"><label for="in-stock-start">開始時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-start" oninput="onStockInput(true)"></div>
+          <div class="field" id="stock-start-field"><label for="in-stock-start">開始時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-start" readonly oninput="onStockInput(true)"></div>
         </div>
         <div class="ledger-line" id="ledger-line">
           <span class="stock-balance-note" id="stock-balance-note"></span>
@@ -802,6 +808,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 
 <!-- ===== 設定 ===== -->
 <div class="tab-content" id="tab-setting">
+  <div class="v-choice" id="v-setting"><button>今日の台</button><button>清算</button><button>表示設定</button></div>
   <section class="group" aria-label="今日の台">
     <h2>今日の台</h2>
     <div class="rows">
@@ -812,6 +819,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
         <label class="row-label" for="in-kishu">機種</label>
         <span class="row-ctl row-ctl-stack">
           <select id="in-maker-filter" aria-label="メーカー絞り込み" onchange="onMakerFilterChange()"><option value="">全メーカー</option></select>
+          <input id="v-find" type="search" placeholder="機種名で検索" aria-label="機種名で検索">
           <select id="in-kishu" onchange="onKishuChange()"><option value="">選択してください</option></select>
         </span>
       </div>
@@ -853,7 +861,12 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <button type="button" class="seisan-clear" id="seisan-clear-btn" onclick="clearSeisan()">清算をクリア</button>
   </section>
 
-  <section class="group" aria-label="画面">
+  <section class="group" id="v-display"><h2>スキン</h2>
+    <div class="v-choice" id="v-skins"><button>FF7</button><button>スターレイル</button><button>操縦席</button></div>
+    <div class="v-choice" id="v-photos"><button>教会</button><button>草原</button><button>ライフストリーム</button></div>
+    <label id="v-opacity">背景の濃さ <input type="range" min="0" max="85" value="55"><output>55%</output></label>
+    </section>
+    <section class="group" aria-label="画面" id="v-old">
     <h2>画面</h2>
     <div class="rows">
       <div class="row"><span class="row-label">見た目</span><span class="row-ctl"><span class="seg" id="theme-seg">
@@ -872,7 +885,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     </div>
   </section>
 
-  <button class="send" id="send-btn">記録を送信</button>
+  <button class="send" id="send-btn">記録を確認する</button>
 
   <section class="group" aria-label="期待時給の段階">
     <h2>期待時給の段階<span>円/時以上</span></h2>
@@ -1080,7 +1093,7 @@ const S = {
   hits: [],
   rotationMode: 'simple',
   rotSegments: [],
-  investBallSource: null, // 'stock'=開始/終了貯玉から自動計算, 'direct'=投資玉数を直接入力
+  investBallSource: 'direct', // 'stock'=開始/終了貯玉から自動計算, 'direct'=投資玉数を直接入力
   noriuchi: false,
   stockCardManual: false,
   stockStartAuto: false,
@@ -1168,15 +1181,12 @@ function updateStockClampNote() {
   ) ? 'block' : 'none';
 }
 
-// 貯玉欄の編集時：両方入力されていれば投資玉数へ差を反映（最後に編集した方を優先）
+// 台帳の残高が変わっても使用玉数の入力は保持する
 function onStockInput(startEdited) {
   if (startEdited) S.stockStartAuto = false;
-  S.investBallSource = 'stock';
-  const diff = calcInvestBallFromStock(
-    document.getElementById('in-stock-start').value,
-    document.getElementById('in-stock-end').value
-  );
-  if (diff !== null) document.getElementById('in-invest-ball').value = diff;
+  S.investBallSource = 'direct';
+
+  document.getElementById('in-stock-end').value = "";
   updateInvestBallBadge();
   updateStockClampNote();
   recalc();
@@ -1413,6 +1423,7 @@ function placeStockBlock(firstVisit) {
   else if (block.parentNode !== sec) sec.appendChild(block);
   const note = document.getElementById('stock-first-note');
   if (note) note.hidden = !firstVisit;
+  document.getElementById('in-stock-start').readOnly = !firstVisit;
   const btn = document.getElementById('stock-from-ledger-btn');
   if (btn) btn.hidden = !!firstVisit;
   updateRequiredMarks();
@@ -1476,7 +1487,7 @@ window.addEventListener('DOMContentLoaded', async () => {
   // 清算計算機の入力は通信を待たずに先に戻す（保存は別キー）
   loadSeisan();
   // キャッシュがあれば即座に表示
-  const cache = localStorage.getItem('masters_cache');
+  const cache = localStorage.getItem('masters_cache_v8') || localStorage.getItem('masters_cache');
   if (cache) {
     try {
       const d = JSON.parse(cache);
@@ -1510,8 +1521,12 @@ window.addEventListener('DOMContentLoaded', async () => {
         if (s) { S.shop = s; document.getElementById('in-shop').value = savedShop; }
       }
       if (savedKishu) {
-        const k = KISHU.find(x => x.name === savedKishu);
-        if (k) { S.kishu = k; document.getElementById('in-kishu').value = savedKishu; }
+        const k = findKishuByName(savedKishu, KISHU);
+        if (k) {
+          S.kishu = k;
+          const options = getKishuOptions();
+          document.getElementById('in-kishu').value = resolveKishuOptionValue(savedKishu, options);
+        }
       }
       // 打ち手チップ選択を復元（rebuild でリセットされたため再適用）
       if (savedUchi) {
@@ -1521,6 +1536,8 @@ window.addEventListener('DOMContentLoaded', async () => {
         updateNoriuchiMode();
       }
       setDefaultStockCard(false);
+      if(S.shop)document.getElementById('disp-kankin').textContent=shopRateLabel(S.shop);
+      updateHeader();updateTrialMode();updateGuard();recalc();
       loadStockBalances();
     });
   } else {
@@ -1577,12 +1594,12 @@ async function loadMasters() {
       SHOPS = data.shops  || [];
       KISHU = data.kishus || [];
       UCHI  = data.uchis  || [{name:'自分',type:'owner'}];
-      localStorage.setItem('masters_cache', JSON.stringify({
+      localStorage.setItem('masters_cache_v8', JSON.stringify({
         shops: SHOPS, kishus: KISHU, uchis: UCHI
       }));
     }
   } catch(e) {
-    const cache = localStorage.getItem('masters_cache');
+    const cache = localStorage.getItem('masters_cache_v8') || localStorage.getItem('masters_cache');
     if (cache) {
       try {
         const d = JSON.parse(cache);
@@ -1750,10 +1767,14 @@ function autoGrowMemo() {
 // カスタムダイアログ（confirm/alertの代替）
 // =============================================
 function showDialog(msg, onOk, okLabel, isAlert) {
-  document.getElementById('dialog-msg').textContent = msg;
+
+  document.getElementById('dialog-msg').textContent = !isAlert && msg.includes('【送信確認】') ? msg.split('\n').filter(line => !/^(収支|仕事量|差玉)：|^【送信確認】|^送信しますか|^$/.test(line)).join('\n') : msg;
+  if (typeof window!=='undefined' && window.resultDialog) window.resultDialog(msg,isAlert);
   const okBtn = document.getElementById('dialog-ok');
   const cancelBtn = document.getElementById('dialog-cancel');
-  okBtn.textContent = okLabel || '実行';
+  const result = !isAlert && msg.includes('【送信確認】');
+  okBtn.textContent = result ? '記録を送信' : okLabel || '実行';
+  cancelBtn.textContent = result ? '修正する' : 'キャンセル';
   cancelBtn.style.display = isAlert ? 'none' : '';
   document.getElementById('dialogModal').classList.add('show');
   okBtn.onclick = () => {
@@ -1776,7 +1797,7 @@ function renderMachineSpeed() {
   const valEl = document.getElementById('jisoku-actual');
   const lineEl = document.getElementById('jisoku-line');
   if (!valEl || !lineEl) return;
-  const k = S.kishu ? (KISHU.find(x => x.name === S.kishu.name) || S.kishu) : null;
+  const k = S.kishu ? (findKishuByName(S.kishu.name, KISHU) || S.kishu) : null;
   const has = k && Number(k.jisokuActual) > 0;
   valEl.textContent = has ? Math.round(k.jisokuActual) + '回' : '記録なし';
   lineEl.hidden = !has;
@@ -1828,7 +1849,7 @@ function onShopChange() {
   beginUndo(); // 変更前の状態を控える
   const name = document.getElementById('in-shop').value;
   S.shop = SHOPS.find(s=>s.name===name) || null;
-  document.getElementById('disp-kankin').textContent = S.shop ? S.shop.kokan+'玉交換' : '—';
+  document.getElementById('disp-kankin').textContent = S.shop ? shopRateLabel(S.shop) : '—';
   S.stockCardManual = false;
   setDefaultStockCard(true);
   loadStockBalances(true);
@@ -1842,6 +1863,77 @@ function onShopChange() {
 // =============================================
 // 機種セレクト（メーカーフィルタ付き）
 // =============================================
+// ==== 機種候補の純関数（ここから） ====
+const TRIAL_KISHU_LABEL = '試し打ち';
+const TRIAL_KISHU_NAMES = ['試し打ち', '試しうち'];
+function isTrialKishuName(name) {
+  return TRIAL_KISHU_NAMES.includes(name);
+}
+function isTrialKishu(kishu) {
+  return !!kishu && isTrialKishuName(kishu.name);
+}
+function kishuDisplayName(kishu) {
+  if (typeof kishu === 'string') return isTrialKishuName(kishu) ? TRIAL_KISHU_LABEL : kishu;
+  if (isTrialKishu(kishu)) return TRIAL_KISHU_LABEL;
+  return kishu && kishu.name ? kishu.name : '';
+}
+// 試し打ち／試しうちの両表記を同じ候補として扱い、実在するマスタだけを使う。
+function findTrialKishu(list) {
+  const arr = Array.isArray(list) ? list : [];
+  return arr.find(k => k && k.name === '試し打ち') || arr.find(k => k && k.name === '試しうち') || null;
+}
+function findKishuByName(name, list) {
+  if (!name) return null;
+  const arr = Array.isArray(list) ? list : [];
+  if (isTrialKishuName(name)) return findTrialKishu(arr);
+  return arr.find(k => k && k.name === name) || null;
+}
+// 試し打ちは全メーカー・各メーカーとも先頭に1件だけ。通常機種は元の順序と絞り込みを保つ。
+function buildKishuOptions(list, makerFilter) {
+  const arr = Array.isArray(list) ? list : [];
+  const filter = makerFilter || '';
+  const trial = findTrialKishu(arr);
+  const options = [];
+  if (trial) options.push({ value: trial.name, label: TRIAL_KISHU_LABEL, kishu: trial, trial: true });
+  arr.forEach(k => {
+    if (!k || !k.name || isTrialKishu(k)) return;
+    if (filter && k.maker !== filter) return;
+    options.push({ value: k.name, label: k.name, kishu: k, trial: false });
+  });
+  return options;
+}
+// 保存値がどちらの表記でも、存在する試し打ち候補の値へ寄せる。
+function resolveKishuOptionValue(name, options) {
+  if (!name) return '';
+  const opts = Array.isArray(options) ? options : [];
+  const direct = opts.find(o => o.value === name);
+  if (direct) return direct.value;
+  if (isTrialKishuName(name)) {
+    const trial = opts.find(o => o.trial);
+    if (trial) return trial.value;
+  }
+  return '';
+}
+// ==== 機種候補の純関数（ここまで） ====
+
+function getKishuOptions() {
+  const makerSel = document.getElementById('in-maker-filter');
+  const makerFilter = makerSel ? makerSel.value : '';
+  return buildKishuOptions(KISHU, makerFilter);
+}
+
+function renderKishuOptions(sel, options, selectedValue) {
+  if (!sel) return;
+  sel.innerHTML = '<option value="">選択してください</option>';
+  options.forEach(o => {
+    const opt = document.createElement('option');
+    opt.value = o.value;
+    opt.textContent = o.label;
+    sel.appendChild(opt);
+  });
+  sel.value = resolveKishuOptionValue(selectedValue, options);
+}
+
 function buildKishuSelect() {
   // ① メーカーフィルタ選択肢を再構築（現在値を保持）
   const makerSel = document.getElementById('in-maker-filter');
@@ -1852,37 +1944,20 @@ function buildKishuSelect() {
       makers.map(m => `<option value="${m}"${m === prevMaker ? ' selected' : ''}>${m}</option>`).join('');
   }
 
-  // ② 機種リスト（メーカーフィルタ適用）を再構築（現在値を保持）
-  const makerFilter = makerSel ? makerSel.value : '';
-  const filtered    = makerFilter ? KISHU.filter(k => k.maker === makerFilter) : KISHU;
-  const sel         = document.getElementById('in-kishu');
-  const prevKishu   = sel.value;
-  sel.innerHTML = '<option value="">選択してください</option>';
-  filtered.forEach(k => {
-    const o = document.createElement('option');
-    o.value = k.name;
-    o.textContent = k.name;
-    sel.appendChild(o);
-  });
-  // フィルタ後もリストに存在するなら選択を復元
-  if (prevKishu && filtered.some(k => k.name === prevKishu)) sel.value = prevKishu;
+  // ② 機種リスト（メーカーフィルタ適用）を再構築（現在値を保持。未選択なら自動選択しない）
+  const sel       = document.getElementById('in-kishu');
+  const prevKishu = sel.value;
+  const options   = getKishuOptions();
+  renderKishuOptions(sel, options, prevKishu);
 }
 
 function onMakerFilterChange() {
   beginUndo(); // 変更前の状態を控える（機種の絞り込み。保存内容が変わるのは機種を選んだとき）
   // メーカー切替 → 機種リスト再構築 + 機種選択リセット
-  const makerSel   = document.getElementById('in-maker-filter');
-  const makerFilter = makerSel ? makerSel.value : '';
-  const filtered    = makerFilter ? KISHU.filter(k => k.maker === makerFilter) : KISHU;
-  const sel         = document.getElementById('in-kishu');
-  sel.innerHTML = '<option value="">選択してください</option>';
-  filtered.forEach(k => {
-    const o = document.createElement('option');
-    o.value = k.name;
-    o.textContent = k.name;
-    sel.appendChild(o);
-  });
-  // 機種選択をリセット
+  const sel     = document.getElementById('in-kishu');
+  const options = getKishuOptions();
+  renderKishuOptions(sel, options, '');
+  // 機種選択をリセット（未選択を維持し、自動選択しない）
   S.kishu = null;
   sel.value = '';
   updateHeader();
@@ -1896,7 +1971,7 @@ function onMakerFilterChange() {
 function onKishuChange() {
   beginUndo(); // 変更前の状態を控える
   const name = document.getElementById('in-kishu').value;
-  S.kishu = KISHU.find(k=>k.name===name) || null;
+  S.kishu = findKishuByName(name, KISHU);
   updateHeader();
   updateGuard();
   updateTrialMode();
@@ -1907,10 +1982,10 @@ function onKishuChange() {
 }
 
 // =============================================
-// 試しうちモード：回転数・時間入力欄を非表示
+// 試し打ちモード：回転数・時間入力欄を非表示
 // =============================================
 function updateTrialMode() {
-  const isTrial = S.kishu && S.kishu.name === '試しうち';
+  const isTrial = isTrialKishu(S.kishu);
   const rotEl   = document.getElementById('section-rotation');
   const tsEl    = document.getElementById('time-start-group');
   const teEl    = document.getElementById('time-end-group');
@@ -2095,7 +2170,7 @@ function serializeSeisanValues(values) {
 // ==== 清算の保存 純関数（ここまで） ====
 
 // ==== 下書きの履歴 純関数（ここから） ====
-// 元に戻す用の履歴。下書き（'pachinkoLog_v5' の中身＋清算の値）を1つの値にまとめて積む。
+// 元に戻す用の履歴。下書き（'pachinkoLog_v8' の中身＋清算の値）を1つの値にまとめて積む。
 const UNDO_MAX = 30;
 
 // JSON文字列を読む。壊れていれば null。
@@ -2150,7 +2225,7 @@ function serializeUndoHistory(history) {
 }
 // ==== 下書きの履歴 純関数（ここまで） ====
 
-// 清算計算機の入力：保存キー（'pachinkoLog_v5' とは別に持つ）
+// 清算計算機の入力：保存キー（'pachinkoLog_v8' とは別に持つ）
 const SEISAN_KEY = 'seisan_v1';
 
 // DOM から値を読み取って保存する（入力のたびに呼ぶ）
@@ -2186,7 +2261,7 @@ function clearSeisan() {
 // 変更の前に beginUndo() で「変更前の状態」を控え、区切りで commitUndo() して1件積む。
 // 区切り＝欄から離れたとき（change/blur）か、最後の入力から1.5秒後。
 // =============================================
-const UNDO_KEY = 'draft_undo_v1';
+const UNDO_KEY = 'draft_undo_v8';
 const UNDO_DELAY = 1500; // 入力が続く間はまとめる（ミリ秒）
 let undoHistory = [];
 let undoPending = null; // 入力中の区切りの「変更前の状態」（snapshotKey の文字列）
@@ -2195,7 +2270,7 @@ let undoTimer = null;
 // いまの下書き（localStorage の内容）を1つの値にする
 function currentDraftSnapshot() {
   let pachinkoRaw = null, seisanRaw = null;
-  try { pachinkoRaw = localStorage.getItem('pachinkoLog_v5'); } catch(e) {}
+  try { pachinkoRaw = localStorage.getItem('pachinkoLog_v8'); } catch(e) {}
   try { seisanRaw = localStorage.getItem(SEISAN_KEY); } catch(e) {}
   return buildDraftSnapshot(pachinkoRaw, seisanRaw);
 }
@@ -2256,7 +2331,7 @@ function restoreDraftSnapshot(snapshot) {
   if (!snapshot || typeof snapshot !== 'object') return;
   const d = snapshot.pachinko;
   if (d && typeof d === 'object') {
-    try { localStorage.setItem('pachinkoLog_v5', JSON.stringify(d)); } catch(e) {}
+    try { localStorage.setItem('pachinkoLog_v8', JSON.stringify(d)); } catch(e) {}
     // 「無い」状態にも戻せるように、店・機種は先に空にする
     if (!d.shop) {
       S.shop = null;
@@ -2427,7 +2502,7 @@ function updateHeader() {
   const daibanEl = document.getElementById('in-daiban');
   const parts = [
     S.shop ? S.shop.name : '店未選択',
-    S.kishu ? S.kishu.name : '機種未選択',
+    S.kishu ? kishuDisplayName(S.kishu) : '機種未選択',
     uchi,
   ];
   if (daibanEl && daibanEl.value) parts.push(daibanEl.value + '番');
@@ -2451,7 +2526,7 @@ function closeModal() {
 function buildRoundInputs() {
   const grid = document.getElementById('round-input-grid');
   grid.innerHTML = '';
-  document.getElementById('modal-subtitle').textContent = S.kishu.name + ' — ラウンド別回数を入力';
+  document.getElementById('modal-subtitle').textContent = kishuDisplayName(S.kishu) + ' — ラウンド別回数を入力';
   document.getElementById('modal-balls').value = '';
   S.kishu.rounds.forEach(r => {
     const item = document.createElement('div');
@@ -2585,6 +2660,12 @@ function setRatio(val) {
 }
 
 // ==== 期待時給の純関数（ここから）
+function effectiveRate(shop) {
+  return Number(shop.kokan) / (1 - Number(shop.feePct || 0) / 100);
+}
+function shopRateLabel(shop) {
+  return shop.kokan+'玉' + (Number(shop.feePct) ? ' ／ 手数料 '+shop.feePct+'% ／ 実質 '+effectiveRate(shop).toFixed(3)+'玉' : '交換');
+}
 function getExpectedCostPerBall(kokan, ratio) {
   const kankin = 100 / kokan;
   return (kankin * ratio) + (4 * (1 - ratio));
@@ -2740,7 +2821,7 @@ function recalc() {
   const tEnd       = document.getElementById('in-time-end').value;
   const hitStart   = parseInt(document.getElementById('in-hit-start').value)     || 0;
   const nodama     = parseInt(document.getElementById('in-hit-nodama').value)    || 0;
-  const kokan      = S.shop.kokan;
+  const kokan      = effectiveRate(S.shop);
   const k          = S.kishu;
   const ratio      = S.ratio / 100;
 
@@ -2794,8 +2875,8 @@ function recalc() {
   // データ表示当たり数
   const dataHitCount = hitStart + todayHits + nodama;
 
-  // 試しうちモードフラグ
-  const isTrial = k.name === '試しうち';
+  // 試し打ちモードフラグ（「試し打ち」「試しうち」を同じ扱い）
+  const isTrial = isTrialKishu(k);
 
   // 回転率（試しうちは計算しない）
   let kaitenRitsu = null;
@@ -2926,7 +3007,8 @@ function recalc() {
   const date       = document.getElementById('in-date').value;
   const isJibun    = (uchi === '自分');
   const isNoriuchi = S.noriuchi;
-  const isDaichi   = !isJibun && !isNoriuchi; // 代打ち（累積管理対象）
+  const isDaichi   = !isJibun && !isNoriuchi;
+  if(typeof window!=='undefined' && window.syncCashButton)window.syncCashButton(isDaichi && S.shop.feePct !== undefined,date,uchi); // 代打ち（累積管理対象）
   const ruikeiCard = document.getElementById('card-ruikei');
 
   // ① 持玉比率（現在台：常時計算）
@@ -2949,6 +3031,7 @@ function recalc() {
 
   // ③ 期待時給メーター（数字と点線の針＝実力、実線の針＝今）
   renderKitaiMeter(kitaiJikyu, kitaiNow, curMochiPct);
+  if (typeof window !== 'undefined' && window.updateV8Meter) window.updateV8Meter(kitaiJikyu, kitaiNow, kaitenRitsu, border);
 
   // ④ 持玉比率（代打ちの報酬欄の中に出す）
   const kc2        = kitaiJikyu !== null ? kitaiColor(kitaiJikyu) : {color:'var(--fg2)', label:''};
@@ -3107,6 +3190,7 @@ function buildSubmitPayload(fields, sent, stock) {
 // ==== 台帳送信の純関数（ここまで）
 
 async function doSend() {
+  if (document.getElementById('send-btn')?.disabled) return;
   // バリデーション
   if (!S.shop)  { showAlert('店を選択してください'); return; }
   if (!S.kishu) { showAlert('機種を選択してください'); return; }
@@ -3115,7 +3199,7 @@ async function doSend() {
   if (!date)    { showAlert('日付を入力してください'); return; }
   const tStart = document.getElementById('in-time-start').value;
   const tEnd = document.getElementById('in-time-end').value;
-  const isTrial = S.kishu.name === '試しうち';
+  const isTrial = isTrialKishu(S.kishu);
   if (!isTrial) {
     if (!tStart || !tEnd) { showAlert('開始時間と終了時間を入力してください'); return; }
     if (tStart === tEnd) { showAlert('開始時間と終了時間が同じです'); return; }
@@ -3127,6 +3211,9 @@ async function doSend() {
   const stockBalance = stockBalancesCache?.find(item => item.shop === S.shop.name && item.card === stockCard);
   const hasStockInputs = stockStart !== '' || document.getElementById('in-stock-end').value !== ''
     || Number(document.getElementById('in-invest-ball').value) > 0 || !!stockBalance || S.stockAutoValue !== null;
+  if (stockBalance && stockStart!=='' && Number(document.getElementById('in-invest-ball').value) > Number(stockStart) && Number(stockStart)===Number(stockBalance.balance) && Number(stockStart)>=0) {
+    showAlert('使用玉数が台帳残高を超えています。カードと使用玉数を確認してください');return;
+  }
   const stockCheck = stockSubmissionCheck(stockStart, stockCard, stockBalance, hasStockInputs);
   if (stockCheck.error) { showAlert(stockCheck.error); return; }
 
@@ -3151,7 +3238,7 @@ async function doSend() {
   const daiban     = document.getElementById('in-daiban').value || '';
   const eventName  = document.getElementById('in-event').value.trim();
   const memo       = document.getElementById('in-memo').value.trim();
-  const kokan      = S.shop.kokan;
+  const kokan      = effectiveRate(S.shop);
   const k          = S.kishu;
 
   // 打ち手取得
@@ -3190,7 +3277,7 @@ async function doSend() {
 
   const hitDelta    = todayHits > 0 ? (hitBalls - riron) / todayHits : 0;
   const heikin      = k.heikin + hitDelta;
-  const border      = k.hatsua / (heikin * k.heiren / 250);
+  const border      = isTrial ? 0 : k.hatsua / (heikin * k.heiren / 250);
 
   // 試しうちはkaitenRitsu/kitaiJikyu/shigoto/unをスキップ
   let kaitenRitsu = null;
@@ -3255,18 +3342,23 @@ async function doSend() {
     ? `\n初回残高 ${Number(stock.stockStart).toLocaleString('ja-JP')}玉を登録します` : '';
   const stockNote = (stockLine ? `\n${stockLine}` : '') + initialStockNote;
   const confirmMsg = isTrial
-    ? `${endMissing}【送信確認】（試しうち）\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n差玉：${fmtN(Math.round(sendSagitama))}玉${noriNote}${stockNote}\n\n送信しますか？`
+    ? `${endMissing}【送信確認】（${TRIAL_KISHU_LABEL}）\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n差玉：${fmtN(Math.round(sendSagitama))}玉${noriNote}${stockNote}\n\n送信しますか？`
     : `${endMissing}【送信確認】\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n機種：${S.kishu.name}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n稼働：${sendJikanStr || '—'}\n仕事量：${sendShigoto !== null ? fmt(Math.round(sendShigoto))+'円' : '—'}\n${sendUchi !== '自分' ? '報酬：¥'+fmtN(sendHoshu)+(sendKoujoAmt > 0 ? '（控除¥'+fmtN(sendKoujoAmt)+'）' : '') : ''}${noriNote}${stockNote}\n\n送信しますか？`;
+  const chosenShop=S.shop;
   showConfirm(
     confirmMsg,
     async () => {
       document.getElementById('send-btn').disabled = true;
       document.getElementById('send-btn').textContent = '送信中...';
+      let completed=false;
       try {
-        const payload = buildSubmitPayload({date,shop:S.shop.name,kishu:S.kishu.name,event:eventName,
+        const payload = buildSubmitPayload({date,shop:chosenShop.name,kishu:k.name,event:eventName,
           daiban,kitaiJikyu,kaitenRitsu,border,un,genkinInvest:invest,mochiRatio:mochiRatioSend,
           choTamaInvest:investBallRaw,genkinInvestBalls:invest / (100 / kokan),watashita,moratta,memo}, sent, stock);
 
+        payload.nominalRate=Number(chosenShop.kokan);
+        payload.feePct=Number(chosenShop.feePct||0);
+        payload.submitId=getSubmitId(payload);
         const res = await gasFetch(GAS_URL, {
           method: 'POST',
           redirect: 'follow',
@@ -3277,8 +3369,9 @@ async function doSend() {
         const data = await res.json();
 
         if (data.success) {
+          completed=true;
           // 累積データを保存（2台目引き継ぎ用、ノリうちは'自分'扱いなのでスキップ）
-          if (sendUchi !== '自分') {
+          if (sendUchi !== '自分' && !data.duplicate) {
             addRuikeiData(sendUchi, date, {
               sagitama:      Math.round(sendSagitama),
               genkinInvest:  Math.round(invest),
@@ -3297,8 +3390,8 @@ async function doSend() {
       } catch(e) {
         showAlert('送信結果を確認できません。再送する前にappbの記録と貯玉台帳を確認してください');
       } finally {
-        document.getElementById('send-btn').disabled = false;
-        document.getElementById('send-btn').textContent = '記録を送信';
+        document.getElementById('send-btn').disabled = completed;
+        document.getElementById('send-btn').textContent = completed?'送信済み':'記録を確認する';
       }
     }
   );
@@ -3377,7 +3470,7 @@ async function syncRuikeiFromGAS() {
     recs.forEach(r => {
       rebuilt.sagitama     += (r.sagitama     || 0);
       rebuilt.genkinInvest += (r.genkinInvest  || 0);
-      const machine = KISHU.find(k => k.name === r.kishu);
+      const machine = findKishuByName(r.kishu, KISHU);
       const w = getRewardWeight(r.soKaiten, machine ? machine.jikan : r.machineHourlyRate, r.kitaiJikyu);
       rebuilt.rewardWeighted += w.weighted;
       rebuilt.rewardWeight += w.weight;
@@ -3818,7 +3911,7 @@ function save() {
       hits:     S.hits,
       ratio:    S.ratio,
     };
-    localStorage.setItem('pachinkoLog_v5', JSON.stringify(d));
+    localStorage.setItem('pachinkoLog_v8', JSON.stringify(d));
     const ind = document.getElementById('saveIndicator');
     ind.classList.add('show');
     setTimeout(()=>ind.classList.remove('show'), 1200);
@@ -3850,7 +3943,8 @@ function applyDataToScreen(d) {
       eventName:'in-event',memo:'in-memo'
     };
     ids.forEach(k => { if (d[k] !== undefined) { const e = document.getElementById(map[k]); if(e) e.value = d[k]; } });
-    if (d.investBallSource) S.investBallSource = d.investBallSource;
+    S.investBallSource = 'direct';
+    document.getElementById('in-stock-end').value = '';
     updateInvestBallBadge();
     updateStockClampNote();
 
@@ -3859,12 +3953,17 @@ function applyDataToScreen(d) {
       if (s) {
         S.shop = s;
         document.getElementById('in-shop').value = d.shop;
-        document.getElementById('disp-kankin').textContent = s.kokan+'玉交換';
+        document.getElementById('disp-kankin').textContent = shopRateLabel(s);
       }
     }
     if (d.kishu) {
-      const k = KISHU.find(x=>x.name===d.kishu);
-      if (k) { S.kishu = k; document.getElementById('in-kishu').value = d.kishu; }
+      const k = findKishuByName(d.kishu, KISHU);
+      if (k) {
+        S.kishu = k;
+        const options = getKishuOptions();
+        document.getElementById('in-kishu').value =
+          resolveKishuOptionValue(d.kishu, options) || resolveKishuOptionValue(k.name, options);
+      }
     }
     if (noriState.uchi) {
       document.querySelectorAll('#uchi-chips .chip').forEach(c => {
@@ -3892,7 +3991,7 @@ function applyDataToScreen(d) {
 // 保存データを読んで画面へ当てる（起動時）
 function loadData() {
   try {
-    const raw = localStorage.getItem('pachinkoLog_v5');
+    const raw = localStorage.getItem('pachinkoLog_v8') || localStorage.getItem('pachinkoLog_v5');
     if (!raw) return;
     applyDataToScreen(JSON.parse(raw));
   } catch(e) {}
@@ -3903,9 +4002,18 @@ function loadData() {
 // =============================================
 // 日付・時間・数値入力をリセットし、打ち手・店・機種・イベント・持玉比率は保持。
 // 次の時間入力で日付が補完され、同じ日の累計を引き継ぐ。
+function getSubmitId(payload) {
+  const old=JSON.parse(localStorage.getItem('appaPendingSubmit')||'null');
+  const key=JSON.stringify(payload);
+  if(old?.key===key)return old.id;
+  const id=crypto.randomUUID();
+  localStorage.setItem('appaPendingSubmit',JSON.stringify({key,id}));
+  return id;
+}
 function afterSendReload() {
+  localStorage.removeItem('appaPendingSubmit');
   try {
-    const raw = localStorage.getItem('pachinkoLog_v5');
+    const raw = localStorage.getItem('pachinkoLog_v8');
     const d   = raw ? JSON.parse(raw) : {};
     // 日付・時間・数値入力・当たり履歴をリセット
     ['rotStart','rotEnd','tStart','tEnd',
@@ -3919,9 +4027,9 @@ function afterSendReload() {
     d.memo = '';
     d.hits = [];
     d.rotSegments = [];
-    localStorage.setItem('pachinkoLog_v5', JSON.stringify(d));
+    localStorage.setItem('pachinkoLog_v8', JSON.stringify(d));
   } catch(e) {
-    localStorage.removeItem('pachinkoLog_v5');
+    localStorage.removeItem('pachinkoLog_v8');
   }
   clearUndoHistory(); // 送信前に戻して二重送信するのを防ぐ
   location.reload();
@@ -3934,12 +4042,12 @@ function doReset() {
   showConfirm('全データをリセットしますか？\nこの操作は取り消せません。', () => {
     showConfirm('本当にリセットしますか？', () => {
       const eventValue = document.getElementById('in-event').value;
-      localStorage.removeItem('pachinkoLog_v5');
+      localStorage.removeItem('pachinkoLog_v8');
       clearSeisan(); // 清算計算機の入力と保存も消す
       clearUndoHistory(); // 元に戻すの履歴も消す
       S.shop = null; S.kishu = null; S.ratio = 100; S.hits = [];
       S.rotationMode = 'simple'; S.rotSegments = [];
-      S.investBallSource = null;
+      S.investBallSource = 'direct';
       S.noriuchi = false;
       S.stockCardManual = false;
       S.stockStartAuto = false;
@@ -3971,5 +4079,9 @@ function doReset() {
   });
 }
 </script>
+<script src="meter.js"></script>
+<script src="v8.js"></script>
+<script src="cash.js"></script>
+<script src="keypad.js"></script>
 </body>
 </html>
