@@ -1,4 +1,5 @@
 /* 共通の情報配置。入力枠だけを明るくし、自動計算の数字とは明確に分ける */
+html,body{overscroll-behavior-y:none}
 html:root{background:#040914;color-scheme:dark}
 body[data-skin]{--v-accent:#93ecff;--ink:#041127;--surface:#061833bc;--panel:#0b1d37;--field:#123662c9;--line:#679dbf88;--rule:#8ab9e337;--fg:#f4faff;--fg2:#c7dbed;--fg3:#a6c0d9;--font-num:system-ui,sans-serif;--font-text:system-ui,sans-serif;--accent:var(--v-accent);--r-ctl:5px;--plus:#7ff6ca;--minus:#ff9898;--warn:#ffca80;background:transparent;color:var(--fg);font:500 14px/1.42 system-ui;padding:0 9px calc(90px + env(safe-area-inset-bottom));isolation:isolate;--wall:url(assets/church.webp);--density:.55}
 body[data-skin=rail]{--v-accent:#ffe1a0;--ink:#060e26;--surface:#0a122cc7;--panel:#161f3a;--field:#233251d9;--line:#ba9e6d99;--rule:#f6d69d45;--wall:url(assets/rail.webp)!important;--r-ctl:10px}
@@ -28,14 +29,13 @@ body:not([data-skin=mako]) #v-meter .mako,body:not([data-skin=rail]) #v-meter .r
 #card-ruikei{order:-1}
 body .tab-content.active{gap:7px;padding-top:6px}
 body[data-skin] :is(.main-stats,.group,.reward,.times,.border-hero,.guard.show){background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:8px 10px;gap:7px}
-body .stat-cols{border:0}
+body .stat-cols{border:0;padding:0}
 body .stat-col{padding-block:0;gap:1px}
 body .stat-s{font-size:11px;white-space:normal}
 body .stat-sub{gap:4px;justify-content:space-between}
 body .stat-sub b{font-size:14px}
 body .stat-col .stat-v{font-size:22px}
 body .times{grid-template-columns:repeat(2,minmax(0,1fr))}
-body .times:has(#time-start-group[style*="none"]){display:none}
 body .times .time{min-width:0}
 body .time .row{gap:3px}
 body .time .now-btn{min-height:40px;color:var(--accent);padding:0 8px}
@@ -110,7 +110,7 @@ body .bottom-nav{background:linear-gradient(180deg,var(--panel),var(--ink));bord
 body .stat-s,body .stat-s .num{font:500 11px system-ui}
 body .stat-s{display:flex;flex-wrap:wrap;align-items:center;gap:2px}
 body .stat-col{min-width:0}
-body .main-stats{padding-block:5px;gap:4px}
+body[data-skin] .main-stats{padding-block:7px;gap:5px}
 body .stat-cols .stat-col{padding-block:0}
 body .stat-sub,body .stat-sub b{font-size:12px}
 body .group,body .times{padding-block:6px}

@@ -174,7 +174,6 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .kuse b{font-weight:700;color:var(--fg);}
 
 /* 回転率の行 */
-.rate{display:flex;flex-wrap:wrap;align-items:baseline;justify-content:space-between;gap:6px 10px;padding:8px 2px;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);font-size:12px;color:var(--fg2);}
 .rate .big{font-size:30px;color:var(--fg);line-height:1;}
 .rate .d{font-size:18px;}
 
@@ -1367,8 +1366,9 @@ function updateRequiredMarks() {
   });
   const mark = (el, on) => { if (el && el.classList) el.classList.toggle('req', !!on); };
   const fieldOf = id => { const e = document.getElementById(id); return e && typeof e.closest === 'function' ? e.closest('.field') : null; };
-  mark(document.getElementById('time-start-group'), m.ts);
-  mark(document.getElementById('time-end-group'), m.te);
+  const needsTime = !isTrialKishu(S.kishu) || !m.ts || !m.te;
+  mark(document.getElementById('time-start-group'), needsTime && m.ts);
+  mark(document.getElementById('time-end-group'), needsTime && m.te);
   mark(fieldOf('in-rot-start'), m.rs);
   mark(fieldOf('in-rot-end'), m.re);
   mark(document.getElementById('invest-field'), m.inv);
@@ -1982,16 +1982,12 @@ function onKishuChange() {
 }
 
 // =============================================
-// 試し打ちモード：回転数・時間入力欄を非表示
+// 試し打ちでは回転数のみ非表示。時刻は任意。
 // =============================================
 function updateTrialMode() {
   const isTrial = isTrialKishu(S.kishu);
   const rotEl   = document.getElementById('section-rotation');
-  const tsEl    = document.getElementById('time-start-group');
-  const teEl    = document.getElementById('time-end-group');
   if (rotEl) rotEl.style.display = isTrial ? 'none' : '';
-  if (tsEl)  tsEl.style.display  = isTrial ? 'none' : '';
-  if (teEl)  teEl.style.display  = isTrial ? 'none' : '';
 }
 
 // ノリうちモードの表示切り替え（清算計算機は設定タブで常に表示。切り替えスイッチの状態だけ更新）
@@ -2934,7 +2930,7 @@ function recalc() {
   // 稼働時間と、終了時間が未入力かどうか（文字ではなく欄の枠で知らせる）
   setText('kpi-kado', kadoH ? kadoH.toFixed(1) : '—');
   const endTimeEl = document.getElementById('in-time-end');
-  if (endTimeEl) endTimeEl.classList.toggle('warn-empty', !endTimeEl.value);
+  if (endTimeEl) endTimeEl.classList.toggle('warn-empty', !endTimeEl.value && (!isTrial || !!tStart));
 
   // 回転数・回転率・ボーダー（メイン）
   setText('disp-total-rot',  soKaiten > 0 ? fmtN(soKaiten) : '—');
@@ -3200,7 +3196,7 @@ async function doSend() {
   const tStart = document.getElementById('in-time-start').value;
   const tEnd = document.getElementById('in-time-end').value;
   const isTrial = isTrialKishu(S.kishu);
-  if (!isTrial) {
+  if (!isTrial || tStart || tEnd) {
     if (!tStart || !tEnd) { showAlert('開始時間と終了時間を入力してください'); return; }
     if (tStart === tEnd) { showAlert('開始時間と終了時間が同じです'); return; }
   }
@@ -3245,9 +3241,9 @@ async function doSend() {
   const uchiEl = document.querySelector('#uchi-chips .chip.selected');
   const uchi   = uchiEl ? uchiEl.textContent : '自分';
 
-  // 稼働時間（試しうちは非表示なので空）
+  // 稼働時間（試し打ちでは両方空でも送信可）
   let kadoH = null, jikanStr = '';
-  if (!isTrial && tStart && tEnd) {
+  if (tStart && tEnd) {
     const [sh,sm] = tStart.split(':').map(Number);
     const [eh,em] = tEnd.split(':').map(Number);
     let m = (eh*60+em) - (sh*60+sm);
@@ -3335,14 +3331,14 @@ async function doSend() {
   // ================================================================
 
   // 送信確認（終了時間が空なら、いちばん上で知らせる）
-  const endMissing = tEnd ? '' : '終了時間が未入力です\n';
+  const endMissing = (isTrial || tEnd) ? '' : '終了時間が未入力です\n';
   const noriNote = isNoriuchi ? '\n※ノリうちモード：全数値を÷2して自分名義で記録します' : '';
   const stockLine = stockConfirmationLine(stock, investBallRaw);
   const initialStockNote = stock.stockCard && stockBalancesCache && !stockBalance
     ? `\n初回残高 ${Number(stock.stockStart).toLocaleString('ja-JP')}玉を登録します` : '';
   const stockNote = (stockLine ? `\n${stockLine}` : '') + initialStockNote;
   const confirmMsg = isTrial
-    ? `${endMissing}【送信確認】（${TRIAL_KISHU_LABEL}）\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n差玉：${fmtN(Math.round(sendSagitama))}玉${noriNote}${stockNote}\n\n送信しますか？`
+    ? `${endMissing}【送信確認】（${TRIAL_KISHU_LABEL}）\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n稼働：${sendJikanStr || "—"}\n差玉：${fmtN(Math.round(sendSagitama))}玉${noriNote}${stockNote}\n\n送信しますか？`
     : `${endMissing}【送信確認】\n日付：${date}\n店：${S.shop.name}　台番号：${daiban || '未入力'}\n機種：${S.kishu.name}\n打ち手：${sendUchi}\n\n収支：${fmt(sendKosshi)}円\n稼働：${sendJikanStr || '—'}\n仕事量：${sendShigoto !== null ? fmt(Math.round(sendShigoto))+'円' : '—'}\n${sendUchi !== '自分' ? '報酬：¥'+fmtN(sendHoshu)+(sendKoujoAmt > 0 ? '（控除¥'+fmtN(sendKoujoAmt)+'）' : '') : ''}${noriNote}${stockNote}\n\n送信しますか？`;
   const chosenShop=S.shop;
   showConfirm(

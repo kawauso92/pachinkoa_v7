@@ -253,8 +253,8 @@ assert.equal(JSON.parse(storage.get('pachinkoLog_v8')).kishu, '試しうち');
 assert.equal(element('header-info').textContent.includes('試し打ち'), true);
 assert.equal(element('header-info').textContent.includes('試しうち'), false);
 assert.equal(element('section-rotation').style.display, 'none');
-assert.equal(element('time-start-group').style.display, 'none');
-assert.equal(element('time-end-group').style.display, 'none');
+assert.notEqual(element('time-start-group').style.display, 'none');
+assert.notEqual(element('time-end-group').style.display, 'none');
 
 // 復元: 両方のマスタがある時、既存の「試しうち」下書きも試し打ち候補へ復元。
 setKishu(withBoth);
@@ -282,7 +282,7 @@ vm.runInContext("applyDataToScreen({ kishu: 'A1' })", context);
 assert.equal(element('in-kishu').value, 'A1');
 assert.equal(element('header-info').textContent.includes('A1'), true);
 assert.equal(element('section-rotation').style.display, '');
-assert.equal(element('time-start-group').style.display, '');
+assert.notEqual(element('time-start-group').style.display, 'none');
 
 // 送信入口: 両表記とも時間未入力のチェックをスキップし、未選択ガードは維持。
 const sendContext = context;
@@ -322,6 +322,14 @@ async function trySend(kishu) {
     assert.equal(alertMsg, '', `${name} は時間未入力を求めない`);
     assert.match(confirmMsg, /送信確認/);
     assert.match(confirmMsg, /（試し打ち）/);
+    assert.doesNotMatch(confirmMsg, /終了時間が未入力/);
+    element('in-time-start').value = '10:15';
+    await trySend({ ...trialBase, name });
+    assert.match(alertMsg, /開始時間と終了時間/);
+    element('in-time-end').value = '11:45';
+    await trySend({ ...trialBase, name });
+    assert.match(confirmMsg, /稼働：1:30/);
+    element('in-time-start').value = element('in-time-end').value = '';
   }
   await trySend({ ...trialBase, name: 'A1' });
   assert.match(alertMsg, /開始時間と終了時間/);

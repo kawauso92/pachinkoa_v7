@@ -77,11 +77,11 @@
 #v-meter.rich .mako .track i:after{content:"";float:right;width:3px;height:4px;background:white;box-shadow:0 0 7px 1px var(--rank)}
 #v-meter.rich .mako strong{font:600 14px system-ui;letter-spacing:.12em}
 #v-meter.rich .rail:before{background:linear-gradient(90deg,#060d2466,#03091c26),var(--night) center 29%/cover}
-#v-meter.rich .rail .pair{background:linear-gradient(90deg,transparent,#0b122d4a 22% 78%,transparent);gap:4%;grid-template-columns:39% 36%}
-#v-meter.rich .rail .pair>div{text-align:right;padding-right:2cqw}
-#v-meter.rich .rail .label{display:flex;align-items:center;gap:4px;justify-content:flex-end;color:#f4dfb6}
+#v-meter.rich .rail .pair{background:linear-gradient(90deg,transparent,#0b122d4a 22% 78%,transparent);gap:4%;grid-template-columns:46% 46%}
+#v-meter.rich .rail .pair>div{text-align:center}
+#v-meter.rich .rail .label{display:flex;align-items:center;gap:4px;justify-content:center;color:#f4dfb6}
 #v-meter.rich .rail .label:before{content:"";width:8px;height:11px;background:#ffda8a;clip-path:polygon(50% 0,67% 37%,100% 50%,67% 63%,50% 100%,33% 63%,0 50%,33% 37%)}
-#v-meter.rich .rail .metric{justify-items:end;font-weight:600;letter-spacing:-.04em;font-size:11.6cqw}
+#v-meter.rich .rail .metric{justify-items:center;font-weight:600;letter-spacing:-.04em;font-size:11.6cqw}
 #v-meter.rich .rail .pair span{color:#cfdaeb;font-size:12px}
 #v-meter.rich .rail footer{background:#080f21b8;margin:0 -9px -9px;padding:5px 16px 8px}
 #v-meter.rich .rail strong{color:#ffe5aa;font-size:14px;letter-spacing:.14em}

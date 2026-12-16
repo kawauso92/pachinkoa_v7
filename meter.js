@@ -30,9 +30,9 @@ const line=(x)=>`<g transform="translate(${x} 0)">
 <path d="M26 29H67" stroke="#51d7ff" stroke-width="1.4"/></g>`
 const designs=[`<path d="M0 1H374M0 103H374" stroke="#85d9ff" opacity=".32"/>`+line(19)+line(187),
 `<path d="M0 3Q187 15 374 3M0 102Q187 90 374 102" stroke="#f6e8ce" opacity=".48"/>
-<path d="M46 74H184M204 74H336" stroke="#ffe7b3" opacity=".52"/>
+<path d="M17 74H170M204 74H357" stroke="#ffe7b3" opacity=".52"/>
 <path d="M46 74H67M204 74H225" stroke="#ffdf9a" stroke-width="2"/>
-<path d="M9 16H22L14 24M365 16H352L360 24" stroke="#d9c7a1" opacity=".8"/>`,
+<path d="M2 16H11L5 22M372 16H363L369 22" stroke="#d9c7a1" opacity=".8"/>`,
 mirror(`<path d="M1 14L14 1H165L180 16V88L165 103H14L1 90Z" stroke="#ff892a" stroke-width="1.5"/>
 <path d="M0 27H9L23 13H38M148 14H157L172 29V37M148 90H157L172 75V67M0 77H8L21 90H37" stroke="#eb7b2b"/>
 <path d="M1 14L14 1H35L21 14ZM165 103H143L157 90H178Z" fill="#ff8520" opacity=".68"/>
@@ -60,7 +60,7 @@ window.updateV8Meter=(full,now,rate,border)=>{
     q('.diff').textContent=rate>0&&border>0?(rate>=border?'+':'')+(rate-border).toFixed(1):'—'
     q('.now').textContent=now==null?'—':fmtN(Math.round(now))
     q('strong').textContent=label
-    q('footer span').textContent=i<0?'回転・投資を入力':i===5?'最高ランク':KITAI_TIER_NAMES[i+1]+'まで '+fmtN(Math.ceil(limits[i]-full))+'円'
+    q('footer span').textContent=i<0?(isTrialKishu(S.kishu)?'収支・稼働時間':'回転・投資を入力'):i===5?'最高ランク':KITAI_TIER_NAMES[i+1]+'まで '+fmtN(Math.ceil(limits[i]-full))+'円'
     const rail=panel.classList.contains('rail')
     if(rail)q('.track').innerHTML=KITAI_TIER_NAMES.map((_,j)=>'<i class="'+(j<=i?'on ':'')+(j===i?'last':'')+'"></i>').join('')
     else if(!q('.track i'))q('.track').innerHTML='<i></i>'
