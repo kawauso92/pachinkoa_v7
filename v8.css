@@ -173,3 +173,18 @@ body[data-skin]{--req:#ffd798;--req-fill:#45311d99;--field-quiet:var(--field)}
 #disp-kankin{font-size:clamp(11px,3.4vw,13px);word-break:keep-all}
 body[data-skin] .time input[type=time]{font-family:system-ui}
 @media(max-width:350px){body[data-skin] .time input[type=time]{padding:1px;font-size:15px}}
+
+/* 左右の金額を同じ中心線で揃え、長い補足は項目ごと折り返す */
+body .stat-cols .stat-col{padding-inline:3px;align-content:start;text-align:center;grid-template-columns:minmax(0,1fr)}
+body .stat-col .stat-v{font-size:clamp(19px,6vw,24px);font-variant-numeric:tabular-nums}
+body .stat-col .stat-s{justify-content:center;gap:0 8px;line-height:1.4}
+body .stat-s>span,body .stat-sub>span{white-space:nowrap}
+body[data-skin] .time .row{display:grid;grid-template-columns:minmax(0,1fr) 36px}
+body[data-skin] .time .row input[type=time]{width:100%;font-size:16px;padding-inline:4px}
+body[data-skin] .time .row .now-btn{min-width:0;padding-inline:0}
+/* 初回だけ手入力。カード名と残高の入力幅を確保する */
+#stock-block:has(#in-stock-start:not([readonly])) .field{display:grid;grid-template-columns:minmax(0,1fr)}
+#stock-block input:not([readonly]){font-size:16px;min-height:40px}
+#stock-block #in-stock-start:not([readonly]){background:var(--field);border:1px solid var(--line)}
+#cash-next,#cash-settings{width:100%;margin-top:6px}
+#cash-balance{border-block:1px solid var(--rule);margin:4px 0}

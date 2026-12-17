@@ -9,7 +9,31 @@
  let field=null,value='',replace=true
  const decimal=el=>el.inputMode==='decimal'||el.id==='seisan-slot-rate'||el.id==='seisan-kokan'
  const supported=el=>el instanceof HTMLInputElement&&!el.disabled&&!el.readOnly&&el.type==='number'
+ // 下端の入力欄にもスクロールする余地を作り、確定・取消後は元の位置に戻す。
+ let scroller,originalTop,originalPadding
+ function revealField(){
+   if(!panel.open||!field?.isConnected)return
+   const top=panel.getBoundingClientRect().top
+   scroller.style.paddingBottom=(innerHeight-top+70)+'px'
+   const rect=field.getBoundingClientRect()
+   const offset=rect.bottom-(top-40)
+   if(offset>0)scroller.scrollTop+=offset
+ }
+ function restorePosition(){
+   if(!scroller)return
+   scroller.style.paddingBottom=originalPadding
+   scroller.scrollTop=originalTop
+   field.classList.remove('keypad-active')
+   scroller=null
+ }
+ panel.addEventListener('close',()=>{if(!panel.open)restorePosition()})
+ window.addEventListener('resize',revealField)
  function open(el){
+   restorePosition()
+   scroller=el.closest('.modal,.v-cash')||document.scrollingElement
+   originalTop=scroller.scrollTop
+   originalPadding=scroller.style.paddingBottom
+   el.classList.add('keypad-active')
    field=el
    value=field.value
    replace=true
@@ -25,6 +49,7 @@
    }
    display()
    panel.showModal()
+   revealField()
  }
  function display(){
    output.textContent=value||'—'

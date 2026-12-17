@@ -10,3 +10,12 @@
 #v-keypad button[value="確定"]{grid-row:3/5;grid-column:4;background:var(--v-accent);color:var(--ink);font:bold 17px system-ui}
 #v-keypad header button,#v-keypad button[value="戻す"]{font-size:14px;min-height:44px;padding-inline:12px}
 .v-native{display:flex;align-items:center;gap:9px;font-size:14px}
+
+/* 入力元とテンキー見出しをスキンの同じ色で示す */
+#v-keypad::backdrop{background:#01050e52}
+body[data-skin] input.keypad-active{outline:3px solid var(--v-accent);outline-offset:2px;background:var(--panel);box-shadow:0 0 16px var(--v-accent)!important}
+#v-keypad header span{color:var(--v-accent);font-weight:700}
+@media(max-height:680px){
+ #v-keypad button{min-height:44px}
+ #v-keypad output{font-size:26px}
+}

@@ -608,12 +608,12 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
         <div class="stat-col" id="card-kosshi">
           <span class="stat-k">収支</span>
           <span class="stat-v num" id="kpi-kosshi">—</span>
-          <span class="stat-s">時給 <span class="num" id="kpi-jikyu">—</span>　差玉 <span class="num" id="kpi-sagitama">—</span></span>
+          <span class="stat-s"><span>時給 <span class="num" id="kpi-jikyu">—</span></span><span>差玉 <span class="num" id="kpi-sagitama">—</span></span></span>
         </div>
         <div class="stat-col" id="card-shigoto">
           <span class="stat-k">仕事量</span>
           <span class="stat-v num" id="kpi-shigoto">—</span>
-          <span class="stat-s">時給 <span class="num" id="kpi-shigoto-sub">—</span></span>
+          <span class="stat-s"><span>時給 <span class="num" id="kpi-shigoto-sub">—</span></span></span>
         </div>
       </div>
       <div class="stat-sub" id="kitai-fuel">
@@ -811,7 +811,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <section class="group" aria-label="今日の台">
     <h2>今日の台</h2>
     <div class="rows">
-      <div class="row"><label class="row-label" for="in-date">日付</label><span class="row-ctl"><input type="date" id="in-date" onfocus="fillDateIfEmpty(); recalc();" oninput="save(); recalc(); triggerRuikeiSync();"></span></div>
+      <div class="row"><label class="row-label" for="in-date">日付</label><span class="row-ctl"><input type="date" id="in-date" onfocus="fillDateIfEmpty(); recalc();" oninput="autoDate=false; save(); recalc(); triggerRuikeiSync();"></span></div>
       <div class="row"><label class="row-label" for="in-daiban">台番号</label><span class="row-ctl"><input type="number" inputmode="numeric" placeholder="123" id="in-daiban" oninput="save()"></span></div>
       <div class="row"><label class="row-label" for="in-shop">店</label><span class="row-ctl"><select id="in-shop" onchange="onShopChange()"><option value="">選択してください</option></select></span></div>
       <div class="row">
@@ -827,6 +827,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       <div class="row"><span class="row-label">打ち手</span><span class="row-ctl"><span class="chip-select" id="uchi-chips"></span></span></div>
       <div class="row"><span class="row-label">ノリうち</span><span class="row-ctl"><button type="button" class="switch" id="nori-toggle" aria-pressed="false" aria-label="ノリうち" onclick="toggleNoriuchi()"></button></span></div>
     </div>
+    <button type="button" class="v-button" id="cash-settings" hidden>自分の貯玉を換金</button>
   </section>
 
   <!-- 清算計算機（打ち手・ノリうちのすぐ下。折りたたまずに常に表示。中身と保存の仕組みは今のまま） -->
@@ -1108,9 +1109,23 @@ function todayStr() {
   const t = new Date();
   return t.getFullYear() + '-' + String(t.getMonth() + 1).padStart(2, '0') + '-' + String(t.getDate()).padStart(2, '0');
 }
+// 自動で入れた日だけ、まだ稼働を始めていない場合に翌日へ進める。
+let autoDate = true;
+function hasSessionInput(d) {
+  return !!(d.hits?.length || Number(d.hitStart) || Number(d.nodama) ||
+    d.rotSegments?.some(r => r && [r.left,r.right].some(v => String(v ?? '') !== '')) ||
+    ['rotStart','rotEnd','tStart','tEnd','invest','investB','recover','watashita',
+     'moratta','daiban','memo'].some(key => String(d[key] ?? '') !== '') ||
+    (!d.stockStartAuto && String(d.stockStart ?? '') !== ''));
+}
+function sessionDate(d) {
+  if (!d.date || (d.autoDate && !hasSessionInput(d))) return todayStr();
+  return d.date;
+}
 function fillDateIfEmpty() {
   const el = document.getElementById('in-date');
   if (!el || el.value) return;
+  autoDate = true;
   el.value = todayStr();
   save();
   triggerRuikeiSync();
@@ -1486,6 +1501,15 @@ window.addEventListener('DOMContentLoaded', async () => {
   document.querySelectorAll('#mode-seg button').forEach(b => b.addEventListener('click', () => setMode(b.dataset.mode)));
   // 清算計算機の入力は通信を待たずに先に戻す（保存は別キー）
   loadSeisan();
+  document.addEventListener('visibilitychange', () => {
+    const field = document.getElementById('in-date');
+    if (document.hidden || !autoDate || !field.value || field.value === todayStr()) return;
+    if (hasSessionInput(currentSessionDraft())) return;
+    field.value = todayStr();
+    save();
+    recalc();
+    triggerRuikeiSync();
+  });
   // キャッシュがあれば即座に表示
   const cache = localStorage.getItem('masters_cache_v8') || localStorage.getItem('masters_cache');
   if (cache) {
@@ -2804,6 +2828,7 @@ function onSegmentInput(index, side, value) {
 
 function recalc() {
   updateRotSegmentTotals();
+  if(typeof window!=='undefined' && window.syncCashButton)window.syncCashButton();
   if (!S.shop || !S.kishu) return;
 
   const invest        = parseFloat(document.getElementById('in-invest').value)      || 0;
@@ -3004,7 +3029,6 @@ function recalc() {
   const isJibun    = (uchi === '自分');
   const isNoriuchi = S.noriuchi;
   const isDaichi   = !isJibun && !isNoriuchi;
-  if(typeof window!=='undefined' && window.syncCashButton)window.syncCashButton(isDaichi && S.shop.feePct !== undefined,date,uchi); // 代打ち（累積管理対象）
   const ruikeiCard = document.getElementById('card-ruikei');
 
   // ① 持玉比率（現在台：常時計算）
@@ -3873,40 +3897,45 @@ function setBadge(id, text, val) {
 // =============================================
 // 保存・読込
 // =============================================
+function currentSessionDraft() {
+  return {
+    rotStart: document.getElementById('in-rot-start').value,
+    rotEnd:   document.getElementById('in-rot-end').value,
+    rotationMode: S.rotationMode,
+    rotSegments: S.rotSegments,
+    tStart:   document.getElementById('in-time-start').value,
+    tEnd:     document.getElementById('in-time-end').value,
+    invest:     document.getElementById('in-invest').value,
+    investB:    document.getElementById('in-invest-ball').value,
+    stockStart: document.getElementById('in-stock-start').value,
+    stockEnd:   document.getElementById('in-stock-end').value,
+    stockCard:  document.getElementById('in-stock-card').value,
+    stockCardManual: S.stockCardManual,
+    stockStartAuto: S.stockStartAuto,
+    stockAutoValue: S.stockAutoValue,
+    investBallSource: S.investBallSource,
+    recover:    document.getElementById('in-recover').value,
+    watashita:  document.getElementById('in-watashita').value,
+    moratta:    document.getElementById('in-moratta').value,
+    hitStart: document.getElementById('in-hit-start').value,
+    nodama:   document.getElementById('in-hit-nodama').value,
+    autoDate,
+    date:     document.getElementById('in-date').value,
+    daiban:   document.getElementById('in-daiban').value,
+    eventName: document.getElementById('in-event').value,
+    memo:      document.getElementById('in-memo').value,
+    shop:     S.shop  ? S.shop.name  : null,
+    kishu:    S.kishu ? S.kishu.name : null,
+    uchi:     document.querySelector('#uchi-chips .chip.selected')?.textContent || '自分',
+    noriuchi: S.noriuchi,
+    hits:     S.hits,
+    ratio:    S.ratio,
+  };
+}
+
 function save() {
   try {
-    const d = {
-      rotStart: document.getElementById('in-rot-start').value,
-      rotEnd:   document.getElementById('in-rot-end').value,
-      rotationMode: S.rotationMode,
-      rotSegments: S.rotSegments,
-      tStart:   document.getElementById('in-time-start').value,
-      tEnd:     document.getElementById('in-time-end').value,
-      invest:     document.getElementById('in-invest').value,
-      investB:    document.getElementById('in-invest-ball').value,
-      stockStart: document.getElementById('in-stock-start').value,
-      stockEnd:   document.getElementById('in-stock-end').value,
-      stockCard:  document.getElementById('in-stock-card').value,
-      stockCardManual: S.stockCardManual,
-      stockStartAuto: S.stockStartAuto,
-      stockAutoValue: S.stockAutoValue,
-      investBallSource: S.investBallSource,
-      recover:    document.getElementById('in-recover').value,
-      watashita:  document.getElementById('in-watashita').value,
-      moratta:    document.getElementById('in-moratta').value,
-      hitStart: document.getElementById('in-hit-start').value,
-      nodama:   document.getElementById('in-hit-nodama').value,
-      date:     document.getElementById('in-date').value,
-      daiban:   document.getElementById('in-daiban').value,
-      eventName: document.getElementById('in-event').value,
-      memo:      document.getElementById('in-memo').value,
-      shop:     S.shop  ? S.shop.name  : null,
-      kishu:    S.kishu ? S.kishu.name : null,
-      uchi:     document.querySelector('#uchi-chips .chip.selected')?.textContent || '自分',
-      noriuchi: S.noriuchi,
-      hits:     S.hits,
-      ratio:    S.ratio,
-    };
+    const d = currentSessionDraft();
     localStorage.setItem('pachinkoLog_v8', JSON.stringify(d));
     const ind = document.getElementById('saveIndicator');
     ind.classList.add('show');
@@ -3918,6 +3947,7 @@ function save() {
 function applyDataToScreen(d) {
   try {
     if (!d || typeof d !== 'object') return;
+    autoDate = !d.date || d.autoDate === true;
     const noriState = normalizeNoriDraft(d);
     S.noriuchi = noriState.noriuchi;
     S.stockCardManual = d.stockCardManual === true;
@@ -3986,10 +4016,13 @@ function applyDataToScreen(d) {
 
 // 保存データを読んで画面へ当てる（起動時）
 function loadData() {
+  autoDate = true;
+  document.getElementById('in-date').value = todayStr();
   try {
     const raw = localStorage.getItem('pachinkoLog_v8') || localStorage.getItem('pachinkoLog_v5');
     if (!raw) return;
-    applyDataToScreen(JSON.parse(raw));
+    const draft = JSON.parse(raw);
+    applyDataToScreen({...draft, date:sessionDate(draft), autoDate:!draft.date || draft.autoDate === true});
   } catch(e) {}
 }
 
@@ -3997,7 +4030,7 @@ function loadData() {
 // 送信後リロード（2台目引き継ぎ対応）
 // =============================================
 // 日付・時間・数値入力をリセットし、打ち手・店・機種・イベント・持玉比率は保持。
-// 次の時間入力で日付が補完され、同じ日の累計を引き継ぐ。
+// 再読込時に本日の日付を補い、同じ日の累計を引き継ぐ。
 function getSubmitId(payload) {
   const old=JSON.parse(localStorage.getItem('appaPendingSubmit')||'null');
   const key=JSON.stringify(payload);
@@ -4050,7 +4083,9 @@ function doReset() {
       S.stockAutoValue = null;
       updateRotationModeUI();
       renderRotSegments();
-      ['in-date','in-rot-start','in-rot-end','in-time-start','in-time-end',
+      autoDate = true;
+      document.getElementById('in-date').value = todayStr();
+      ['in-daiban','in-rot-start','in-rot-end','in-time-start','in-time-end',
        'in-invest','in-invest-ball','in-stock-start','in-stock-end','in-recover',
        'in-stock-card',
        'in-watashita','in-moratta',
