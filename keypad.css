@@ -1,5 +1,4 @@
-#v-keypad{position:fixed;inset:auto 0 0;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--panel);color:var(--fg);width:min(430px,100%);max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
-#v-keypad::backdrop{background:#01050e83}
+#v-keypad{position:fixed;z-index:600;box-shadow:0 -8px 22px #01050e77;inset:auto 0 0;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--panel);color:var(--fg);width:min(430px,100%);max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 #v-keypad header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #v-keypad header span{font-size:14px;text-align:center}
 #v-keypad output{display:block;text-align:right;font:500 32px/1.6 system-ui;padding-inline:8px;color:var(--v-accent)}
@@ -12,7 +11,6 @@
 .v-native{display:flex;align-items:center;gap:9px;font-size:14px}
 
 /* 入力元とテンキー見出しをスキンの同じ色で示す */
-#v-keypad::backdrop{background:#01050e52}
 body[data-skin] input.keypad-active{outline:3px solid var(--v-accent);outline-offset:2px;background:var(--panel);box-shadow:0 0 16px var(--v-accent)!important}
 #v-keypad header span{color:var(--v-accent);font-weight:700}
 @media(max-height:680px){

@@ -82,3 +82,11 @@ assert.ok(html.indexOf('id="section-seisan"') < html.indexOf('id="theme-seg"'), 
 assert.ok(html.indexOf('id="section-seisan"') > html.indexOf('id="tab-setting"'), '設定タブの中');
 
 console.log('PASS: 期待回数・差・現金のボーダー・差し色の表示用純関数');
+
+const theory = new Function(code + '\nreturn theoreticalBorders;')();
+const spec = {hatsua:319.7,heikin:1200,heiren:3.5};
+assert.deepEqual(theory(spec,28/0.98,false), {held:'19.0回',cash:'21.7回'});
+assert.deepEqual(theory(spec,25,false), {held:'19.0回',cash:'19.0回'});
+assert.deepEqual(theory(spec,0,false), {held:'19.0回',cash:'—'});
+assert.deepEqual(theory(spec,28,true), {held:'—',cash:'—'});
+assert.deepEqual(theory({...spec,heikin:0},28,false), {held:'—',cash:'—'});

@@ -658,6 +658,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       <h2>収支入力</h2>
       <!-- 台帳に記録がない店では、貯玉のかたまりをここ（一番上）へ移す -->
       <button type="button" id="v-cash-open" hidden>途中換金</button>
+      <div id="stock-other-card" hidden></div>
       <div id="stock-block-top"></div>
       <div class="inputs">
         <div class="field calc-field" id="invest-ball-field">
@@ -678,9 +679,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       </div>
       <!-- 貯玉（2回目以降は台帳から自動で入るので一番下） -->
       <div class="stock-block" id="stock-block">
-        <p class="stock-first" id="stock-first-note" hidden>この店は台帳に記録がありません。開始時貯玉を入れてください（貯玉がなければ0）。</p>
-        <div class="inputs">
-          <div class="field"><label for="in-stock-card">貯玉カード</label><input type="text" id="in-stock-card" list="stock-card-options" maxlength="80" placeholder="打ち手のカード" oninput="onStockCardInput()"><datalist id="stock-card-options"></datalist></div>
+        <p class="stock-first" id="stock-first-note" hidden>このカードは台帳未登録です。開始時貯玉を入力してください（なければ0）。</p>
+        <div class="inputs" id="stock-initial" hidden>
           <div class="field" id="stock-start-field"><label for="in-stock-start">開始時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-start" readonly oninput="onStockInput(true)"></div>
         </div>
         <div class="ledger-line" id="ledger-line">
@@ -759,7 +759,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 
   <!-- 主役：ボーダー（持ち玉と現金） -->
   <section class="group" aria-label="ボーダー">
-    <h2>ボーダー<span>回/千円</span></h2>
+    <h2>ボーダー<b id="border-basis">—</b><span>回/千円</span></h2>
     <div class="border-hero">
       <div class="border-cell"><span class="k">持ち玉</span><span class="v num" id="disp-border">—</span></div>
       <div class="border-cell"><span class="k">現金</span><span class="v num" id="disp-border-cash">—</span></div>
@@ -774,6 +774,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <dl class="kv">
     <dt>初当たり確率</dt><dd class="num" id="disp-hatsua">—</dd>
     <dt>トータル確率</dt><dd class="num" id="disp-spec-total">—</dd>
+    <dt>理論ボーダー（持ち玉）</dt><dd class="num" id="theory-held">—</dd>
+    <dt>理論ボーダー（現金）</dt><dd class="num" id="theory-cash">—</dd>
     <dt>平均出玉（1回の初当たり）</dt><dd class="num" id="disp-spec-heikin">—</dd>
     <dt>平均連チャン</dt><dd class="num" id="disp-spec-heiren">—</dd>
     <dt>1R確率</dt><dd class="num" id="disp-spec-total1r">—</dd>
@@ -825,6 +827,14 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       <div class="row"><span class="row-label">換金率</span><span class="row-ctl"><span class="auto" id="disp-kankin">—</span></span></div>
       <div class="row"><label class="row-label" for="in-event">イベント</label><span class="row-ctl"><input type="text" id="in-event" placeholder="なし" oninput="save()"></span></div>
       <div class="row"><span class="row-label">打ち手</span><span class="row-ctl"><span class="chip-select" id="uchi-chips"></span></span></div>
+      <div class="row">
+        <label class="row-label" for="stock-card-options">貯玉カード</label>
+        <span class="row-ctl">
+          <input type="hidden" id="in-stock-card">
+          <select id="stock-card-options" onchange="onStockCardInput(this.value)"></select>
+          <button type="button" class="v-button" onclick="enterStockCard()">手入力</button>
+        </span>
+      </div>
       <div class="row"><span class="row-label">ノリうち</span><span class="row-ctl"><button type="button" class="switch" id="nori-toggle" aria-pressed="false" aria-label="ノリうち" onclick="toggleNoriuchi()"></button></span></div>
     </div>
     <button type="button" class="v-button" id="cash-settings" hidden>自分の貯玉を換金</button>
@@ -1230,12 +1240,19 @@ function updateStockCardOptions() {
   const players = UCHI.map(item => typeof item === 'string' ? item : item?.name)
     .filter(name => name && name !== 'ノリうち');
   const historyCards = (stockBalancesCache || []).filter(item => item.shop === S.shop?.name).map(item => item.card);
-  const cards = [...new Set([...players, ...historyCards])];
+  const current = document.getElementById('in-stock-card').value.trim();
+  const cards = [...new Set([...players, ...historyCards, current].filter(Boolean))];
   cards.forEach(card => {
     const option = document.createElement('option');
     option.value = card;
+    option.textContent = card === selectedUchiName() ? card + '（本人）' : card;
     list.appendChild(option);
   });
+  list.value = current;
+  list.disabled = cards.length < 2;
+  const other = document.getElementById('stock-other-card');
+  other.hidden = !current || current === selectedUchiName();
+  other.textContent = other.hidden ? '' : '使用カード　' + current;
 }
 
 function showStockBalanceNote() {
@@ -1261,6 +1278,7 @@ function showStockBalanceNote() {
   const warning = current !== '' && Number(current) !== balance;
   note.textContent = `台帳残高 ${balance.toLocaleString('ja-JP')}玉` + (warning ? '　開始時貯玉と異なります。送信前に修正してください' : '');
   note.className = 'stock-balance-note' + (warning ? ' warn' : '');
+  document.getElementById('stock-from-ledger-btn').hidden = !warning;
 }
 
 function applyStockBalance() {
@@ -1295,17 +1313,40 @@ async function loadStockBalances(force) {
     } catch (error) {
       stockBalancesCache = null;
       const note = document.getElementById('stock-balance-note');
-      if (note) { note.textContent = '台帳残高を取得できません。開始時貯玉を確認してください'; note.className = 'stock-balance-note error'; }
+      placeStockBlock(false);
+      if (note) { note.textContent = '台帳残高を取得できません。更新して再確認してください'; note.className = 'stock-balance-note error'; }
     }
   })();
   try { await stockBalancePromise; } finally { stockBalancePromise = null; }
 }
 
-function onStockCardInput() {
-  S.stockCardManual = true;
+function clearCardBalance() {
+  document.getElementById('in-stock-start').value = '';
+  document.getElementById('in-stock-end').value = '';
+  S.stockStartAuto = false;
+  S.stockAutoValue = null;
+}
+
+function enterStockCard() {
+  const name = window.prompt('貯玉カード名を入力してください')?.trim();
+  if (!name) return;
+  if (name.length > 80) return showAlert('カード名は80文字以内で入力してください');
+  onStockCardInput(name);
+}
+
+function onStockCardInput(name) {
+  const card = document.getElementById('in-stock-card');
+  if (!name || card.value === name) return;
+  beginUndo();
+  clearCardBalance();
+  card.value = name;
+  S.stockCardManual = name !== selectedUchiName();
+  updateStockCardOptions();
+  applyStockBalance();
+  if (!stockBalancesCache && !stockBalancePromise) loadStockBalances();
+  recalc();
   save();
-  if (stockBalancesCache) applyStockBalance();
-  else if (!stockBalancePromise) loadStockBalances();
+  commitUndo();
 }
 
 // 投資玉数を直接編集したとき：直接入力を優先する
@@ -1438,9 +1479,10 @@ function placeStockBlock(firstVisit) {
   else if (block.parentNode !== sec) sec.appendChild(block);
   const note = document.getElementById('stock-first-note');
   if (note) note.hidden = !firstVisit;
+  document.getElementById('stock-initial').hidden = !firstVisit;
   document.getElementById('in-stock-start').readOnly = !firstVisit;
   const btn = document.getElementById('stock-from-ledger-btn');
-  if (btn) btn.hidden = !!firstVisit;
+  if (btn) btn.hidden = true;
   updateRequiredMarks();
 }
 
@@ -1872,6 +1914,7 @@ function buildShops() {
 function onShopChange() {
   beginUndo(); // 変更前の状態を控える
   const name = document.getElementById('in-shop').value;
+  clearCardBalance();
   S.shop = SHOPS.find(s=>s.name===name) || null;
   document.getElementById('disp-kankin').textContent = S.shop ? shopRateLabel(S.shop) : '—';
   S.stockCardManual = false;
@@ -2500,10 +2543,12 @@ function buildUchiChips() {
     c.className = 'chip' + (i === 0 ? ' selected' : '');
     c.textContent = name;
     c.onclick = () => {
+      if (name === selectedUchiName()) return;
       beginUndo(); // 変更前の状態を控える（打ち手の変更は1回で区切る）
+      if (document.getElementById('in-stock-card').value !== name) clearCardBalance();
       wrap.querySelectorAll('.chip').forEach(x=>x.classList.remove('selected'));
       c.classList.add('selected');
-      setDefaultStockCard(false);
+      setDefaultStockCard(true);
       save();
       recalc();
       triggerRuikeiSync();
@@ -3016,11 +3061,16 @@ function recalc() {
   setText('disp-spec-jikan',  k.jikan ? k.jikan+'回' : '—');
   renderMachineSpeed();
   setText('disp-spec-kankin', (100/kokan).toFixed(1)+'円');
-  const cashBorderVal = cashBorder(border, kokan);
-  setText('disp-border',      border ? border.toFixed(1) : '—');
+  const theory = theoreticalBorders(k, kokan, isTrial);
+  setText('theory-held', theory.held);
+  setText('theory-cash', theory.cash);
+  const displayBorder = !isTrial && Number.isFinite(border) && border > 0 ? border : null;
+  setText('border-basis', !displayBorder ? '算出対象外' : todayHits > 0 ? '実測出玉で補正' : '理論値');
+  const cashBorderVal = cashBorder(displayBorder, kokan);
+  setText('disp-border', displayBorder ? displayBorder.toFixed(1) : '—');
   setText('disp-border-cash', cashBorderVal !== null ? cashBorderVal.toFixed(1) : '—');
   setText('disp-border-rot',  kaitenRitsu ? kaitenRitsu.toFixed(1) : '—');
-  setDiffEl('disp-border-diff', '', diffInfo(expectedDiff(kaitenRitsu, border)));
+  setDiffEl('disp-border-diff', '', diffInfo(expectedDiff(kaitenRitsu, displayBorder)));
   setDiffEl('disp-border-cash-diff', '', diffInfo(expectedDiff(kaitenRitsu, cashBorderVal)));
   // 累積差玉・報酬・持玉比率・累計平均期待時給
   const uchiEl     = document.querySelector('#uchi-chips .chip.selected');
@@ -3654,6 +3704,13 @@ function expectedDiff(actual, expected) {
   return Number(actual) - Number(expected);
 }
 
+// 機種の基準出玉だけを使い、当日の出玉増減は含めない。
+function theoreticalBorders(k, kokan, isTrial) {
+  const held = isTrial ? null : k.hatsua / (k.heikin * k.heiren / 250);
+  const format = n => Number.isFinite(n) && n > 0 ? n.toFixed(1) + '回' : '—';
+  return {held:format(held), cash:format(cashBorder(held, kokan))};
+}
+
 // 現金のボーダー＝持ち玉のボーダー × 4 ÷ 1玉の換金額（100 ÷ kokan）。表示のためだけに使う。
 function cashBorder(border, kokan) {
   if (!(Number(border) > 0) || !(Number(kokan) > 0)) return null;
@@ -4095,7 +4152,7 @@ function doReset() {
       updateInvestBallBadge();
       updateStockClampNote();
       updateNoriuchiMode();
-      showStockBalanceNote();
+      setDefaultStockCard(true);
       document.getElementById('in-shop').value = '';
       document.getElementById('in-kishu').value = '';
       document.getElementById('in-event').value = eventValue;

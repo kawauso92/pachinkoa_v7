@@ -19,20 +19,23 @@
    const offset=rect.bottom-(top-40)
    if(offset>0)scroller.scrollTop+=offset
  }
- function restorePosition(){
+ function restorePosition(restoreScroll=true){
    if(!scroller)return
    scroller.style.paddingBottom=originalPadding
-   scroller.scrollTop=originalTop
+   if(restoreScroll)scroller.scrollTop=originalTop
    field.classList.remove('keypad-active')
    scroller=null
  }
  panel.addEventListener('close',()=>{if(!panel.open)restorePosition()})
  window.addEventListener('resize',revealField)
  function open(el){
-   restorePosition()
-   scroller=el.closest('.modal,.v-cash')||document.scrollingElement
-   originalTop=scroller.scrollTop
-   originalPadding=scroller.style.paddingBottom
+   const next=el.closest('.modal,.v-cash')||document.scrollingElement
+   if(scroller!==next){
+     restorePosition()
+     scroller=next
+     originalTop=scroller.scrollTop
+     originalPadding=scroller.style.paddingBottom
+   }else field.classList.remove('keypad-active')
    el.classList.add('keypad-active')
    field=el
    value=field.value
@@ -48,26 +51,31 @@
      grid.append(b)
    }
    display()
-   panel.showModal()
+   // 背面の入力欄にも直接タップできるよう、モーダルにはしない。
+   if(!panel.open)panel.show()
    revealField()
  }
  function display(){
    output.textContent=value||'—'
    output.classList.toggle('initial',replace)
  }
+ function commit(){
+   const el=field
+   if(replace||!el?.isConnected)return
+   const n=value===''?'':String(Number(value))
+   if(!Number.isFinite(Number(n))||el.value===n)return
+   el.value=n
+   el.dispatchEvent(new Event('input',{bubbles:true}))
+   el.dispatchEvent(new Event('change',{bubbles:true}))
+ }
+ function finish(save,restore=true){
+   panel.close()
+   restorePosition(restore)
+   if(save)commit()
+ }
  function press(k){
-   if(k==='cancel'){panel.close();return}
-   if(k==='確定'){
-     const n=value===''?'':String(Number(value))
-     const el=field
-     panel.close()
-     if(el.isConnected&&el.value!==n){
-       el.value=n
-       el.dispatchEvent(new Event('input',{bubbles:true}))
-       el.dispatchEvent(new Event('change',{bubbles:true}))
-     }
-     return
-   }
+   if(k==='cancel'){finish(false);return}
+   if(k==='確定'){finish(true);return}
    if(k==='戻す'){value=field.value;replace=true;display();return}
    if(k==='clear')value=''
    else if(k==='⌫')value=value.slice(0,-1)
@@ -97,10 +105,24 @@
    if(box.checked||!supported(e.target)||e.button!==0)return
    e.preventDefault()
  },true)
+ document.addEventListener('keydown',e=>{
+   if(panel.open&&e.key==='Escape'){e.preventDefault();finish(false)}
+ },true)
  document.addEventListener('click',e=>{
-   if(box.checked||!supported(e.target)||panel.open)return
+   if(panel.contains(e.target))return
+   const target=e.target.closest('label')?.control||e.target
+   if(box.checked||!supported(target)){
+     // 既存のクリック処理より先に確定し、次の操作が元の値を参照しないようにする。
+     if(panel.open)finish(true,false)
+     return
+   }
    e.preventDefault()
-   e.target.blur()
-   open(e.target)
+   target.blur()
+   if(panel.open){
+     if(field===target)return
+     commit()
+     if(!target.isConnected){finish(false);return}
+   }
+   open(target)
  },true)
 })()

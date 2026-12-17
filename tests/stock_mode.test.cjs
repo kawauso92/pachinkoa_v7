@@ -100,3 +100,20 @@ assert.deepEqual(cardOptions.children.map(option => option.value), ['自分', '�
 vm.runInContext("stockBalancesCache = [{shop:'A',card:'旧カード',balance:50}, {shop:'B',card:'別店',balance:10}]; updateStockCardOptions()", context);
 assert.deepEqual(cardOptions.children.map(option => option.value), ['自分', '代1', '友達', '旧カード']);
 console.log('PASS: 設定の打ち手から貯玉カード候補を自動読込');
+
+// メインには選択欄を置かず、設定の選択肢を入力済みの文字で絞り込まない。
+const mainTab = html.slice(html.indexOf('id="tab-main"'),html.indexOf('id="tab-hit"'));
+const settingsTab = html.slice(html.indexOf('id="tab-setting"'));
+assert.ok(!mainTab.includes('id="in-stock-card"'));
+assert.ok(mainTab.includes('id="stock-other-card"'));
+assert.ok(settingsTab.includes('<select id="stock-card-options"'));
+assert.ok(!html.includes('list="stock-card-options"'));
+assert.equal(cardOptions.value,'自分');
+assert.equal(cardOptions.children[0].textContent,'自分（本人）');
+assert.equal(element('stock-other-card').hidden,true);
+element('in-stock-card').value='予備';
+vm.runInContext('updateStockCardOptions()',context);
+assert.equal(cardOptions.value,'予備');
+assert.equal(element('stock-other-card').hidden,false);
+assert.deepEqual(cardOptions.children.map(o=>o.value),['自分','代1','友達','旧カード','予備']);
+console.log('PASS: 設定にカード一覧を表示、別カード名をメインで識別');

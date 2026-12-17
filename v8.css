@@ -11,7 +11,7 @@ body:has(#tab-hit.active) .v-wall:before{opacity:calc(var(--density)*.8)}
 body[data-skin] .session{background:var(--ink);margin:0 -9px;padding:2px 10px;border-bottom:1px solid var(--line);color:var(--fg);font-size:13px}
 .session .ghost{min-height:38px;padding-inline:7px}
 .v-wall+.app{padding-top:0}
-#v-old,#kitai-meter,#stock-end-field,#invest-ball-mode,#invest-ball-badge,#invest-ball-view,.stat-row,#stock-from-ledger-btn,#stock-block-top:empty,[hidden]{display:none!important}
+#v-old,#kitai-meter,#stock-end-field,#invest-ball-mode,#invest-ball-badge,#invest-ball-view,.stat-row,#stock-block-top:empty,[hidden]{display:none!important}
 #v-meter section{background:#0612239c;padding:6px 5px 5px}
 #v-meter .pair{margin:0}
 #v-meter.rich .metric.wide{font-size:9cqw}
@@ -64,12 +64,17 @@ body[data-skin=rail] h2:before{content:'✦';margin-right:5px}
 .v-steps{display:flex;gap:4px}
 .v-steps button{flex:1;min-width:0;padding:0;font-size:14px}
 #stock-block{margin:0;padding:4px 0 0;gap:3px}
-#stock-block .inputs{gap:6px}
+#stock-block .inputs{grid-template-columns:1fr}
+#stock-block .ledger-line{min-height:0}
+#stock-other-card{color:var(--warn);font-size:13px;overflow-wrap:anywhere;padding:3px 0}
+#stock-card-options{flex:1}
+#stock-card-options:disabled{appearance:none;background-image:none;opacity:1}
+#stock-card-options+button{white-space:nowrap;padding-inline:10px}
 #stock-block .field{display:flex;align-items:center}
 #stock-block label{flex:none;font-size:11px}
 #stock-block input{font-size:14px;min-height:32px;padding:3px}
 #stock-block #in-stock-start{background:transparent;border:none}
-#stock-block .ledger-line:has(.stock-balance-note:not(.warn,.error)),#stock-ledger-msg:empty{display:none}
+#stock-block:has(#stock-initial:not([hidden])) .ledger-line,#stock-ledger-msg:empty{display:none}
 #stock-block-top{margin:0}
 #in-memo{min-height:40px;height:40px}
 body :is(.v-choice,.v-steps,.v-cash) button,#v-cash-open,.v-button{background:var(--field);color:var(--v-accent);border:1px solid var(--line);border-radius:var(--r-ctl);min-height:41px;font-weight:600;cursor:pointer}
@@ -188,3 +193,4 @@ body[data-skin] .time .row .now-btn{min-width:0;padding-inline:0}
 #stock-block #in-stock-start:not([readonly]){background:var(--field);border:1px solid var(--line)}
 #cash-next,#cash-settings{width:100%;margin-top:6px}
 #cash-balance{border-block:1px solid var(--rule);margin:4px 0}
+#border-basis{font:600 12px system-ui;color:var(--v-accent);border:1px solid var(--line);padding:2px 6px;border-radius:var(--r-ctl)}
