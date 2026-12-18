@@ -1,7 +1,7 @@
 /* 共通の情報配置。入力枠だけを明るくし、自動計算の数字とは明確に分ける */
 html,body{overscroll-behavior-y:none}
 html:root{background:#040914;color-scheme:dark}
-body[data-skin]{--v-accent:#93ecff;--ink:#041127;--surface:#061833bc;--panel:#0b1d37;--field:#123662c9;--line:#679dbf88;--rule:#8ab9e337;--fg:#f4faff;--fg2:#c7dbed;--fg3:#a6c0d9;--font-num:system-ui,sans-serif;--font-text:system-ui,sans-serif;--accent:var(--v-accent);--r-ctl:5px;--plus:#7ff6ca;--minus:#ff9898;--warn:#ffca80;background:transparent;color:var(--fg);font:500 14px/1.42 system-ui;padding:0 9px calc(90px + env(safe-area-inset-bottom));isolation:isolate;--wall:url(assets/church.webp);--density:.55}
+body[data-skin]{--v-accent:#93ecff;--ink:#041127;--surface:#061833bc;--panel:#0b1d37;--field:#123662c9;--line:#679dbf88;--rule:#8ab9e337;--fg:#f4faff;--fg2:#c7dbed;--fg3:#a6c0d9;--font-num:system-ui,sans-serif;--font-text:system-ui,sans-serif;--accent:var(--v-accent);--field-hi:var(--field);--r-ctl:5px;--plus:#7ff6ca;--minus:#ff9898;--warn:#ffca80;background:transparent;color:var(--fg);font:500 14px/1.42 system-ui;padding:0 9px calc(90px + env(safe-area-inset-bottom));isolation:isolate;--wall:url(assets/church.webp);--density:.55}
 body[data-skin=rail]{--v-accent:#ffe1a0;--ink:#060e26;--surface:#0a122cc7;--panel:#161f3a;--field:#233251d9;--line:#ba9e6d99;--rule:#f6d69d45;--wall:url(assets/rail.webp)!important;--r-ctl:10px}
 body[data-skin=eva]{--v-accent:#ff9e45;--ink:#040407;--surface:#0e0909ed;--panel:#1a100b;--field:#321b10c9;--fg2:#ffdbaf;--line:#d86c23a6;--rule:#e164234a;--r-ctl:1px;--wall:repeating-linear-gradient(120deg,#fa64150e 0 1px,transparent 1px 35px),repeating-linear-gradient(0deg,#ff770014 0 1px,transparent 1px 4px)!important}
 .v-wall,.v-wall:before{position:fixed;inset:0;max-width:430px;margin:auto;pointer-events:none;z-index:-1;background:var(--ink)}
@@ -23,12 +23,13 @@ body[data-skin] .session{background:var(--ink);margin:0 -9px;padding:2px 10px;bo
 #v-meter .rail .track i{box-sizing:border-box}
 #v-meter .pair .label{margin:0}
 body:not([data-skin=mako]) #v-meter .mako,body:not([data-skin=rail]) #v-meter .rail,body:not([data-skin=eva]) #v-meter .eva{display:none}
-#main-body:not([style*="none"]),#hit-body:not([style*="none"]){display:flex!important;flex-direction:column;gap:6px}
+#main-body:not([style*="none"]),#hit-body:not([style*="none"]),#border-body:not([style*="none"]){display:flex!important;flex-direction:column;gap:6px}
 #v-meter{order:-3}
 .main-stats{order:-2}
 #card-ruikei{order:-1}
 body .tab-content.active{gap:7px;padding-top:6px}
-body[data-skin] :is(.main-stats,.group,.reward,.times,.border-hero,.guard.show){background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:8px 10px;gap:7px}
+body[data-skin] :is(.main-stats,.group,.reward,.times,.border-hero,.hit-hero,.spec-head,.guard.show){background:var(--surface);border:1px solid var(--rule);border-radius:var(--r-ctl);padding:8px 10px;gap:7px}
+.spec-head{display:grid;gap:2px}
 body .stat-cols{border:0;padding:0}
 body .stat-col{padding-block:0;gap:1px}
 body .stat-s{font-size:11px;white-space:normal}
@@ -42,7 +43,8 @@ body .time .now-btn{min-height:40px;color:var(--accent);padding:0 8px}
 body[data-skin] :is(input:not([type=range]),textarea,select){border:1px solid var(--line);border-radius:var(--r-ctl);background-color:var(--field);min-width:0;min-height:40px;font-size:16px;color:var(--fg);padding:6px 8px;box-sizing:border-box}
 body[data-skin] input[type=time]{width:0;flex:1;min-width:0}
 body[data-skin] :is(input,textarea)::placeholder{color:#cbd5ec73;opacity:1;font-size:13px;font-weight:400}
-body[data-skin] :is(input,textarea,select):focus{outline:2px solid var(--v-accent);outline-offset:0}
+/* フォーカス時は各スキンの入力色を保つ */
+body[data-skin] :is(input:not([type=range]),textarea,select):focus{outline:2px solid var(--v-accent);outline-offset:0;background-color:var(--field)}
 body[data-skin] input.n{font:600 18px/1.15 system-ui;font-variant-numeric:tabular-nums;text-align:right}
 body .inputs{gap:6px 10px}
 body .field{min-width:0;gap:3px}
@@ -80,7 +82,7 @@ body[data-skin=rail] h2:before{content:'✦';margin-right:5px}
 body :is(.v-choice,.v-steps,.v-cash) button,#v-cash-open,.v-button{background:var(--field);color:var(--v-accent);border:1px solid var(--line);border-radius:var(--r-ctl);min-height:41px;font-weight:600;cursor:pointer}
 .v-choice{display:flex;gap:5px}
 .v-choice button{flex:1;padding:4px;font-size:13px}
-.v-choice button[aria-pressed=true],#tab-setting .send,.v-cash button.primary{background:var(--v-accent);color:var(--ink);font-weight:700}
+.v-choice button[aria-pressed=true],#tab-setting .send,#send-btn-main,.v-cash button.primary{background:var(--v-accent);color:var(--ink);font-weight:700}
 #v-photos button:last-child,#v-skins button:nth-child(2){flex:1.6}
 #v-opacity{display:flex;align-items:center;gap:8px}
 #v-opacity input{flex:1;accent-color:var(--accent)}
@@ -89,7 +91,8 @@ body :is(.v-choice,.v-steps,.v-cash) button,#v-cash-open,.v-button{background:va
 #tab-setting .row-ctl-stack{gap:5px}
 #tab-setting select,#v-find{width:100%}
 #v-find{height:40px}
-#tab-setting .send{min-height:46px}
+#tab-setting .send,#send-btn-main{min-height:46px}
+#tab-setting .send:disabled,#send-btn-main:disabled{opacity:.48;cursor:default}
 body .bottom-nav{background:linear-gradient(180deg,var(--panel),var(--ink));border-top:1px solid var(--line);padding-bottom:env(safe-area-inset-bottom)}
 .bottom-nav .nav-item{color:var(--fg2);font-size:12px;padding:8px 0;gap:5px;--gem:#5cfcad}
 .nav-item:nth-child(2){--gem:#ff696b}
@@ -122,7 +125,7 @@ body .group,body .times{padding-block:6px}
 body .times .row{padding:0;min-height:40px}
 body .group h2{min-height:25px}
 body .guard.show{margin-top:15vh;padding-block:36px}
-body #hit-body>.kv,body #hit-body>dl,#hit-body>.hit-summary,#tab-border>.kv{background:var(--surface);padding:8px!important}
+body #hit-body>.kv,body #hit-body>dl,#hit-body>.hit-hero,body #border-body>.kv{background:var(--surface);padding:8px!important}
 body .kv dd{font-size:17px}
 body .kv dt{font-size:12px}
 body #tab-setting .row-ctl input,body #tab-setting .row-ctl select{font-size:16px}
@@ -194,3 +197,17 @@ body[data-skin] .time .row .now-btn{min-width:0;padding-inline:0}
 #cash-next,#cash-settings{width:100%;margin-top:6px}
 #cash-balance{border-block:1px solid var(--rule);margin:4px 0}
 #border-basis{font:600 12px system-ui;color:var(--v-accent);border:1px solid var(--line);padding:2px 6px;border-radius:var(--r-ctl)}
+
+/* 使用玉数が台帳残高を超えたときの短い警告（使用玉数の直下） */
+#invest-ball-warn{grid-column:1/-1;font-size:11px;line-height:1.4;color:var(--warn);padding:0 2px}
+/* 6文字以上の数値は rail と FF7(mako) でも確実に 9cqw へ収める */
+#v-meter.rich .mako .metric.wide,#v-meter.rich .rail .metric.wide{font-size:9cqw!important}
+/* ボーダー比の差：正は --plus、負は --minus（中立は白のまま） */
+#v-meter .pair b.diff.plus{color:var(--plus)}
+#v-meter .pair b.diff.minus{color:var(--minus)}
+/* 当たり記録の編集・削除を3スキンでコンパクトに並べる */
+.hit-actions{gap:4px;align-self:center}
+.hit-actions .edit,.hit-actions .del{min-height:32px;padding:4px 8px;font-size:11px;line-height:1.1;white-space:nowrap;border-radius:var(--r-ctl)}
+body[data-skin] .hit-actions .edit{color:var(--v-accent);border-color:var(--line);background:var(--field)}
+body[data-skin] .hit-actions .del{border-color:var(--line);background:transparent}
+.hit-actions :is(.edit,.del):focus-visible{outline:2px solid var(--v-accent);outline-offset:1px}

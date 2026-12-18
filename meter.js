@@ -57,7 +57,10 @@ window.updateV8Meter=(full,now,rate,border)=>{
     const q=s=>panel.querySelector(s)
     q('.hourly').textContent=i<0?'—':fmtN(Math.round(full))
     q('.rate').textContent=rate>0?rate.toFixed(1):'—'
-    q('.diff').textContent=rate>0&&border>0?(rate>=border?'+':'')+(rate-border).toFixed(1):'—'
+    const diff=rate>0&&border>0?Math.round((rate-border)*10)/10:null
+    q('.diff').textContent=diff===null?'—':diff>0?'+'+diff.toFixed(1):diff<0?diff.toFixed(1):'0.0'
+    q('.diff').classList.toggle('plus',diff!==null&&diff>0)
+    q('.diff').classList.toggle('minus',diff!==null&&diff<0)
     q('.now').textContent=now==null?'—':fmtN(Math.round(now))
     q('strong').textContent=label
     q('footer span').textContent=i<0?(isTrialKishu(S.kishu)?'収支・稼働時間':'回転・投資を入力'):i===5?'最高ランク':KITAI_TIER_NAMES[i+1]+'まで '+fmtN(Math.ceil(limits[i]-full))+'円'

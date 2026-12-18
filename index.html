@@ -4,9 +4,6 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
 <title>パチンコ記録</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+JP:wght@400;500;600;700&family=Saira+Semi+Condensed:wght@500;600;700&family=Michroma&family=Titillium+Web:wght@600;700&family=Zen+Kaku+Gothic+New:wght@500;700&family=Potta+One&display=swap">
 <style>
 /* 構成: 黒1色の地に、罫線と見出しで区切る。上＝読む計器、下＝親指で触る入力。
    目立ちにくさは画面全体の光の量で決める（有機ELで発光しない黒）。文字は読める明るさにする。
@@ -203,7 +200,8 @@ input[type=number]{-moz-appearance:textfield;appearance:textfield;}
 .hit .b{font-size:20px;text-align:right;overflow-wrap:anywhere;}
 .hit .rs{grid-column:2/3;font-size:11px;color:var(--fg2);}
 .del{background:none;border:1px solid var(--rule);border-radius:var(--r-ctl);color:var(--minus);font-size:12px;padding:8px 10px;min-height:40px;cursor:pointer;}
-.hit .del{grid-column:3;grid-row:2;}
+.edit{background:none;border:1px solid var(--rule);border-radius:var(--r-ctl);color:var(--fg);font-size:12px;padding:8px 10px;min-height:40px;cursor:pointer;}
+.hit-actions{grid-column:3;grid-row:2;display:flex;gap:4px;align-items:center;justify-content:flex-end;}
 .add{width:100%;background:none;border:1px dashed var(--line);border-radius:var(--r-ctl);padding:12px;font-size:13px;color:var(--fg);cursor:pointer;min-height:44px;}
 
 /* 機種 */
@@ -670,6 +668,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
           <input class="n" type="number" inputmode="numeric" placeholder="0" id="in-invest-ball" min="0" oninput="onInvestBallInput()">
           <div class="v-steps"><button type="button" data-inc="-125">−125</button><button type="button" data-inc="125">＋125</button></div>
           <button type="button" class="link-btn" id="invest-ball-mode" onclick="toggleInvestBallManual()">手で入れる</button>
+          <div class="invest-ball-warn" id="invest-ball-warn" role="status" hidden></div>
         </div>
         <div class="field" id="invest-field"><label for="in-invest">投資金額</label><div class="yen"><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-invest" oninput="recalc();save()"></div></div>
         <div class="field" id="stock-end-field"><label for="in-stock-end">投資終了時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-end" oninput="onStockInput(false)"><div id="stock-clamp-note" style="display:none;font-size:11px;color:var(--warn);line-height:1.4;">投資終了時貯玉が開始時貯玉より多いため0にしました</div></div>
@@ -695,6 +694,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <section class="group" aria-label="メモ">
       <div class="field"><label for="in-memo">メモ</label><textarea id="in-memo" rows="2" placeholder="気づいたことを書く" oninput="save(); autoGrowMemo()"></textarea></div>
     </section>
+    <button class="send" id="send-btn-main" type="button">記録を確認する</button>
 
   </div>
 </div>
@@ -755,7 +755,13 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 
 <!-- ===== 機種（旧ボーダー） ===== -->
 <div class="tab-content" id="tab-border">
-  <div><div class="spec-name" id="disp-spec-name">—</div><div class="spec-maker" id="disp-spec-maker">—</div></div>
+  <div class="guard" id="guard-border">
+    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
+    <div class="guard-msg">先に設定タブで<br>店と機種を選択してください</div>
+    <div class="guard-action">設定へ</div>
+  </div>
+  <div id="border-body" style="display:none;">
+  <div class="spec-head"><div class="spec-name" id="disp-spec-name">—</div><div class="spec-maker" id="disp-spec-maker">—</div></div>
 
   <!-- 主役：ボーダー（持ち玉と現金） -->
   <section class="group" aria-label="ボーダー">
@@ -805,6 +811,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <h2>ラウンドの内訳</h2>
     <dl class="kv" id="spec-rounds"></dl>
   </section>
+  </div>
 </div>
 
 <!-- ===== 設定 ===== -->
@@ -941,7 +948,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 <div class="modal-overlay" id="hitModal">
   <div class="modal">
     <button class="modal-close" id="modal-close-btn" type="button">×</button>
-    <div class="modal-title">当たり追加</div>
+    <div class="modal-title" id="modal-title">当たり追加</div>
     <div class="modal-subtitle" id="modal-subtitle">機種を選択してください</div>
     <div class="round-input-grid" id="round-input-grid"></div>
     <div class="auto-calc-row">
@@ -1181,6 +1188,22 @@ function findStockBalance(balances, shopName, card) {
 }
 // ==== 台帳の残高 純関数（ここまで） ====
 
+// 使用玉数が取得済みの台帳残高を超えていたら、使用玉数の直下に短く警告する。
+// 入力を止めたり計算を変えたりはしない（送信時の既存検証もそのまま）。
+function updateInvestBallWarn(preview) {
+  const el = document.getElementById('invest-ball-warn');
+  if (!el) return;
+  const raw = preview ?? document.getElementById('in-invest-ball')?.value ?? '';
+  const card = String(document.getElementById('in-stock-card')?.value ?? '').trim();
+  const found = findStockBalance(stockBalancesCache, S.shop ? S.shop.name : '', card);
+  const balance = found && found.balance != null && found.balance !== '' ? Number(found.balance) : null;
+  const used = Number(raw);
+  const over = String(raw).trim() !== '' && Number.isFinite(used) && balance !== null
+    && Number.isFinite(balance) && balance >= 0 && used > balance;
+  el.hidden = !over;
+  el.textContent = over ? `台帳残高（${balance.toLocaleString('ja-JP')}玉）を超えています` : '';
+}
+
 // 投資玉数のバッジ表示を更新（自動計算／直接入力の区別）
 function updateInvestBallBadge() {
   const b = document.getElementById('invest-ball-badge');
@@ -1213,6 +1236,7 @@ function onStockInput(startEdited) {
   document.getElementById('in-stock-end').value = "";
   updateInvestBallBadge();
   updateStockClampNote();
+  updateInvestBallWarn();
   recalc();
   save();
   showStockBalanceNote();
@@ -1256,6 +1280,7 @@ function updateStockCardOptions() {
 }
 
 function showStockBalanceNote() {
+  updateInvestBallWarn();
   const note = document.getElementById('stock-balance-note');
   if (!note) return;
   const card = document.getElementById('in-stock-card')?.value.trim();
@@ -1286,7 +1311,7 @@ function applyStockBalance() {
   const card = document.getElementById('in-stock-card')?.value.trim();
   if (!card) { showStockBalanceNote(); return; }
   const found = stockBalancesCache.find(item => item.shop === S.shop.name && item.card === card);
-  const balance = found ? Number(found.balance) : null;
+  const balance = found && found.balance != null && found.balance !== '' ? Number(found.balance) : null;
   const input = document.getElementById('in-stock-start');
   const decision = stockStartDecision(input.value, S.stockStartAuto, S.stockAutoValue, balance);
   if (input.value !== decision.value || S.stockStartAuto !== decision.auto) {
@@ -1315,6 +1340,7 @@ async function loadStockBalances(force) {
       const note = document.getElementById('stock-balance-note');
       placeStockBlock(false);
       if (note) { note.textContent = '台帳残高を取得できません。更新して再確認してください'; note.className = 'stock-balance-note error'; }
+      updateInvestBallWarn();
     }
   })();
   try { await stockBalancePromise; } finally { stockBalancePromise = null; }
@@ -1353,6 +1379,7 @@ function onStockCardInput(name) {
 function onInvestBallInput() {
   S.investBallSource = 'direct';
   updateInvestBallBadge();
+  updateInvestBallWarn();
   recalc();
   save();
 }
@@ -1434,7 +1461,11 @@ function updateRequiredMarks() {
 }
 // 計算のたびに印を付け直す（計算そのものは変えない）
 const recalcCore = recalc;
-recalc = function () { const r = recalcCore.apply(this, arguments); try { updateRequiredMarks(); } catch (e) {} return r; };
+recalc = function () {
+  const r = recalcCore.apply(this, arguments);
+  try { updateRequiredMarks(); updateInvestBallWarn(); } catch (e) {}
+  return r;
+};
 
 // 投資玉数：普段は貯玉から出した結果を表示し、「手で入れる」のときだけ入力欄にする
 function renderInvestBallView() {
@@ -1498,9 +1529,8 @@ function applyMode(mode) {
   return m;
 }
 function loadMode() {
-  let m = 'dark';
-  try { m = localStorage.getItem(MODE_KEY) === 'light' ? 'light' : 'dark'; } catch (e) {}
-  applyMode(m);
+  // 過去のライト設定は復元しない（保存値 appa_mode_v1 は消さない）
+  applyMode('dark');
 }
 function setMode(mode) {
   const m = applyMode(mode);
@@ -1693,8 +1723,9 @@ function bindEvents() {
   document.getElementById('nav-setting').onclick = () => switchTab('setting');
 
   // ガードタップ→設定へ
-  document.getElementById('guard-main').onclick = () => switchTab('setting');
-  document.getElementById('guard-hit').onclick  = () => switchTab('setting');
+  document.getElementById('guard-main').onclick   = () => switchTab('setting');
+  document.getElementById('guard-hit').onclick    = () => switchTab('setting');
+  document.getElementById('guard-border').onclick = () => switchTab('setting');
 
   // 打ち手チップはbuildUchiChips()で生成するのでここでは不要
 
@@ -1726,8 +1757,9 @@ function bindEvents() {
   document.querySelectorAll('#theme-seg button').forEach(b => { b.onclick = () => setThemeStyle(b.dataset.theme); });
   document.querySelectorAll('#font-seg button').forEach(b => { b.onclick = () => setThemeFont(b.dataset.font); });
 
-  // 送信・リセット・更新
-  document.getElementById('send-btn').onclick  = doSend;
+  // 送信・リセット・更新（メインと設定のボタンを共通の doSend につなぐ）
+  document.getElementById('send-btn').onclick      = doSend;
+  document.getElementById('send-btn-main').onclick = doSend;
   document.getElementById('reset-btn').onclick = doReset;
   document.getElementById('refreshBtn').onclick = () => location.reload();
 
@@ -1765,9 +1797,8 @@ function applyNightMode(on) {
   }
 }
 function loadNightMode() {
-  let on = false;
-  try { on = localStorage.getItem(NIGHT_KEY) === '1'; } catch(e) {}
-  applyNightMode(on);
+  // 過去の夜間設定は復元しない（保存値 night_mode は消さない）
+  applyNightMode(false);
 }
 function toggleNightMode() {
   let on = false;
@@ -1845,6 +1876,7 @@ function showDialog(msg, onOk, okLabel, isAlert) {
   document.getElementById('dialogModal').classList.add('show');
   okBtn.onclick = () => {
     document.getElementById('dialogModal').classList.remove('show');
+    okBtn.onclick = null;
     if (onOk) onOk();
   };
   cancelBtn.onclick = () => {
@@ -1896,6 +1928,8 @@ function updateGuard() {
   document.getElementById('main-body').style.display = ready ? 'block' : 'none';
   document.getElementById('guard-hit').classList.toggle('show', !ready);
   document.getElementById('hit-body').style.display = ready ? 'block' : 'none';
+  document.getElementById('guard-border').classList.toggle('show', !ready);
+  document.getElementById('border-body').style.display = ready ? 'block' : 'none';
 }
 
 // =============================================
@@ -2577,32 +2611,63 @@ function updateHeader() {
 // =============================================
 // モーダル
 // =============================================
+let editingHitIndex = null; // 編集中の当たり位置。追加・モーダルを閉じたときは null
 function openModal() {
   if (!S.kishu) { showAlert('設定タブで機種を選択してください'); return; }
   hideDialog(); // 前回の警告が残っていれば解除
+  editingHitIndex = null; // 追加は必ず初期化して開く
+  document.getElementById('modal-title').textContent = '当たり追加';
   buildRoundInputs();
+  document.getElementById('hitModal').classList.add('show');
+}
+function openEditModal(index) {
+  if (!S.kishu) { showAlert('設定タブで機種を選択してください'); return; }
+  const hit = S.hits[index];
+  if (!hit || typeof hit !== 'object') { showAlert('この当たり記録は編集できません'); return; }
+  hideDialog(); // 前回の警告が残っていれば解除
+  editingHitIndex = index;
+  document.getElementById('modal-title').textContent = '当たり編集';
+  buildRoundInputs(hit);
   document.getElementById('hitModal').classList.add('show');
 }
 function closeModal() {
   document.getElementById('hitModal').classList.remove('show');
   // 当たりモーダルを閉じる際、未入力警告が残っていれば解除する
   hideDialog();
+  // 取消・閉じるでは記録を変えず、次に追加で開いたとき初期状態に戻す
+  editingHitIndex = null;
+  document.getElementById('modal-title').textContent = '当たり追加';
 }
-function buildRoundInputs() {
+// hit を渡すと既存のラウンド内訳・実測出玉を初期値にする（変更はDOMだけに反映）
+function buildRoundInputs(hit) {
   const grid = document.getElementById('round-input-grid');
   grid.innerHTML = '';
   document.getElementById('modal-subtitle').textContent = kishuDisplayName(S.kishu) + ' — ラウンド別回数を入力';
-  document.getElementById('modal-balls').value = '';
-  S.kishu.rounds.forEach(r => {
+  const ballsInput = document.getElementById('modal-balls');
+  const hasBalls = hit && hit.balls !== null && hit.balls !== undefined && hit.balls !== '' && Number.isFinite(Number(hit.balls));
+  ballsInput.value = hasBalls ? String(hit.balls) : '';
+  // 同名でも目安出玉が違う旧ラウンドは別枠にし、編集だけで元の内訳を変えない。
+  const defs = S.kishu.rounds.map(r => ({ name: String(r.name), balls: Number(r.balls) || 0, count: 0 }));
+  for (const r of Array.isArray(hit?.rounds) ? hit.rounds : []) {
+    if (!r) continue;
+    const name = String(r.name ?? '');
+    const balls = Number(r.balls) || 0;
+    const count = parseInt(r.count, 10) || 0;
+    const match = defs.find(d => d.name === name && d.balls === balls);
+    if (match) match.count += count;
+    else defs.push({ name, balls, count });
+  }
+  defs.forEach(r => {
+    const roundBalls = parseInt(r.balls, 10) || 0;
     const item = document.createElement('div');
     item.className = 'round-input-item';
-    item.dataset.balls = r.balls;
+    item.dataset.balls = roundBalls;
     const minusBtn = document.createElement('button');
     minusBtn.className = 'counter-btn';
     minusBtn.textContent = '−';
     const valEl = document.createElement('div');
     valEl.className = 'counter-val';
-    valEl.textContent = '0';
+    valEl.textContent = String(r.count);
     const plusBtn = document.createElement('button');
     plusBtn.className = 'counter-btn';
     plusBtn.textContent = '＋';
@@ -2611,7 +2676,8 @@ function buildRoundInputs() {
     const counter = document.createElement('div');
     counter.className = 'round-counter';
     counter.append(minusBtn, valEl, plusBtn);
-    item.innerHTML = `<div class="round-input-name">${r.name}</div><div class="round-input-sub">≒${r.balls.toLocaleString()}玉</div>`;
+    item.innerHTML = `<div class="round-input-name"></div><div class="round-input-sub">≒${roundBalls.toLocaleString()}玉</div>`;
+    item.querySelector('.round-input-name').textContent = r.name;
     item.appendChild(counter);
     grid.appendChild(item);
   });
@@ -2640,8 +2706,14 @@ function confirmHit() {
   if (rounds.length === 0) { showAlert('ラウンドを選択してください'); return; }
   // 入力が揃ったら未入力警告を解除する（確定後に古い警告を出さない）
   hideDialog();
-  beginUndo(); // 変更前の状態を控える（当たり追加は1回で区切る）
-  S.hits.push({ balls, rounds });
+  const editIndex = editingHitIndex;
+  beginUndo(); // 変更前の状態を控える（当たりの追加・編集は1回で区切る）
+  if (editIndex !== null && editIndex >= 0 && editIndex < S.hits.length) {
+    // 編集は同じ位置に上書き（追加・削除・並び順を変えない）
+    S.hits[editIndex] = { balls, rounds };
+  } else {
+    S.hits.push({ balls, rounds });
+  }
   renderHitList();
   closeModal();
   recalc();
@@ -2680,6 +2752,15 @@ function renderHitList() {
     roundsEl.className = 'rs';
     roundsEl.textContent = roundsText;
 
+    const editBtn = document.createElement('button');
+    editBtn.type = 'button';
+    editBtn.className = 'edit';
+    editBtn.textContent = '編集';
+    editBtn.setAttribute('aria-label', '当たり'+(i+1)+'を編集');
+    (function(idx) {
+      editBtn.onclick = function() { openEditModal(idx); };
+    })(i);
+
     const delBtn = document.createElement('button');
     delBtn.type = 'button';
     delBtn.className = 'del';
@@ -2698,7 +2779,11 @@ function renderHitList() {
       };
     })(i);
 
-    row.append(numEl, typeEl, ballsEl, roundsEl, delBtn);
+    const actionsEl = document.createElement('div');
+    actionsEl.className = 'hit-actions';
+    actionsEl.append(editBtn, delBtn);
+
+    row.append(numEl, typeEl, ballsEl, roundsEl, actionsEl);
     list.appendChild(row);
   });
 }
@@ -3259,8 +3344,23 @@ function buildSubmitPayload(fields, sent, stock) {
 }
 // ==== 台帳送信の純関数（ここまで）
 
+// メインと設定の「記録を確認する」ボタンを同じ状態にそろえる（送信中・送信済みは二重送信不可）
+let sendState = 'idle'; // idle | sending | done | failed
+function sendButtons() {
+  return ['send-btn', 'send-btn-main'].map(id => document.getElementById(id)).filter(Boolean);
+}
+function applySendState(state) {
+  sendState = state;
+  const label = state === 'sending' ? '送信中...' : state === 'done' ? '送信済み' : '記録を確認する';
+  for (const btn of sendButtons()) {
+    btn.disabled = state === 'sending' || state === 'done';
+    btn.textContent = label;
+    if (typeof btn.setAttribute === 'function') btn.setAttribute('aria-busy', String(state === 'sending'));
+  }
+}
+
 async function doSend() {
-  if (document.getElementById('send-btn')?.disabled) return;
+  if (sendState === 'sending' || sendState === 'done' || sendButtons().some(btn => btn.disabled)) return;
   // バリデーション
   if (!S.shop)  { showAlert('店を選択してください'); return; }
   if (!S.kishu) { showAlert('機種を選択してください'); return; }
@@ -3418,8 +3518,9 @@ async function doSend() {
   showConfirm(
     confirmMsg,
     async () => {
-      document.getElementById('send-btn').disabled = true;
-      document.getElementById('send-btn').textContent = '送信中...';
+      // 確認画面の連打や、別の確認処理からの再入も防ぐ。
+      if (sendState === 'sending' || sendState === 'done') return;
+      applySendState('sending');
       let completed=false;
       try {
         const payload = buildSubmitPayload({date,shop:chosenShop.name,kishu:k.name,event:eventName,
@@ -3460,8 +3561,7 @@ async function doSend() {
       } catch(e) {
         showAlert('送信結果を確認できません。再送する前にappbの記録と貯玉台帳を確認してください');
       } finally {
-        document.getElementById('send-btn').disabled = completed;
-        document.getElementById('send-btn').textContent = completed?'送信済み':'記録を確認する';
+        applySendState(completed ? 'done' : 'failed');
       }
     }
   );

@@ -56,6 +56,8 @@
    revealField()
  }
  function display(){
+   // 入力途中は警告のみ更新し、台帳・計算・下書きには確定時だけ反映する。
+   if(field?.id==='in-invest-ball')updateInvestBallWarn(value)
    output.textContent=value||'—'
    output.classList.toggle('initial',replace)
  }
@@ -72,6 +74,7 @@
    panel.close()
    restorePosition(restore)
    if(save)commit()
+   if(field?.id==='in-invest-ball')updateInvestBallWarn()
  }
  function press(k){
    if(k==='cancel'){finish(false);return}
