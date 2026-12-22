@@ -1,0 +1,112 @@
+/* ===== 4スキン共通の操作卓 =====
+   1) 光る色を役で分ける。桃＝選んでいる、紅＋金の縁＝決定。ほかは光らせない
+   2) 同じ箱の繰り返しをやめ、役ごとに作りを変える
+      見る数字＝データ表示機の黒いガラス／入れる数字＝1枚の操作卓に彫った窓
+   入力の順番と位置は変えない */
+body[data-skin][data-deck]:not(#_):not(#_){
+ /* ---- 下のナビ：点灯は桃色 ---- */
+ & .nav-item.active .stone{box-shadow:0 0 0 1px #080507,0 0 15px 2px #ff6da899,0 2px 5px 1px #000b}
+ & .nav-item.active .stone:before{background:radial-gradient(circle at 50% 50%,#ffd0e4,#ff7db4 62%,#d63b80);box-shadow:0 0 0 2px #2b0516,inset 0 1px 1px #fff,inset 0 -2px 3px #97255c}
+ & .nav-item.active .stone:after{background:radial-gradient(circle at 50% 58%,#fffafc,#ffdcea 42%,#ffa3cb);box-shadow:inset 0 2px 3px #c73c7a80,0 1px #ffe9f2}
+ & .nav-item.active svg{stroke:#6b0a3a}
+ & #nav-main.active:after{background:#7d0f45}
+
+ /* ---- 見る数字：黒いガラスのデータ表示機 ---- */
+ & .main-stats{margin:3px 4px 0;padding:7px 10px 0;gap:0;border:0;border-radius:10px;overflow:hidden;
+  background:linear-gradient(112deg,#ffffff14,#ffffff05 34%,transparent 34.500%),#08070be6;
+  box-shadow:0 0 0 1px #000,0 0 0 3px #423a42,0 0 0 4px #0a0709,inset 0 3px 9px #000}
+ & .stat-cols{gap:0}
+ & .stat-col{text-align:left;padding:0 0 7px}
+ & .stat-col+.stat-col{padding-left:14px;border-left:1px solid #ffffff1c}
+ & .stat-k{font-size:11px;color:#d3c5cd}
+ & .stat-v{font-size:clamp(23px,7.400vw,29px);line-height:1.1;letter-spacing:-.01em;text-shadow:0 0 12px color-mix(in srgb,currentColor 55%,transparent)}
+ & .stat-s{justify-content:flex-start;color:#cdbfc7}
+ & .stat-sub{margin:0 -10px;padding:5px 10px 6px;background:#ffffff0d;border-top:1px solid #000;box-shadow:inset 0 1px #ffffff12}
+
+ /* ---- 操作卓：時間・回転数・収支を1枚につなぐ ---- */
+ & :is(.times,#section-rotation,#section-money){border:0;border-radius:0;padding:8px 12px 10px}
+ & .times:not(#_){margin-top:4px;border-radius:12px 12px 0 0;padding-block:9px;box-shadow:inset 0 1px #e2a56f9c}
+ & #section-rotation{margin-top:-6px;box-shadow:inset 0 1px #ffffff17}
+ & #section-money{margin-top:-6px;border-radius:0 0 12px 12px;box-shadow:inset 0 1px #ffffff17,inset 0 -1px #ffffff17}
+ & :is(#section-rotation,#section-money) h2{margin-bottom:0}
+
+ /* 彫った窓：見出しは窓の中の左上、数字は大きく右下 */
+ & .well,& #simple-rot-inputs>.field,& :is(#invest-field,#recover-field){position:relative;display:block;background:var(--field);box-shadow:inset 0 3px 7px #0009,inset 0 0 0 1px #0007,0 1px #ffffff26;transition:background .12s}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field)>label{position:absolute;left:11px;top:5px;z-index:1;font-size:11px;font-weight:600;line-height:15px;pointer-events:none}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input{height:54px;padding:19px 12px 1px;border:0;outline:0;background:none;box-shadow:none!important;font-size:25px;font-weight:800;border-radius:inherit}
+ & .yen:before{top:auto;bottom:9px;left:12px;transform:none;line-height:1.2}
+ /* 2つで1組の数字は窓をつなげる */
+ & #simple-rot-inputs{gap:0;display:grid;grid-template-columns:1fr 1fr}
+ & :is(#simple-rot-inputs>.field:first-child,#invest-field){border-radius:11px 0 0 11px}
+ & :is(#simple-rot-inputs>.field:last-child,#recover-field){border-radius:0 11px 11px 0}
+ & #simple-rot-inputs>.field:last-child:before{content:"";position:absolute;z-index:2;left:-7px;top:22px;width:14px;height:14px;background:var(--fg2);clip-path:polygon(28% 8%,72% 50%,28% 92%,18% 80%,50% 50%,18% 20%)}
+ & #section-money>.inputs{column-gap:0;row-gap:8px}
+ /* 入力中の窓は中から白く点く */
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus){background:#fff6ee;box-shadow:0 0 0 2px var(--v-accent),0 0 16px #ff6da8;z-index:3}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus) :is(label,input,.yen:before){color:#8f0a3b}
+ & #simple-rot-inputs>.field:has(input:placeholder-shown):not(:has(.keypad-active)){box-shadow:inset 0 0 0 2px var(--req),inset 0 3px 7px #0009}
+ & #simple-rot-inputs:has(.keypad-active,input:focus)>.field:before{display:none}
+
+ /* 打ちながら何度も押す所：玉数と増減を1つの操作部にまとめる */
+ & #invest-ball-field{gap:0;grid-template-columns:minmax(0,1fr) minmax(0,46%);position:relative}
+ & #invest-ball-field>label{position:absolute;left:11px;top:5px;z-index:1;font-size:11px;font-weight:600;line-height:15px;pointer-events:none}
+ & #invest-ball-field>input{height:54px;padding:19px 12px 1px;border:0;border-radius:11px 0 0 11px;font-size:25px;font-weight:800;box-shadow:inset 0 3px 7px #0009,inset 0 0 0 1px #0007,0 1px #ffffff26}
+ & #invest-ball-field:has(.keypad-active)>label{color:#8f0a3b}
+ & .v-steps{gap:0;height:54px}
+ & .v-steps button{height:54px;font-size:17px;border-radius:0}
+ & .v-steps button:last-child{border-radius:0 11px 11px 0}
+
+ /* たまにしか使わない2つは彫らず、線だけにして引く */
+ & #section-money .quiet{display:flex;align-items:center;gap:6px}
+ & #section-money .quiet+.quiet{margin-left:14px}
+ & #section-money .quiet label{flex:none;padding-top:8px;font-size:12px}
+ & #section-money .quiet input{height:40px;min-height:40px;padding:8px 4px 0;border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;font-size:18px}
+ & #section-money .quiet input.keypad-active{background:#fff6ee;border-radius:6px}
+
+ /* 時間は横1行の細い帯 */
+ & .times{gap:14px}
+ & .times .time{display:flex;align-items:center;gap:7px}
+ & .times label{flex:none;margin:0}
+ & .times .row{align-items:stretch;flex:1;min-width:0;gap:0;padding:0}
+ & .times input{border:0;border-radius:9px 0 0 9px;box-shadow:inset 0 2px 5px #0009,0 1px #ffffff26;padding-inline:8px 2px}
+ & .times .now-btn{border-radius:0 9px 9px 0;box-shadow:inset 0 1px #ffffff47}
+
+ /* メモも操作卓と同じ面に置く */
+ & .group[aria-label=メモ]{border:0;padding-inline:12px}
+}
+@media(max-width:370px){
+ body[data-skin][data-deck]:not(#_):not(#_){
+  & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:22px}
+  & .v-steps button{font-size:15px}
+  & .stat-v{font-size:20px;letter-spacing:-.03em;white-space:nowrap}
+  & .times .time{display:grid;gap:3px}& .times{padding-block:6px 9px}
+ }
+}
+
+/* ===== 透け具合 =====
+   面だけを薄くする。ボタン・点灯・上下の帯は薄くしない（押す所と、下を中身が流れる所のため）。
+   薄くした分は文字の影で支える */
+body[data-skin][data-deck]:not([data-glass="0"]){--glass-ink:0 0 2px #0a0308,0 0 4px #0a0308d9,0 1px 7px #0a0308b3}
+body[data-skin][data-deck][data-glass="1"]{--s:52%;--f:50%;--d:62%;--m:58%}
+body[data-skin][data-deck][data-glass="2"]{--s:26%;--f:34%;--d:38%;--m:36%}
+body[data-skin][data-deck]:not([data-glass="0"]):not(#_):not(#_){
+ & :is(.times,#section-rotation,#section-money,.group,.border-hero,.hit-hero,.spec-head,.reward,.kv){background-color:color-mix(in srgb,var(--panel) var(--s),transparent)}
+ & :is(.group .border-hero,.hit){background:#0002}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):not(:has(.keypad-active,input:focus)),& #invest-ball-field>input:not(.keypad-active),& .times input,& textarea{background:color-mix(in srgb,var(--ink) var(--f),transparent)}
+ & .main-stats{background:linear-gradient(112deg,#ffffff1c,#ffffff08 34%,transparent 34.500%),color-mix(in srgb,#08070b var(--d),transparent)}
+ & #v-meter .oki{background:linear-gradient(160deg,color-mix(in srgb,#230b21 var(--m),transparent),color-mix(in srgb,#0e040c var(--m),transparent))}
+ & :is(#main-body,#hit-body,#border-body,#tab-setting) :is(label,h2,.note,.stat-k,.stat-s,.stat-sub,.cap,.sub,dt,dd,.k,.v,.s,.row-label,.stock-balance-note,.border-diffs){text-shadow:var(--glass-ink)}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):not(:has(.keypad-active,input:focus)) input,& .times input,& .quiet input:not(.keypad-active){text-shadow:var(--glass-ink)}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):has(.keypad-active,input:focus) label{text-shadow:none}
+ & :is(.chip,button){text-shadow:none}
+}
+
+/* 設定：透け具合 */
+body:not([data-skin=oki]) #oki-glass{display:none}
+#oki-glass{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font:inherit}
+#oki-glass>span{flex:none}
+#oki-glass .v-choice{flex:1;min-width:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0}
+#oki-glass button{min-width:0;padding-inline:2px;white-space:nowrap}
+
+/* 背景の相対パスは変数を使うスタイルシートを基準に解決される。 */
+body:is([data-skin=eva],[data-skin=oki]) .v-wall:before{background-image:var(--wall)}

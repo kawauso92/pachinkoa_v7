@@ -1,0 +1,164 @@
+/* ===== エヴァ =====
+   主役は赤い街と弐号機。作戦画面の細い線、題字の極太明朝、弐号機の装甲（赤と白の斜め帯）で組む。
+   角は落とす。丸めない。光るのは「選択＝橙」だけ、決定＝装甲の赤 */
+/* 題字の書体：Zen Old Mincho Black（SIL OFL 1.1）を横85%に縮め、使う文字だけにしたもの */
+@font-face{font-family:EvaMincho;font-weight:100 900;src:url(eva-assets/ZenOldMincho-Black-sub85.ttf)}
+body[data-skin=eva][data-deck]{
+ --v-accent:#ff9a3c;--fg:#fff6ee;--fg2:#f2d3bd;--fg3:#c09a86;--plus:#6bffa8;--minus:#ff8f7d;--req:#ffc21f;--r-ctl:0px;
+ --ink:#0c0305;--panel:#210a0b;--surface:#170708cc;--field:#3a1210d9;--line:#d8643480;--rule:#ff7a3a40;
+ --mincho:EvaMincho,"Hiragino Mincho ProN","HiraMinProN-W6","Yu Mincho","Noto Serif CJK JP",serif;
+ --cut:polygon(0 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%)}
+body[data-skin=eva][data-deck][data-eva-wall=unit]{--ink:#09080b;--panel:#17131a;--surface:#110e13cc;--field:#2c1a20d9}
+body[data-skin=eva][data-deck]:not(#_)[data-eva-wall]{--wall:url(eva-assets/city.webp)!important}
+body[data-skin=eva][data-deck]:not(#_)[data-eva-wall=unit]{--wall:url(eva-assets/unit.webp)!important}
+body:not([data-skin=eva]) :is(.unit2,#eva-walls),body:not([data-deck]) :is(.unit2,#eva-walls){display:none!important}
+body[data-skin=eva][data-deck] #v-meter .eva{display:none}
+body[data-skin=eva][data-deck] #oki-glass{display:flex}
+
+/* ---- 計器 ---- */
+#v-meter .unit2{display:block;padding:0;color:var(--fg);text-align:center;border:0;background:none;--face:#0a0304d9}
+#v-meter .unit2 .duo{position:relative;display:grid;grid-template-columns:1fr 1fr;gap:8px;height:114px}
+/* 枠の絵。横幅に合わせて伸ばし、線の太さは変えない */
+#v-meter .unit2 .frame2{position:absolute;inset:0;width:100%;height:100%;fill:none;overflow:visible}
+.unit2 .frame2 path{vector-effect:non-scaling-stroke}
+.unit2 .frame2 .face{fill:var(--face);stroke:#ff8a3c;stroke-width:1.600}
+.unit2 .frame2 .thin{stroke:#ff8a3c99;stroke-width:1}
+.unit2 .frame2 .plate{fill:#c9601d}
+.unit2 .frame2 .tick{stroke:#ff9a4ccc;stroke-width:1}
+.unit2 .frame2 .hatch{stroke:#ff8a3c;stroke-width:2.200}
+.unit2 .frame2 .joint{fill:#ff8a3c}.unit2 .frame2 .core{fill:#ffe0a0}
+#v-meter .unit2 .cell{position:relative;min-width:0;padding:1px 15px 0}
+#v-meter .unit2 .cap{text-shadow:none!important;display:inline-block;padding:0 14px;font:800 14px/20px system-ui;color:#140503;background:#ff8f3c;clip-path:polygon(0 0,100% 0,calc(100% - 7px) 100%,7px 100%);white-space:nowrap}
+#v-meter .unit2 .cap small{margin-left:4px;font-size:10px;color:#451603;font-weight:700}
+.unit2 .seven{height:55px;margin:6px 0 4px;color:#ff4a36;filter:drop-shadow(0 0 5px #ff2a1a80)}
+.unit2 .seven svg{display:block;width:100%;height:100%}
+.unit2 .spinrate{color:#5df7d2;filter:drop-shadow(0 0 5px #19e0b466)}
+#v-meter .unit2 .sub{font-size:12px;line-height:17px;color:var(--fg2);white-space:nowrap}
+#v-meter .unit2 .sub b{font-size:14px;color:#fff}
+#v-meter .unit2 .sub b.plus{color:var(--plus)}#v-meter .unit2 .sub b.minus{color:var(--minus)}
+/* 段階：残量のメーター */
+#v-meter .unit2 footer{display:flex;align-items:center;gap:9px;margin:4px 0 0;padding:2px 9px;border:0;border-radius:0!important;background:var(--face);clip-path:polygon(0 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,9px 100%,0 calc(100% - 9px))}
+#v-meter .unit2 strong{flex:none;min-width:0;padding:0;border:0;background:none;box-shadow:none;letter-spacing:0;font:900 33px/34px var(--mincho);color:var(--rank);text-shadow:0 0 10px color-mix(in srgb,var(--rank) 50%,transparent);white-space:nowrap}
+#v-meter .unit2[data-tier="5"] strong{background:linear-gradient(90deg,#ff5a4d,#ffc21f,#58f59a,#5cb8ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;-webkit-text-stroke:0}
+#v-meter .unit2 .next{flex:none;text-align:right;font:500 11px/14px system-ui;color:var(--fg2);white-space:nowrap}
+#v-meter .unit2 .next :is(span,b){display:block}#v-meter .unit2 .next b{font-size:14px;line-height:17px;color:#fff}
+#v-meter .unit2 .next:has(b:empty){display:none}
+.unit2 .cells{flex:1;min-width:0;display:grid;grid-template-columns:repeat(24,1fr);gap:2px;height:28px;padding:3px;box-shadow:inset 0 0 0 1px #ff7a3a}
+.unit2 .cells i{background:#ff7a3a1f}.unit2 .cells i.on{background:linear-gradient(#ffffff66,transparent 40%),var(--rank)}
+.unit2[data-tier="5"] .cells i.on{background:linear-gradient(#ffffff66,transparent 40%),var(--c,#ff5a4d)}
+.unit2 .cells i:nth-child(n+6){--c:#ffc21f}.unit2 .cells i:nth-child(n+11){--c:#58f59a}.unit2 .cells i:nth-child(n+16){--c:#5cb8ff}.unit2 .cells i:nth-child(n+21){--c:#d08bff}
+
+body[data-skin=eva][data-deck]:not(#_):not(#_){
+ & .session{background:var(--ink);border-bottom:1px solid #ff7a3a}
+ /* ---- 見出し：題字と同じ明朝を小さく ---- */
+ & h2{border:0;padding:0;font:900 22px/1.05 var(--mincho);letter-spacing:.02em;color:#fff}
+ & .group h2:before{display:block;content:"";flex:none;width:7px;height:19px;margin-right:2px;border-radius:0;background:#e32a1c;transform:skewX(-14deg)}
+ & h2 :is(span,b,button){font-family:system-ui;-webkit-text-stroke:0;letter-spacing:0}
+ & :is(.group,.times,.main-stats,.border-hero,.hit-hero,.spec-head,.hit,.kv,.reward){border-radius:0}
+
+ /* ---- 見る数字：作戦画面 ---- */
+ & .main-stats{margin:0;padding:7px 11px 0;border:1px solid #ff7a3a8c;box-shadow:none;background:repeating-linear-gradient(#ff7a3a0b 0 1px,transparent 1px 3px),#0a0304d9;clip-path:none}
+ & .stat-sub{margin:0 -11px;padding:5px 11px 6px;background:#ff7a3a1c;border-top:1px solid #ff7a3a59;box-shadow:none}
+ & .stat-col+.stat-col{border-left:1px solid #ff7a3a59}
+ & .stat-k{color:#ffb98a}
+
+ /* ---- 操作面 ---- */
+ & .times:not(#_){border-radius:0;margin-top:0;box-shadow:inset 0 1px #ff7a3a}
+ & #section-rotation{box-shadow:inset 0 1px #ff7a3a40}
+ & #section-money{border-radius:0;box-shadow:inset 0 1px #ff7a3a40;clip-path:polygon(0 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%)}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field>input,.times input,.times .now-btn,.v-steps button){border-radius:0!important}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field>input){box-shadow:inset 0 0 0 1px #ff7a3a59,inset 0 2px 8px #000a}
+ & #simple-rot-inputs>.field:last-child,& #recover-field{margin-left:-1px}
+ & #simple-rot-inputs>.field:last-child:before{background:#ff9a3c}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus),& input.keypad-active{background:#ff9a3c!important;color:#140503!important;box-shadow:0 0 0 1px #ffd1a1,0 0 16px #ff7a1a!important}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):has(.keypad-active,input:focus) :is(label,input){color:#140503}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input.keypad-active{background:none!important;box-shadow:none!important}
+ & .quiet input.keypad-active{border-radius:0}
+
+ /* ---- ボタン：黒鉄の板。角を落とす ---- */
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){border:0;border-radius:0;color:#ffd9bd;font-weight:700;text-shadow:none;
+  background:linear-gradient(#ffffff1f,transparent 2px),linear-gradient(#463a3c,#241b1e);box-shadow:inset 0 0 0 1px #00000080,inset 0 -3px #0006}
+ & :is(.v-choice button,.chip,#v-cash-open,.edit,.add,#v-keypad button,.v-cash button,.counter-btn,.btn.sub){clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+ & :is(button,.nav-item):active:not(:disabled){filter:brightness(1.45)}
+ &:not(#_) :is(.v-choice button[aria-pressed=true],.chip.selected,.chip[aria-pressed=true]){color:#160502;background:linear-gradient(#ffd9a6,#ff9a3c 30%,#ff7f1f);box-shadow:none;font-weight:800}
+ & .chip{min-height:36px;padding:6px 14px}
+ & .ratio-presets .chip{padding-inline:0}
+ & .v-steps button+button{box-shadow:inset 1px 0 #ffffff1a,inset 0 -3px #0006}
+ & .v-steps button{color:#ffb070}
+ /* 決定：弐号機の装甲。白い斜め帯は決定だけ */
+ & :is(#tab-setting .send,#send-btn-main,.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary,#v-keypad button[value="確定"]){border:0;border-radius:0;color:#fff;font:900 24px/1.1 var(--mincho);letter-spacing:.06em;text-shadow:0 1px 3px #4d0000;
+  background:linear-gradient(#ffffff42,transparent 3px),linear-gradient(112deg,transparent 0 calc(100% - 62px),#e9dfe4 calc(100% - 61px) calc(100% - 44px),transparent calc(100% - 43px)),linear-gradient(#e5301f,#a91210);box-shadow:inset 0 -4px #5e0608;
+  clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+ & #v-keypad button[value="確定"]{background:linear-gradient(#ffffff42,transparent 3px),linear-gradient(150deg,transparent 0 24px,#e9dfe4 25px 38px,transparent 39px),linear-gradient(#e5301f,#a91210)}
+ &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){background:linear-gradient(#ffffff42,transparent 3px),linear-gradient(112deg,transparent 0 calc(100% - 25px),#e9dfe4 calc(100% - 24px) calc(100% - 13px),transparent calc(100% - 12px)),linear-gradient(#e5301f,#a91210)}
+ & :is(#tab-setting .send,#send-btn-main,.modal-confirm-btn){min-height:54px;margin:4px 0 8px;width:auto}
+ & :is(.hit-actions .del,.danger){background:#0006;border:1px solid #ff8f7d80;border-radius:0;color:var(--minus)}
+ &:not(#_) .danger{border:0;background:linear-gradient(#0a0304,#0a0304) 0 6px/100% calc(100% - 12px) no-repeat,repeating-linear-gradient(-45deg,#ffc21f 0 9px,#120304 9px 18px)}
+
+ /* ---- 入力欄 ---- */
+ & :is(input:not([type=range]):not([type=checkbox]),textarea,select){border-radius:0}
+ & input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1px solid var(--line);background:var(--field)}
+ & input[type=checkbox]:checked{background:linear-gradient(#ff9a3c,#ff9a3c) center/12px 12px no-repeat,var(--field)}
+ & :focus-visible{outline-color:#ff9a3c}
+ & #tab-setting .row-label{flex:0 0 70px;white-space:nowrap}
+ & .border-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ & .border-diffs>span{display:block;white-space:nowrap}& .border-diffs b{display:block;margin:2px 0 0}
+ & .border-diffs b.plus{color:var(--plus)}& .border-diffs b.minus{color:var(--minus)}
+ & :is(#hit-body,#border-body)>.kv{border:1px solid var(--rule)!important;padding:4px 10px!important;gap:0}
+ & .kv :is(dt,dd){padding:4px 0;border-bottom:1px solid #ff7a3a26;display:flex;align-items:center;min-height:32px}
+ & .kv dd{justify-content:flex-end}& .kv :is(dt,dd):nth-last-child(-n+2){border-bottom:0}
+ & .hit{grid-template-columns:30px 1fr auto;align-items:center}
+ & .hit .no{grid-row:1/3;width:30px;height:27px;display:grid;place-items:center;color:#140503;font:800 13px system-ui;background:#ff8f3c;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+ & :is(.badge,#border-basis){border-radius:0}
+ & :is(.ratio-slider,#v-opacity input){accent-color:#ff9a3c}
+
+ /* ---- 下のタブ：六角に漢字1字 ---- */
+ & .bottom-nav{border-top:1px solid #ff7a3a;background:linear-gradient(#1f0c0c,#080203)}
+ & .nav-item{padding:6px 0;gap:3px;grid-template-rows:42px auto;color:var(--fg2)}
+ & .nav-item svg,& #nav-main:after{display:none}
+ & .nav-item .stone{grid-area:1/1;position:relative;width:52px;height:42px;border-radius:0;opacity:1;filter:none;box-shadow:none;background:#c25a2c;clip-path:polygon(25% 0,75% 0,100% 50%,75% 100%,25% 100%,0 50%)}
+ & .nav-item .stone:before{content:"";position:absolute;inset:1.500px 2px;border-radius:0;box-shadow:none;background:linear-gradient(#3a1512,#160607);clip-path:inherit;transform:none}
+ & .nav-item .stone:after{content:"主";position:absolute;inset:0;display:grid;place-items:center;background:none;border-radius:0;box-shadow:none;clip-path:none;font:900 27px/1 var(--mincho);font-style:normal;color:#ffb98a;transform:none}
+ & #nav-hit .stone:after{content:"当"}& #nav-border .stone:after{content:"機"}& #nav-setting .stone:after{content:"設"}
+ & .nav-item.active{color:#fff}
+ & .nav-item.active .stone{background:#ffd1a1;box-shadow:none}
+ & .nav-item.active .stone:before{inset:2.500px 3.500px;background:linear-gradient(#ffc27d,#ff8a26);box-shadow:none}
+ & .nav-item.active .stone:after{color:#140503;background:none;box-shadow:none}
+
+ /* ---- テンキー・確認画面 ---- */
+ & #v-keypad,& :is(.modal,.v-cash){border:0;border-top:2px solid #ff7a3a;border-radius:0;background:repeating-linear-gradient(#ff7a3a0a 0 1px,transparent 1px 3px),linear-gradient(var(--panel),var(--ink))}
+ & .modal :is(h2,h3,.modal-title){font:900 26px/1.2 var(--mincho)}
+ & #v-keypad output{margin:7px 0 9px;height:50px;line-height:50px;padding-inline:14px;border-radius:0;background:#080203;border:1px solid #ff7a3a;color:#ff5a45;font:800 32px/48px system-ui;text-shadow:0 0 10px #ff2a1a99;box-shadow:none}
+ & #v-keypad output.initial{color:#b0604f;text-shadow:none}
+ & #v-keypad div{gap:7px}
+ & #v-keypad div button{font-size:23px;min-height:51px;color:#fff}
+ & #v-keypad div button[value="戻す"]{font-size:14px}
+ & #v-result{border-radius:0;border:1px solid #ff7a3a;background:#080203}
+ & .round-input-item{border-radius:0}
+
+ & [aria-label="持ち玉比率の試算"] h2{flex-wrap:wrap;row-gap:0}& [aria-label="持ち玉比率の試算"] h2>span{flex-basis:100%;margin-left:16px;text-align:left}
+
+ /* 背景を絵で選ぶ */
+ & #eva-walls{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+ & #eva-walls button{padding:4px 4px 6px;font-size:12px;min-width:0}
+ & #eva-walls i{display:block;height:74px;margin-bottom:5px;background:center/cover}
+ & #eva-walls [data-eva-wall=city] i{background-image:url(eva-assets/city-thumb.webp)}
+ & #eva-walls [data-eva-wall=unit] i{background-image:url(eva-assets/unit-thumb.webp)}
+}
+body[data-skin=eva][data-deck]:not([data-glass="0"]):not(#_):not(#_){
+ & #v-meter .unit2{--face:color-mix(in srgb,#0a0304 calc(var(--m) + 14%),transparent)}
+ & .main-stats{background:repeating-linear-gradient(#ff7a3a0b 0 1px,transparent 1px 3px),color-mix(in srgb,#0a0304 calc(var(--d) + 6%),transparent)}
+}
+@media(max-width:370px){
+ .unit2 .frame2 .hatch{display:none}
+ #v-meter .unit2 .duo{height:104px}#v-meter .unit2 .cell{padding-inline:13px}
+ #v-meter .unit2 .cap{font-size:12px;padding:0 10px}#v-meter .unit2 .cap small{margin-left:2px}
+ #v-meter .unit2 .sub{font-size:11px}#v-meter .unit2 .sub b{font-size:12px}
+ .unit2 .seven{height:47px}#v-meter .unit2 strong{font-size:27px}#v-meter .unit2 footer{gap:6px}
+}
+/* 大きくした題字の逃げ：確認画面の決定は白い帯の手前に収め、説明つきの見出しは行間をあける */
+body[data-skin=eva][data-deck]:not(#_):not(#_):not(#_){
+ & :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){font-size:20px;letter-spacing:.02em;padding-inline:4px 26px}
+ & [aria-label="持ち玉比率の試算"] h2{row-gap:5px}
+}
+@media(max-width:370px){body[data-skin=eva][data-deck]:not(#_):not(#_):not(#_) :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){font-size:18px;letter-spacing:0}}

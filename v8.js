@@ -4,6 +4,8 @@
  const key='appa-v8-display'
  let prefs={}
  try{prefs=JSON.parse(localStorage.getItem(key))||{}}catch{}
+ if(!prefs||typeof prefs!=='object'||Array.isArray(prefs))prefs={}
+ document.body.dataset.deck='1'
  function store(){try{localStorage.setItem(key,JSON.stringify(prefs))}catch{}}
  function choices(id,index,apply){
    const buttons=all('#'+id+' button')
@@ -12,18 +14,36 @@
      apply(i)
    }
    buttons.forEach((b,i)=>b.onclick=()=>{select(i);store()})
-   select(buttons[index]?index:0)
+   select(Number.isInteger(index)&&buttons[index]?index:0)
    return select
  }
- choices('v-skins',prefs.skin,i=>{
-   prefs.skin=i
-   document.body.dataset.skin=['mako','rail','eva'][i]
-   q('#v-photos').hidden=i!==0
-   q('#v-opacity').hidden=i===2
- })
+ // 以前のスキン番号とFF7の背景番号をそのまま引き継ぐ。
  choices('v-photos',prefs.photo,i=>{
    prefs.photo=i
-   document.body.style.setProperty('--wall','url(assets/'+['church','meadow','stream'][i]+'.webp)')
+   const photo=['church','meadow','stream'][i]
+   document.body.dataset.ffWall=photo
+   document.body.style.setProperty('--wall','url(assets/'+photo+'.webp)')
+ })
+ choices('eva-walls',prefs.evaWall,i=>{
+   prefs.evaWall=i
+   document.body.dataset.evaWall=['city','unit'][i]
+ })
+ choices('oki-walls',prefs.okiWall,i=>{
+   prefs.okiWall=i
+   document.body.dataset.wall=['sunset','night','resort'][i]
+ })
+ choices('oki-glass',prefs.glass??1,i=>{
+   prefs.glass=i
+   document.body.dataset.glass=i
+ })
+ choices('v-skins',prefs.skin,i=>{
+   prefs.skin=i
+   const skin=['mako','rail','eva','oki'][i]
+   document.body.dataset.skin=skin
+   q('#v-photos').hidden=skin!=='mako'
+   q('#eva-walls').hidden=skin!=='eva'
+   q('#oki-walls').hidden=skin!=='oki'
+   window.selectMeter(skin)
  })
  const range=q('#v-opacity input')
  range.value=prefs.density??55

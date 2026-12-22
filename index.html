@@ -527,6 +527,11 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 <link rel="stylesheet" href="meter.css">
 <link rel="stylesheet" href="v8.css">
 <link rel="stylesheet" href="keypad.css">
+<link rel="stylesheet" href="assets/skins/oki.css">
+<link rel="stylesheet" href="assets/skins/deck.css">
+<link rel="stylesheet" href="assets/skins/eva.css">
+<link rel="stylesheet" href="assets/skins/ff.css">
+<link rel="stylesheet" href="assets/skins/rail.css">
 </head>
 <body data-skin="mako"><div class="v-wall"></div>
 <div class="app">
@@ -551,7 +556,6 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <div id="main-body" style="display:none;">
 
     <!-- 1. 期待時給（レース＝台枠の光とランプ／計器盤＝2本針のメーター。DOMは共通） -->
-    <div id="v-meter" class="rich"><section class="mako gold"></section><section class="rail"></section><section class="eva"></section></div>
     <section class="meter" id="kitai-meter" aria-label="期待時給">
       <div class="stage" id="kitai-stage">
         <div class="kitai-head"><span>期待時給（実力・持ち玉100%）</span><span class="tier" id="kpi-kitai-sub">—</span></div>
@@ -597,6 +601,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <section class="kuse" id="kuse-line" aria-label="この台の癖" hidden></section>
 
     <!-- 4. 見る数字（期待時給のすぐ下。1番大きい＝期待時給、2番目＝回転率・収支・仕事量、小さい＝時給・差玉・持ち玉比率・運・稼働） -->
+    <div class="oki-stack">
+    <div id="v-meter" class="rich"></div>
     <div class="main-stats" aria-label="見る数字">
       <div class="stat-row">
         <span class="stat-rot">回転率 <b class="num" id="disp-rot-rate">—</b> <small>回/千円</small></span>
@@ -619,6 +625,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
         <span id="card-un">運 <b class="num" id="kpi-un">—</b></span>
         <span>稼働 <b class="num" id="kpi-kado">—</b> 時間</span>
       </div>
+    </div>
     </div>
 
     <!-- 6. 代打ちのときの報酬欄 -->
@@ -884,8 +891,11 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   </section>
 
   <section class="group" id="v-display"><h2>スキン</h2>
-    <div class="v-choice" id="v-skins"><button>FF7</button><button>スターレイル</button><button>操縦席</button></div>
-    <div class="v-choice" id="v-photos"><button>教会</button><button>草原</button><button>ライフストリーム</button></div>
+    <div class="v-choice" id="v-skins"><button>FF7</button><button>スターレイル</button><button>エヴァ</button><button>沖ドキ</button></div>
+    <div class="v-choice" id="v-photos"><button><i class="pic church"></i>教会</button><button><i class="pic meadow"></i>草原</button><button><i class="pic stream"></i>ライフストリーム</button></div>
+    <div class="v-choice" id="eva-walls" hidden><button data-eva-wall="city"><i></i>赤い街</button><button data-eva-wall="unit"><i></i>弐号機</button></div>
+    <div class="v-choice" id="oki-walls" hidden><button data-wall="sunset"><i></i>サンセット</button><button data-wall="night"><i></i>トロピカルナイト</button><button data-wall="resort"><i></i>リゾート</button></div>
+    <div id="oki-glass"><span>透け具合</span><div class="v-choice"><button>ひかえめ</button><button>標準</button><button>つよめ</button></div></div>
     <label id="v-opacity">背景の濃さ <input type="range" min="0" max="85" value="55"><output>55%</output></label>
     </section>
     <section class="group" aria-label="画面" id="v-old">
@@ -4358,8 +4368,8 @@ function doReset() {
   });
 }
 </script>
-<script src="meter.js"></script>
-<script src="v8.js"></script>
+<script src="meter.js?v=20261222"></script>
+<script src="v8.js?v=20261222"></script>
 <script src="cash.js"></script>
 <script src="keypad.js"></script>
 </body>

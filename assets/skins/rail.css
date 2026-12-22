@@ -1,0 +1,203 @@
+/* ===== スターレイル =====
+   夜空を走る列車と、その乗車券。面は濃紺のガラス、線は金の細線、角は丸く柔らかい。
+   光るのは「選択＝星の白」と「決定＝金の乗車券」の2役だけ。数字は Barlow（SIL OFL 1.1） */
+@font-face{font-family:RailBarlow;font-weight:100 400;src:url(rail-assets/Barlow-L-sub.ttf)}
+@font-face{font-family:RailBarlowR;src:url(rail-assets/Barlow-R-sub.ttf)}
+@font-face{font-family:RailBarlow;font-weight:500 900;src:url(rail-assets/Barlow-M-sub.ttf)}
+body[data-skin=rail][data-deck]{
+ --v-accent:#ffe3a8;--fg:#f8f6ff;--fg2:#ccd3ec;--fg3:#929dc2;--plus:#7dffc4;--minus:#ffa3b1;--req:#ffd36b;--r-ctl:12px;
+ --ink:#050a1c;--panel:#111a3e;--surface:#0b1230cc;--field:#1a2550b3;--line:#d9bd8580;--rule:#d9bd8538;
+ --num:RailBarlow;--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",system-ui,sans-serif;
+ --gold:linear-gradient(90deg,transparent,#e9cd94 18% 82%,transparent);
+ --pass:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='60'%3E%3Cdefs%3E%3ClinearGradient id='g' x2='0' y2='1'%3E%3Cstop stop-color='%23fff6dc'/%3E%3Cstop offset='.5' stop-color='%23f3d699'/%3E%3Cstop offset='1' stop-color='%23d5a75a'/%3E%3C/linearGradient%3E%3C/defs%3E%3Cpath fill='url(%23g)' d='M10 0H50A10 10 0 0 0 60 10V50A10 10 0 0 0 50 60H10A10 10 0 0 0 0 50V10A10 10 0 0 0 10 0Z'/%3E%3Cpath fill='none' stroke='%237a5520' stroke-opacity='.7' stroke-width='.9' d='M14 4H46A10 10 0 0 0 56 14V46A10 10 0 0 0 46 56H14A10 10 0 0 0 4 46V14A10 10 0 0 0 14 4Z'/%3E%3C/svg%3E")}
+body:not([data-skin=rail]) .ticket,body:not([data-deck]) .ticket{display:none!important}
+body:not([data-skin=rail]) .ticket *{animation:none}
+body[data-skin=rail][data-deck] #v-meter .rail{display:none}
+body[data-skin=rail][data-deck] #oki-glass{display:flex}
+
+/* ---- 計器：乗車券 ---- */
+#v-meter .ticket{position:relative;display:block;margin:0;padding:0;border:0;border-radius:0;background:none;color:var(--fg);text-align:center;isolation:isolate}
+.ticket .sky{position:absolute;inset:0;z-index:-2;background:linear-gradient(#050a1c59,#050a1c4d 45%,#050a1ce0 78%),linear-gradient(90deg,transparent 30%,#050a1c80),url(rail-assets/nebula.webp) 0 40%/cover #050a1c}
+#v-meter .ticket .edge{position:absolute;inset:0;z-index:-1;width:100%;height:100%;fill:none;overflow:visible}
+.ticket .edge .outer{stroke:#f0d49a;stroke-width:1.500;filter:drop-shadow(0 0 3px #e9b95a80)}
+.ticket .edge .inner{stroke:#f0d49a73;stroke-width:.8}
+.ticket .edge .orbit{stroke:#c8d4ff40;stroke-width:.8}
+.ticket .edge .perf{stroke:#f0d49a99;stroke-width:1.600;stroke-dasharray:.1 5.200;stroke-linecap:round}
+.ticket .edge .mid{stroke:#f0d49a80;stroke-width:1}
+.ticket .edge .star{fill:#fff3d2;filter:drop-shadow(0 0 3px #ffcf70)}
+#v-meter .ticket .duo{display:grid;grid-template-columns:1fr 1fr;height:111px}
+#v-meter .ticket .cell{min-width:0;padding:10px 0 0}
+#v-meter .ticket .cap{font:600 13px/17px var(--jp);letter-spacing:.1em;color:#ffe6b3;white-space:nowrap;text-shadow:0 0 5px #050a1c,0 0 3px #050a1c}
+#v-meter .ticket .cap small{margin-left:4px;font:400 10.500px var(--jp);letter-spacing:0;color:#d6dcf2}
+#v-meter .ticket .num3{height:53px;margin:0 0 3px;font:300 50px/53px var(--num),var(--jp);letter-spacing:-.005em;white-space:nowrap;color:#fff;-webkit-text-stroke:.4px #fff;text-shadow:0 0 4px #050a1c,0 0 18px #9fb4ffb3}
+#v-meter .ticket .sub{padding:0;font:400 12px/18px var(--jp);color:#d5dcf3;white-space:nowrap;text-shadow:0 0 4px #050a1c,0 0 3px #050a1c}
+#v-meter .ticket .sub b{font:600 16px var(--num),var(--jp);color:#fff}
+#v-meter .ticket .sub b.plus{color:var(--plus)}#v-meter .ticket .sub b.minus{color:var(--minus)}
+/* 段階：路線図。列車の先頭が今の位置 */
+#v-meter .ticket footer{display:grid;grid-template-columns:66px minmax(0,1fr) 52px;align-items:center;gap:6px;height:54px;margin:0;padding:0 15px 1px;border:0;background:none}
+#v-meter .ticket strong{text-align:left;min-width:0;padding:0;border:0;background:none;box-shadow:none;font:600 20px/28px var(--jp);letter-spacing:.06em;color:var(--rank);text-shadow:0 0 12px color-mix(in srgb,var(--rank) 70%,transparent);white-space:nowrap}
+#v-meter .ticket strong:before{display:none}
+#v-meter .ticket[data-tier="5"] strong{background:linear-gradient(90deg,#ff9b9b,#ffe08c,#8af5bd,#8accff,#d9b0ff);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none}
+#v-meter .ticket .next{flex:none;text-align:right;font:400 11px/14px var(--jp);color:var(--fg2);white-space:nowrap}
+#v-meter .ticket .next :is(span,b){display:block}#v-meter .ticket .next b{font:600 15px/16px var(--num),var(--jp);color:#fff}
+.ticket .route{flex:1;min-width:0;height:44px}
+#v-meter .ticket .route svg{display:block;overflow:visible}
+/* 段階：流星 */
+.ticket .arc{fill:none;stroke:#dcd8ff;stroke-opacity:.45;stroke-width:1.1;stroke-dasharray:.1 4;stroke-linecap:round}
+.ticket .glow{opacity:.55;filter:blur(3px)}
+.ticket .mark{fill:#0d1138;stroke:#dcd8ff;stroke-opacity:.8;stroke-width:1.8}.ticket .mark.on{fill:#fff;stroke:none;filter:drop-shadow(0 0 3px #fff)}
+.ticket .head circle{fill:var(--rank);opacity:.6;filter:blur(3px)}.ticket .head path{fill:#fff;filter:drop-shadow(0 0 5px var(--rank))}
+
+body[data-skin=rail][data-deck]:not(#_):not(#_){
+ font-family:var(--jp);
+ & .session{border:0;background:var(--gold) 0 100%/100% 1px no-repeat,linear-gradient(#0c1433,#070c22)}
+ & :is(.stat-v,.stat-s,.stat-sub b,.num,dd,.hit b,.hit .no,.border-hero b,.border-diffs b,.hit-hero b,.v,output,.note b,.stock-balance-note),& input:not([type=text]):not([type=search]),& :is(.v-steps button,.ratio-presets .chip){font-family:var(--num),var(--jp);font-weight:500}
+ & .times input{font-size:19px}
+ /* ---- 見出し：四つ星と、右へ消える金の線 ---- */
+ & h2{border:0;padding:0;font:600 16px/1.3 var(--jp);letter-spacing:.1em;color:#fff1d0}
+ & .group h2:before{content:"";display:block;flex:none;width:17px;height:17px;margin:0 1px 0 -2px;border-radius:0;background:radial-gradient(circle,#fffdf3,#f3cf86);clip-path:path("M8.500 0Q9.500 7.500 17 8.500 9.500 9.500 8.500 17 7.500 9.500 0 8.500 7.500 7.500 8.500 0Z")}
+ & h2 :is(span,b,button){letter-spacing:0}
+
+ /* ---- 面 ---- */
+ & :is(.group,.border-hero,.hit-hero,.spec-head,.kv,.reward){border:1px solid var(--rule);border-radius:16px}
+ & .group .border-hero{border-radius:12px}
+ & .hit{border:1px solid var(--rule);border-radius:12px}
+ & .main-stats{margin:0;padding:7px 13px 0;border:1px solid #d9bd8566;border-radius:16px;box-shadow:none;background:linear-gradient(#141e47d9,#0a1130d9)}
+ & .stat-sub{margin:0 -13px;padding:5px 13px 6px;background:#c8d4ff14;border-top:1px solid #d9bd8540;box-shadow:none}
+ & .stat-col+.stat-col{border-left:1px solid #d9bd8540}
+ & .stat-k{font-weight:500;letter-spacing:.06em;color:#ffe6b3}
+ & .stat-v{font-weight:500;font-size:clamp(25px,8.200vw,35px);letter-spacing:0;text-shadow:0 0 3px #050a1c,0 0 14px color-mix(in srgb,currentColor 50%,transparent)}
+ & .stat-s{color:var(--fg2);font-size:13px}& .stat-s :is(b,.num,span){font-size:13.500px;font-weight:500}& .stat-sub b{font-size:16px}
+
+ /* ---- 操作面 ---- */
+ & .times:not(#_){margin-top:0;border-radius:16px 16px 0 0;box-shadow:inset 0 0 0 1px var(--rule);clip-path:inset(0 0 1px)}
+ & #section-rotation{box-shadow:inset 1px 0 var(--rule),inset -1px 0 var(--rule),inset 0 1px #d9bd8526}
+ & #section-money{border-radius:0 0 16px 16px;box-shadow:inset 1px 0 var(--rule),inset -1px 0 var(--rule),inset 0 -1px var(--rule),inset 0 1px #d9bd8526}
+ & :is(#section-rotation,#section-money) h2{margin-bottom:1px}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field>input){box-shadow:inset 0 0 0 1px #c8d4ff38}
+ & #simple-rot-inputs>.field:last-child,& #recover-field{margin-left:-1px}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:29px;font-weight:500;padding-top:15px}
+ & .times input{box-shadow:inset 0 0 0 1px #c8d4ff30}
+ & #simple-rot-inputs>.field:last-child:before{background:#ffe3a8}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus),& input.keypad-active{background:linear-gradient(#fff,#e9edff)!important;color:#121a3e!important;box-shadow:0 0 0 1.500px #ffe3a8,0 0 20px #b9c8ff!important}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):has(.keypad-active,input:focus) :is(label,input){color:#121a3e}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input.keypad-active{background:none!important;box-shadow:none!important}
+
+ /* ---- ボタン：夜のガラス。角は丸い ---- */
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){border:0;color:#fff4d9;font-weight:500;text-shadow:none;
+  background:radial-gradient(ellipse 80% 70% at 50% 0,#8ea2ff3d,transparent),#141d45f0;box-shadow:inset 0 0 0 1px #d9bd858c,inset 0 1px #fff3d259}
+ & :is(.v-choice button,.chip,#v-cash-open,.edit,.add,.v-cash button,.counter-btn,.btn.sub,.v-button,.guard-action,.seisan-clear,.stock-from-ledger){border-radius:99px}
+ & #v-photos button{border-radius:12px}
+ & :is(button,.nav-item):active:not(:disabled){filter:brightness(1.35)}
+ &:not(#_) :is(.v-choice button[aria-pressed=true],.chip.selected,.chip[aria-pressed=true]){color:#121a3e;font-weight:700;background:linear-gradient(#fff,#dfe5ff);box-shadow:0 0 0 1px #ffe3a8,0 0 14px #b9c8ff99}
+ & .chip{min-height:36px;padding:6px 15px}
+ & .ratio-presets .chip{padding-inline:0;font-size:16px}
+ & .v-steps button{font-size:20px;font-weight:500}
+ & .v-steps button+button{margin-left:-1px}
+ /* 決定：金の乗車券 */
+ &:not(#_) :is(#tab-setting .send,#send-btn-main,.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary,#v-keypad button[value="確定"]){border:16px solid transparent;border-block-width:16px;border-image:var(--pass) 16 fill/16px stretch;border-radius:0;padding:0 8px;white-space:nowrap;background:none;box-shadow:none;color:#1b1c3d;font:700 18px/1.1 var(--jp);letter-spacing:.12em;text-shadow:0 1px #fff6dc99;filter:drop-shadow(0 0 9px #f0c26a73)}
+ &:not(#_) #tab-setting .send:before,&:not(#_) #tab-setting .send:after,&:not(#_) #send-btn-main:before,&:not(#_) #send-btn-main:after{content:"";display:inline-block;position:static;width:15px;height:15px;margin:0 12px;vertical-align:-1.500px;background:#1b1c3d;clip-path:path("M7.500 0Q8.300 6.700 15 7.500 8.300 8.300 7.500 15 6.700 8.300 0 7.500 6.700 6.700 7.500 0Z")}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main){min-height:58px;width:auto;margin:6px 0 10px}
+ &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){min-height:52px;font-size:16px;letter-spacing:.06em}
+ & :is(.hit-actions .del,.danger){border:0;border-radius:99px;color:var(--minus);background:#4a173866;box-shadow:inset 0 0 0 1px #ffa3b180}
+
+ /* ---- 入力欄 ---- */
+ & #tab-setting :is(input:not([type=range]):not([type=checkbox]),select),& #hit-body .group input,& textarea{border:1px solid #c8d4ff40;border-radius:10px}
+ & input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:7px;background:var(--field)}
+ & input[type=checkbox]:checked{background:radial-gradient(circle,#fff 0 5px,transparent 6px),var(--field)}
+ & :focus-visible{outline-color:#ffe3a8}
+ & #tab-setting .row-label{flex:0 0 70px;white-space:nowrap}
+ & .border-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ & .border-diffs>span{display:block;white-space:nowrap}& .border-diffs b{display:block;margin:2px 0 0;font-size:22px}
+ & .border-diffs b.plus{color:var(--plus)}& .border-diffs b.minus{color:var(--minus)}
+ & :is(#hit-body,#border-body)>.kv{border:1px solid var(--rule)!important;padding:4px 13px!important;gap:0}
+ & .kv :is(dt,dd){padding:4px 0;border-bottom:1px solid #d9bd8524;display:flex;align-items:center;min-height:32px}
+ & .kv dd{justify-content:flex-end;font-size:18px}& .kv :is(dt,dd):nth-last-child(-n+2){border-bottom:0}
+ & .hit{grid-template-columns:32px 1fr auto;align-items:center}
+ & .hit .no{grid-row:1/3;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#1b1c3d;font-size:15px;font-weight:600;background:radial-gradient(circle at 50% 30%,#fff6dc,#e5bd74);box-shadow:0 0 0 2px #0a1130,0 0 0 3px #f0d49a}
+ & .switch:before{border-color:#d9bd8599}
+ & :is(.ratio-slider,#v-opacity input){accent-color:#ffe3a8}
+ & [aria-label="持ち玉比率の試算"] h2{flex-wrap:wrap;row-gap:2px;letter-spacing:.05em}& [aria-label="持ち玉比率の試算"] h2>span{flex-basis:100%;margin-left:24px;text-align:left}
+
+ /* ---- 下のタブ ---- */
+ & .bottom-nav{border:0;background:var(--gold) 0 0/100% 1px no-repeat,linear-gradient(#101a40,#060b20)}
+ & .nav-item{position:relative;padding:8px 0 5px;gap:3px;grid-template-rows:41px auto;color:var(--fg2);font-family:var(--jp);letter-spacing:.05em}
+ & .nav-item.active{color:#fff;font-weight:700}
+ & .nav-item .stone{position:relative;opacity:1;filter:none;clip-path:none;border:0;border-radius:50%;background:none;box-shadow:none}
+ /* ---- テンキー・確認画面 ---- */
+ & #v-keypad,& :is(.modal,.v-cash){border:0;border-radius:20px 20px 0 0;box-shadow:inset 0 1.500px #f0d49a,0 -14px 34px #000c;background:radial-gradient(ellipse 80% 50% at 85% 0,#5a4fb359,transparent),linear-gradient(#152050,#070c22)}
+ & #v-keypad output{margin:7px 0 9px;height:52px;line-height:52px;padding-inline:16px;border:0;border-radius:12px;background:#050a1cb3;color:#fff;font:500 36px/52px var(--num),var(--jp);text-shadow:0 0 14px #9fb4ff;box-shadow:inset 0 0 0 1px #f0d49a99}
+ & #v-keypad output.initial{color:#929dc2;text-shadow:none}
+ & #v-keypad div{gap:7px}
+ & #v-keypad div button{min-height:51px;border-radius:14px}
+ & #v-keypad div button:not([value="戻す"]):not([value="確定"]){font:500 27px var(--num),var(--jp)}
+ & #v-keypad div button[value="戻す"]{font-size:14px}
+ &:not(#_) #v-keypad button[value="確定"]{padding:0;letter-spacing:.04em}
+ & #v-result{border:0;border-radius:14px;background:#050a1c99;box-shadow:inset 0 0 0 1px #f0d49a80}
+ & #v-result b{font-family:var(--num),var(--jp);font-weight:500}
+ & .modal :is(h2,h3,.modal-title){font-weight:600;letter-spacing:.1em;color:#fff1d0}
+}
+body[data-skin=rail][data-deck]:not([data-glass="0"]){--glass-ink:0 0 2px #050a1c,0 0 4px #050a1cd9,0 1px 7px #050a1cb3}
+body[data-skin=rail][data-deck][data-glass="1"]{--s:58%;--f:56%;--d:58%;--m:56%}
+body[data-skin=rail][data-deck][data-glass="2"]{--s:38%;--f:44%;--d:40%;--m:40%}
+body[data-skin=rail][data-deck]:not([data-glass="0"]):not(#_):not(#_){
+ & .main-stats{background:linear-gradient(color-mix(in srgb,#18235a calc(var(--d) + 8%),transparent),color-mix(in srgb,#0a1130 calc(var(--d) + 8%),transparent))}
+}
+@media(max-width:370px){
+ body[data-skin=rail][data-deck]:not(#_):not(#_){
+  & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:25px}
+  & .times input{font-size:17px;padding-left:7px}& .v-steps button{font-size:17px}& .stat-v{font-size:24px}
+  &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn){font-size:14px;letter-spacing:0;padding:0}
+  &:not(#_) #send-btn-main:before,&:not(#_) #send-btn-main:after{margin:0 6px}
+ }
+ #v-meter .ticket .cap{font-size:12px;letter-spacing:.02em}#v-meter .ticket .sub{font-size:11px}#v-meter .ticket .sub b{font-size:14px}
+ #v-meter .ticket footer{grid-template-columns:55px minmax(0,1fr) 47px;gap:3px;padding:0 11px}#v-meter .ticket strong{font-size:17px;letter-spacing:0}
+}
+
+/* 下のタブ：金の輪に四つ星。線路でつながる */
+body[data-skin=rail][data-deck]:not(#_):not(#_){
+ & .bottom-nav:before{content:"";position:absolute;top:26px;left:12.500%;right:12.500%;height:4px;border:0;border-radius:0;box-shadow:none;background:linear-gradient(#e9cd9480 1px,transparent 1px 3px,#e9cd9480 3px)}
+ & .nav-item .stone{width:38px;height:38px;background:radial-gradient(circle,#26336a,#0a1130 70%);box-shadow:0 0 0 1px #e9cd94b3,0 0 0 3.500px #0a1130,0 0 0 4.300px #e9cd9459}
+ & .nav-item .stone:before{content:"";position:absolute;inset:6px;border-radius:0;box-shadow:none;transform:none;background:radial-gradient(circle,#fff 8%,var(--gem) 45%);clip-path:path("M13 0Q14.300 11.700 26 13 14.300 14.300 13 26 11.700 14.300 0 13 11.700 11.700 13 0Z");opacity:.75}
+ & .nav-item.active .stone{background:radial-gradient(circle,#fff,color-mix(in srgb,var(--gem) 55%,#fff) 40%,color-mix(in srgb,var(--gem) 55%,#0a1130) 100%);box-shadow:0 0 0 1px #fff6dc,0 0 0 3.500px #0a1130,0 0 0 4.500px #ffe3a8,0 0 22px 8px color-mix(in srgb,var(--gem) 60%,transparent)}
+ & .nav-item.active .stone:before{inset:3px;box-shadow:none;clip-path:path("M16 0Q17.500 14.500 32 16 17.500 17.500 16 32 14.500 17.500 0 16 14.500 14.500 16 0Z");background:#fff;opacity:1}
+}
+
+/* ===== 夜空の色・金箔の数字・下まで続く乗車券 ===== */
+body[data-skin=rail][data-deck]:not(#_):not(#_){
+ --panel:#19154c;--field:#282268b3;--rule:#e2bf7f47;
+ --cut:radial-gradient(circle at 0 0,transparent 7px,#000 7.600px) 0 0/51% 51% no-repeat,radial-gradient(circle at 100% 0,transparent 7px,#000 7.600px) 100% 0/51% 51% no-repeat,radial-gradient(circle at 0 100%,transparent 7px,#000 7.600px) 0 100%/51% 51% no-repeat,radial-gradient(circle at 100% 100%,transparent 7px,#000 7.600px) 100% 100%/51% 51% no-repeat;
+ --rings:radial-gradient(circle at 0 0,transparent 7.200px,#f0d49ab3 7.700px 8.300px,transparent 8.900px),radial-gradient(circle at 100% 0,transparent 7.200px,#f0d49ab3 7.700px 8.300px,transparent 8.900px),radial-gradient(circle at 0 100%,transparent 7.200px,#f0d49ab3 7.700px 8.300px,transparent 8.900px),radial-gradient(circle at 100% 100%,transparent 7.200px,#f0d49ab3 7.700px 8.300px,transparent 8.900px);
+ --dotimg:radial-gradient(circle,#f0d49a99 .8px,transparent 1.200px);--dots:radial-gradient(circle,#f0d49acc .8px,transparent 1.200px) 14px 0/5.200px 3px repeat-x;
+ & .session{background:var(--gold) 0 100%/100% 1px no-repeat,linear-gradient(#1c1248,#0d0a2c)}
+ & .bottom-nav{background:var(--gold) 0 0/100% 1px no-repeat,linear-gradient(#241a5c,#0b0826)}
+ /* 計器：天の川を明るく、数字は金箔 */
+ & .ticket .sky{background:linear-gradient(#0a062440,#0a06241f 22% 40%,#0a0624a6 54% 64%,#0a0624bf 74%),url(rail-assets/nebula.webp) 0 40%/cover #0a0624;filter:saturate(1.15) brightness(1.22) hue-rotate(5deg)}
+ & .ticket .edge .outer{stroke:#ffe2a6;stroke-width:2}& .ticket .edge .inner{stroke:#ffe2a699;stroke-width:1}
+ & #v-meter .ticket .num3{font-family:RailBarlowR,var(--jp);font-weight:400;-webkit-text-stroke:0;color:transparent;background:linear-gradient(#fff 22%,#fff0c9 48%,#f5c566 82%);-webkit-background-clip:text;background-clip:text;text-shadow:none;filter:drop-shadow(0 1px 1px #0a0624) drop-shadow(0 0 7px #0a0624cc) drop-shadow(0 0 12px #ffc96a66)}
+ /* 収支：切符と同じ、角のくぼんだ金の枠 */
+ & .main-stats{border:0;border-radius:0;box-shadow:inset 0 0 0 1px #f0d49a99;-webkit-mask:var(--cut);mask:var(--cut);background:var(--rings),linear-gradient(#2a1d6bd1,#120c3cd1)}
+ & .stat-sub{background:var(--dots),linear-gradient(#e8d6ff12,#e8d6ff12);border-top:0}
+ & .stat-col+.stat-col{border-left-color:#f0d49a59}
+ /* 操作面：点線でちぎれる半券が、下へ続く */
+ & .times,& #section-rotation,& #section-money{border-radius:0;clip-path:none;background-image:var(--rings),var(--dotimg);background-position:0 0,0 0,0 0,0 0,14px 0;background-size:auto,auto,auto,auto,5.200px 3px;background-repeat:no-repeat,no-repeat,no-repeat,no-repeat,repeat-x;-webkit-mask:var(--cut);mask:var(--cut);box-shadow:inset 1px 0 #f0d49a66,inset -1px 0 #f0d49a66}
+ & .times{background-image:var(--rings);background-position:0 0;background-size:auto;border-radius:0!important;clip-path:none!important;box-shadow:inset 1px 0 #f0d49a66,inset -1px 0 #f0d49a66,inset 0 1px #f0d49a66}
+ & #section-money{box-shadow:inset 1px 0 #f0d49a66,inset -1px 0 #f0d49a66,inset 0 -1px #f0d49a66}
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){background:radial-gradient(ellipse 80% 70% at 50% 0,#b9a2ff52,transparent),#261b66f0;box-shadow:inset 0 0 0 1px #e8c98a99,inset 0 1px #fff3d266}
+ & #v-keypad,& :is(.modal,.v-cash){background:radial-gradient(ellipse 80% 50% at 85% 0,#8a5fd159,transparent),linear-gradient(#261a62,#0d0a2c)}
+}
+body[data-skin=rail][data-deck]:not(#_):not(#_){
+ & .nav-item:not(.active) .stone{background:radial-gradient(circle,#3b2c86,#120c3a 70%);box-shadow:0 0 0 1px #f0d49acc,0 0 0 3.500px #120c3a,0 0 0 4.300px #f0d49a66}
+}
+/* 色を薄く：背景の夜空がそのまま透ける。藍に寄せ、紫は光の差し色だけにする */
+body[data-skin=rail][data-deck]:not(#_):not(#_):not(#_){
+ --panel:#231e62;--field:#443b9480;
+ & .session{background:var(--gold) 0 100%/100% 1px no-repeat,linear-gradient(#1a164c,#0c0a2b)}
+ & .bottom-nav{background:var(--gold) 0 0/100% 1px no-repeat,linear-gradient(#221c5c,#0a0927)}
+ & .times{background-color:color-mix(in srgb,#120e3a calc(var(--s) + 18%),transparent)}
+ & .main-stats{background:var(--rings),linear-gradient(color-mix(in srgb,#40378f var(--d),transparent),color-mix(in srgb,#18144e var(--d),transparent))}
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger):not([aria-pressed=true],.selected,.primary,[value="確定"]){background:radial-gradient(ellipse 85% 75% at 50% 0,#ddd2ff45,transparent),#3b3186a6;box-shadow:inset 0 0 0 1px #ecd6a699,inset 0 1px #ffffff66}
+ & #v-keypad,& :is(.modal,.v-cash){background:radial-gradient(ellipse 80% 50% at 85% 0,#a99cff3d,transparent),linear-gradient(#292266,#0d0b2e)}
+}
+body[data-skin=rail][data-deck][data-glass="1"]:not(#_):not(#_):not(#_){--s:40%;--f:46%;--d:44%;--m:42%}
+body[data-skin=rail][data-deck][data-glass="2"]:not(#_):not(#_):not(#_){--s:22%;--f:36%;--d:28%;--m:28%}

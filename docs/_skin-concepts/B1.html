@@ -1,0 +1,369 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>App A B1 漆・筆</title>
+<style>
+@property --p{syntax:'<percentage>';inherits:true;initial-value:0%}
+*,*::before,*::after{box-sizing:border-box}
+body{margin:0;background:#23262b;color:#eef1f5;font:500 14px/1.4 system-ui,-apple-system,"Hiragino Sans","Noto Sans JP",sans-serif;font-variant-numeric:tabular-nums}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus,#fff);outline-offset:2px}
+
+/* 試作用の操作パネル（アプリには入らない） */
+.lab{max-width:430px;margin:0 auto;padding:10px 10px 12px;display:grid;gap:8px}
+.lab div{display:flex;gap:6px}
+.lab button{flex:1;min-height:36px;padding:0 2px;border:1px solid #656c76;border-radius:6px;background:none;font-size:13px;white-space:nowrap}
+.lab button[aria-pressed=true]{background:#eef1f5;color:#1a1d21;font-weight:700}
+.lab label{display:flex;align-items:center;gap:8px;font-size:13px}
+.lab input{flex:1;min-width:0}
+
+/* 共通の骨組み */
+.phone{position:relative;isolation:isolate;overflow:hidden;max-width:430px;min-height:760px;margin:0 auto;display:flex;flex-direction:column;background:var(--ink);color:var(--fg)}
+.wall{position:absolute;inset:0;z-index:-1}
+.wall svg{width:100%;height:100%;display:block}
+.phone:not([data-skin=oki]) .for-oki,.phone:not([data-skin=urushi]) .for-urushi,.phone:not([data-skin=board]) .for-board{display:none}
+.session{display:flex;justify-content:space-between;gap:8px;padding:9px 12px;background:var(--bar);font-size:13px}
+.main{flex:1;display:flex;flex-direction:column;gap:8px;padding:8px 9px 14px}
+.meter{position:relative}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:8px;text-align:center}
+.pair>div{min-width:0}
+.label{font-size:13px;font-weight:700}
+.label small{margin-left:4px;font-size:11px;font-weight:500}
+.sub{font-size:12px}
+.sub b{font-size:14px}
+.panel{background:var(--surface);border-radius:var(--rad);padding:8px 10px}
+.stats{display:grid;grid-template-columns:1fr 1fr;text-align:center}
+.stats span{display:block;font-size:12px;color:var(--fg2)}
+.stats b{display:block;font-size:21px;line-height:1.25;color:var(--plus)}
+.fields{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.fields label{min-width:0;font-size:12px;color:var(--fg2)}
+.fields input{display:block;width:100%;height:42px;margin-top:2px;padding:0 9px;border:1px solid var(--line);border-radius:var(--rad);background:var(--field);color:var(--fg);font-size:18px;font-weight:600;text-align:right}
+.nav{display:grid;grid-template-columns:repeat(4,1fr);background:var(--bar);padding:7px 0 9px}
+.nav button{display:grid;justify-items:center;gap:3px;border:0;background:none;color:var(--fg2);font-size:12px}
+.nav button[aria-pressed=true]{color:var(--fg);font-weight:700}
+.nav i{display:grid;place-items:center;width:32px;height:32px;font-style:normal}
+
+/* ① 沖ドキ */
+.phone[data-skin=oki]{--ink:#12061c;--bar:#1a0926f2;--surface:#1d0b2bd9;--field:#331342;--line:#8a4a7c;--rad:9px;--fg:#fff5f8;--fg2:#e3c6da;--plus:#74f0b6;--minus:#ff9aa4;--focus:#ff7fc0}
+.oki{padding:8px 8px 9px;border-radius:12px;background:#0d0413e6;box-shadow:inset 0 0 0 1px #5d2850}
+.phone .oki{display:grid;grid-template-columns:minmax(0,1fr) 50px;gap:8px}
+.phone:not([data-skin=oki]) .oki{display:none}
+.oki .body{min-width:0}
+/* 縦長の告知ランプ：普段は消灯し、「今」の期待時給が良台以上のときだけ光る。絵は仮で、生成画像に差し替える */
+.oki .girl{position:relative;overflow:hidden;border-radius:8px;border:2px solid #4d2a3f;background:#160819;transition:background .25s,border-color .25s,box-shadow .25s}
+.oki .girl svg{position:absolute;inset:0;width:100%;height:100%;opacity:.3;filter:saturate(.25) brightness(.55);transition:.25s}
+.oki.kana .girl{border-color:#ffe08a;background:linear-gradient(#ff2f8e,#ff7a3d 62%,#ffd45c);box-shadow:0 0 16px #ff4f9a,inset 0 0 14px #fff6}
+.oki.kana .girl svg{opacity:1;filter:none}
+.oki .lamps{display:grid;grid-template-columns:96px 1fr 96px;align-items:center;margin-bottom:2px}
+.oki .flower{width:96px;height:92px;overflow:visible}
+.oki .flower.r{transform:scaleX(-1)}
+.oki .leaf{fill:#0b3b28;stroke:#176145;stroke-width:1.2;transition:fill .25s}
+.oki .petal .base{fill:#260c1f;stroke:#8d3656;stroke-width:1.5;transition:fill .2s}
+.oki .petal .hot{opacity:0;transition:opacity .2s}
+.oki .petal .vein{stroke:#8d3656;stroke-width:.9;fill:none;opacity:.7}
+.oki .petal.on .base{fill:var(--pc);stroke:#2a0614}
+.oki .petal.on .hot{opacity:1}
+.oki .petal.on .vein{stroke:#4a0a1e;opacity:.45}
+.oki .halo{opacity:var(--halo,0);transition:opacity .25s}
+.oki.lit .leaf{fill:#1c9a62;stroke:#7df0b6}
+.oki .stamen path{fill:none;stroke:#8c6a4c;stroke-width:4.5;stroke-linecap:round;transition:stroke .2s}
+.oki .stamen .rim{stroke:#1c0410;stroke-width:8}
+.oki .stamen circle{fill:#a5825a;stroke:#1c0410;stroke-width:1.2;transition:fill .2s}
+.oki.lit .stamen path:not(.rim){stroke:#e9b36a}.oki.lit .stamen circle{fill:#ffd98a}
+.oki.full .stamen path:not(.rim){stroke:#fff}.oki.full .stamen{filter:drop-shadow(0 0 5px #fff)}.oki.full .stamen circle{fill:#fff}
+.oki .eye{opacity:.5}.oki.lit .eye{opacity:1}
+.oki .center{text-align:center;min-width:0}
+.oki .rank{display:block;font-size:29px;font-weight:900;line-height:1.15;color:var(--rank);white-space:nowrap}
+.oki.full .rank{width:fit-content;margin-inline:auto;background:linear-gradient(90deg,#ff6d86,#ffd75c,#62eda0,#64c8ff,#e58bff);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oki .next{display:block;font-size:12px;line-height:1.3;color:#f0d9e7;word-break:keep-all;overflow-wrap:anywhere}
+/* 数字はバックライトの点いたリール窓に置く */
+.oki .reel{margin:3px 0;border-radius:6px;background:linear-gradient(#a78d9a 0,#fff6ec 17%,#fffdf8 50%,#fff6ec 83%,#a78d9a);color:#a00c4a;font:900 35px/52px "Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif;letter-spacing:-.02em}
+[data-skin=oki] .nav i{width:36px;height:30px;border-radius:50%;background:radial-gradient(ellipse at 50% 28%,#b69bb2,#5b3b5a 45%,#2c1431);box-shadow:0 0 0 3px #0c0412,0 0 0 4px #7b5574}
+[data-skin=oki] .nav [aria-pressed=true] i{background:radial-gradient(ellipse at 50% 32%,#fff,#ff86c4 38%,#e01f7e);box-shadow:0 0 0 3px #0c0412,0 0 0 4px #ffb1d8,0 0 16px #ff4fa6}
+
+/* ② 漆 */
+.phone[data-skin=urushi]{--ink:#080707;--bar:#0b0909f0;--surface:#120e0dd9;--field:#1f1816;--line:#6d5a37;--rad:2px;--fg:#f6eedd;--fg2:#cdbfa3;--plus:#a5dcc2;--minus:#f0978a;--focus:#ecd9a4}
+.urushi{padding:14px 10px 12px;background:linear-gradient(118deg,#0c0a0a 0 22%,#242120 46%,#0e0c0c 72%);box-shadow:0 8px 22px #000a}
+.urushi .label{color:#cdbfa3;font-weight:500}
+.urushi .num{font:600 43px/1.2 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#efdcab}
+.urushi .sub{color:#cdbfa3}.urushi .sub b{color:#f6eedd}
+.urushi .foot{display:grid;grid-template-columns:42px 1fr;gap:12px;align-items:center;margin-top:10px}
+.urushi .seal{display:grid;place-items:center;height:48px;border-radius:4px 5px 3px 6px;background:#b3261e;color:#fff1e2;font:700 17px/1.15 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;writing-mode:vertical-rl;white-space:nowrap}
+.urushi .seal.long{font-size:14px;line-height:1}
+.urushi .stroke{position:relative;height:36px}
+.urushi .stroke svg{position:absolute;inset:0;width:100%;height:100%}
+.urushi .trace{opacity:.13}
+.urushi .paint{-webkit-mask-image:linear-gradient(90deg,#000 calc(var(--p) - 5%),transparent var(--p));mask-image:linear-gradient(90deg,#000 calc(var(--p) - 5%),transparent var(--p));transition:--p .7s cubic-bezier(.2,.7,.2,1)}
+.urushi .shard{opacity:0;transition:opacity .4s .3s}
+.urushi .shard.on{opacity:1}
+.urushi .next{display:block;text-align:right;font-size:13px;color:#e6d9bd}
+[data-skin=urushi] .fields input{border-width:0 0 1px}
+[data-skin=urushi] .nav i{font:600 20px/1 "Hiragino Mincho ProN","Yu Mincho","Noto Serif JP",serif;color:#a8976f}
+[data-skin=urushi] .nav [aria-pressed=true] i{color:#1a0f08;background:#e3c884;border-radius:50%}
+
+/* ③ 出発案内 */
+.phone[data-skin=board]{--ink:#e6edf1;--bar:#fafcfdf2;--surface:#ffffffe0;--field:#fff;--line:#8a9ba8;--rad:4px;--fg:#1c262e;--fg2:#475763;--plus:#08704a;--minus:#b3261e;--focus:#0b5cad}
+.board{padding:10px 8px;border-radius:7px;background:#1d2022;color:#f5f5ef;box-shadow:0 7px 18px #35495c55}
+.board .label small,.board .sub{color:#c6cdd1}.board .sub b{color:#fff}
+.flaps{display:flex;justify-content:center;align-items:flex-end;gap:2px;margin:5px 0;height:46px}
+.flaps .pt{width:11px;font:700 26px/46px "Helvetica Neue",Arial,sans-serif;text-align:center}
+.fc{position:relative;width:30px;height:46px;perspective:160px;font:700 36px/46px "Helvetica Neue",Arial,"Hiragino Sans","Noto Sans JP",sans-serif;text-align:center}
+.flaps.long .fc{width:24px;font-size:29px}
+.fc i{position:absolute;left:0;right:0;height:50%;overflow:hidden;font-style:normal;background:#34383b;backface-visibility:hidden}
+.fc .t{top:0;border-radius:3px 3px 0 0;transform-origin:bottom;border-bottom:1px solid #101213}
+.fc .b{bottom:0;border-radius:0 0 3px 3px;transform-origin:top;background:#2c3033}
+.fc i b{position:absolute;left:0;right:0;height:46px;font-weight:inherit}
+.fc .t b{top:0}.fc .b b{bottom:0}
+.fc .leaf{z-index:1}
+.board .dest{display:flex;align-items:center;gap:8px;margin-top:9px;padding-top:9px;border-top:1px solid #4a5054}
+.board .dest .flaps{margin:0;height:34px;color:#ffd21f}
+.board .dest .fc{width:29px;height:34px;font-size:22px;line-height:34px}
+.board .dest .fc i b{height:34px}
+.board .steps{flex:1;display:flex;gap:3px}
+.board .steps i{flex:1;height:12px;border-radius:2px;background:#3d4347}
+.board .steps i.on{background:var(--rank)}
+.board .steps.full i:nth-child(1){background:#ff6d86}.board .steps.full i:nth-child(2){background:#ffad4d}.board .steps.full i:nth-child(3){background:#ffe15c}.board .steps.full i:nth-child(4){background:#5fe39a}.board .steps.full i:nth-child(5){background:#5dbdff}.board .steps.full i:nth-child(6){background:#d98bff}
+.board .next{font-size:13px;white-space:nowrap}
+[data-skin=board] .nav i{border-radius:5px;background:#d7dfe4;color:#1c262e}
+[data-skin=board] .nav [aria-pressed=true] i{background:#ffd21f}
+.nav svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linejoin:round;stroke-linecap:round}
+
+@media(max-width:350px){
+ .phone .oki{grid-template-columns:minmax(0,1fr) 42px;gap:6px}.oki .lamps{grid-template-columns:76px 1fr 76px}.oki .flower{width:76px;height:74px}.oki .rank{font-size:23px}
+ .fc{width:26px;font-size:32px}.oki .reel{font-size:29px}.urushi .num{font-size:37px}
+}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+<style>
+.phone .oki{display:block;padding-top:4px}
+.oki .lamps{grid-template-columns:26% 48% 26%;margin-bottom:5px}
+.oki .flower{width:100%;height:auto;z-index:1}
+.oki .center{position:relative;aspect-ratio:1.82;isolation:isolate}
+.oki .center img{width:100%;height:100%;display:block;object-fit:cover;mask-image:radial-gradient(ellipse 67% 66% at center,#000 49%,transparent 79%);filter:grayscale(.85) brightness(.33)}
+.oki .center:before{content:"";position:absolute;inset:5% 0;border-radius:50%;background:radial-gradient(ellipse,#ffa600,#e61368 55%,transparent 72%);filter:blur(7px);opacity:0;z-index:-1}
+.oki.kana .center:before{opacity:.75}
+.oki.kana .center img{filter:none}
+.oki[data-level="4"] .center:before{background:#ffc63a;opacity:1}
+.oki.full .center:before{background:conic-gradient(#ff3562,#ffeb68,#71ff84,#45eeff,#ac6eff,#ff3562);inset:0 -4%;opacity:1}
+.oki .center .next{position:absolute;bottom:0;left:50%;transform:translateX(-50%);font:600 11px/17px system-ui;color:#fff3d2;background:#130618de;border-radius:20px;padding:0 8px;white-space:nowrap}
+.oki .reel{font-size:clamp(28px,9vw,35px)}
+.urushi .num{background:linear-gradient(172deg,#d5a454 10%,#fff3d0 43%,#efc783 80%);background-clip:text;color:transparent}
+.urushi .seal{transform:rotate(-4deg);outline:1px solid #ffac8777;outline-offset:-3px}
+</style></head>
+<body>
+<div class="lab">
+  <div id="skins"><button data-v="urushi">漆</button></div>
+  <div id="tiers"></div>
+  <label>期待時給<input id="slide" type="range" min="900" max="3600" step="10"><button id="blank" type="button" style="flex:none;padding:0 9px">未入力</button></label>
+</div>
+
+<div class="phone" id="phone" data-skin="oki">
+  <div class="wall" aria-hidden="true">
+    <svg class="for-oki" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="oSky" x2="0" y2="1"><stop stop-color="#140722"/><stop offset=".6" stop-color="#43184f"/><stop offset="1" stop-color="#8d2f62"/></linearGradient>
+        <linearGradient id="oSea" x2="0" y2="1"><stop stop-color="#4a1b55"/><stop offset=".5" stop-color="#1b0a2b"/><stop offset="1" stop-color="#0e0417"/></linearGradient>
+      </defs>
+      <path fill="url(#oSky)" d="M0 0h390v610H0z"/><path fill="url(#oSea)" d="M0 610h390v190H0z"/>
+      <circle cx="195" cy="562" r="58" fill="#ffb59a" opacity=".13"/><circle cx="195" cy="562" r="27" fill="#ffd9c4"/>
+      <g id="oGlint" fill="#ffc9b8"></g>
+      <g id="oPalm" fill="none" stroke="#0a0312" stroke-linecap="round"></g>
+    </svg>
+    <svg class="for-urushi" viewBox="0 0 390 800" preserveAspectRatio="xMidYMax slice">
+      <defs><linearGradient id="uSheen" x2="1" y2="1"><stop stop-color="#0a0808"/><stop offset=".2" stop-color="#0c0a0a"/><stop offset=".43" stop-color="#211e1d"/><stop offset=".66" stop-color="#0d0b0b"/><stop offset="1" stop-color="#060505"/></linearGradient></defs>
+      <path fill="url(#uSheen)" d="M0 0h390v800H0z"/><g id="uBranch"></g>
+    </svg>
+    <svg class="for-board" viewBox="0 0 390 800" preserveAspectRatio="xMidYMid slice">
+      <defs>
+        <linearGradient id="bSky" x2="0" y2="1"><stop stop-color="#a9cfe4"/><stop offset=".65" stop-color="#e2e6e6"/><stop offset="1" stop-color="#f8d3bd"/></linearGradient>
+        <linearGradient id="bFloor" x2="0" y2="1"><stop stop-color="#cfd9df"/><stop offset="1" stop-color="#eef2f4"/></linearGradient>
+      </defs>
+      <path fill="url(#bSky)" d="M0 0h390v560H0z"/>
+      <path fill="#b9c8d1" d="M0 528l70-9 60 6 90-12 80 9 90-7v45H0z"/>
+      <path fill="#7f95a3" transform="translate(150 218) scale(.55)" d="M250 486l44-3 15-13h7l-7 13 24 1q8 1 9 4-3 4-10 4l-23 1 5 11h-6l-15-10-40-2q-8-1-3-6z"/>
+      <path fill="url(#bFloor)" d="M0 560h390v240H0z"/>
+      <path fill="#fff" opacity=".6" d="M14 560h108L62 800h-130zM142 560h108l-10 240H92zM270 560h108l70 240H290z"/>
+      <path fill="none" stroke="#7d909d" stroke-width="6" d="M132 0v560M260 0v560M0 556h390"/>
+    </svg>
+  </div>
+
+  <div class="session"><span><b>マイホ店</b>　エヴァ15　自分</span><span>戻す　更新</span></div>
+  <div class="main">
+    <section class="meter oki for-oki">
+     <div class="body">
+      <div class="lamps"><svg class="flower" viewBox="-66 -64 132 124" aria-hidden="true"></svg><div class="center"><img alt="ハイビスカスのランプ"><span class="next"></span></div><svg class="flower r" viewBox="-66 -64 132 124" aria-hidden="true"></svg></div>
+      <div class="pair">
+        <div><div class="label">期待時給<small>円/時</small></div><div class="reel" data-out="hourly"></div><div class="sub">今 <b data-out="now"></b> 円/時</div></div>
+        <div><div class="label">回転率<small>回/千円</small></div><div class="reel" data-out="rate"></div><div class="sub">ボーダー比 <b data-out="diff"></b></div></div>
+      </div>
+     </div>
+    </section>
+
+    <section class="meter urushi for-urushi">
+      <div class="pair">
+        <div><div class="label">期待時給<small>円/時</small></div><div class="num" data-out="hourly"></div><div class="sub">今 <b data-out="now"></b> 円/時</div></div>
+        <div><div class="label">回転率<small>回/千円</small></div><div class="num" data-out="rate"></div><div class="sub">ボーダー比 <b data-out="diff"></b></div></div>
+      </div>
+      <div class="foot"><b class="seal"></b><div><div class="stroke" aria-hidden="true"><svg class="trace" viewBox="0 0 240 36" preserveAspectRatio="none"></svg><svg class="paint" viewBox="0 0 240 36" preserveAspectRatio="none"></svg></div><span class="next"></span></div></div>
+    </section>
+
+    <section class="meter board for-board">
+      <div class="pair">
+        <div><div class="label">期待時給<small>円/時</small></div><div class="flaps" data-flap="hourly"></div><div class="sub">今 <b data-out="now"></b> 円/時</div></div>
+        <div><div class="label">回転率<small>回/千円</small></div><div class="flaps" data-flap="rate"></div><div class="sub">ボーダー比 <b data-out="diff"></b></div></div>
+      </div>
+      <div class="dest"><div class="flaps" data-flap="rank"></div><div class="steps" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i></div><span class="next"></span></div>
+    </section>
+
+    <div class="panel stats"><div><span>収支</span><b>+28,500円</b><span>差玉 +7,125玉</span></div><div><span>仕事量</span><b>+13,400円</b><span>持ち玉 84%・稼働 4.8時間</span></div></div>
+    <div class="panel fields">
+      <label>開始回転<input id="f-start" inputmode="numeric" value="142"></label>
+      <label>現在回転<input id="f-end" inputmode="numeric" value="1084"></label>
+      <label>現金投資（円）<input id="f-cash" inputmode="numeric" value="10000"></label>
+      <label>使用玉数（玉）<input id="f-ball" inputmode="numeric" value="9400"></label>
+    </div>
+  </div>
+  <nav class="nav" id="nav"></nav>
+</div>
+
+<script>
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)]
+const phone=$('#phone')
+const NAMES=['見送り','及第','合格','良台','神台','虹']
+const LIMITS=[1500,1800,2200,2600,3000]           // 本体の初期しきい値と同じ
+const COLORS=['#c9bcc6','#4fb4ff','#4be08d','#ff3b4e','#ffc533','#ff8df0']
+const RAINBOW=['#ff5570','#ffb638','#5be58f','#4fb9ff','#d77bff']
+const BORDER=17.3
+const calm=matchMedia('(prefers-reduced-motion:reduce)')
+const fmt=n=>n.toLocaleString('ja-JP')
+const repeat=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('')
+// 毎回同じ形になる乱数（筆跡と螺鈿の形を固定する）
+let seed=7
+const rnd=()=>(seed=(seed*16807)%2147483647)/2147483647
+
+// ---- ① 花：花びら5枚＋雄しべ。左右で同じ部品を使う
+const PETAL='M0-1C-8-6-25-10-32-25C-36-33-30-37-31-43C-31-51-22-50-19-55C-14-62-8-56-3-59C3-63 8-57 13-57C21-58 21-50 27-47C34-43 31-35 32-29C33-17 14-8 0-1Z'
+$$('.flower').forEach((svg,n)=>{
+  svg.innerHTML=`<defs><radialGradient id="hot${n}" gradientUnits="userSpaceOnUse" cx="0" cy="0" r="58"><stop stop-color="#fff"/><stop offset=".3" stop-color="#fff" stop-opacity=".78"/><stop offset=".7" stop-color="#fff" stop-opacity=".12"/><stop offset="1" stop-color="#400" stop-opacity=".22"/></radialGradient>
+  <radialGradient id="eye${n}"><stop stop-color="#6d0018"/><stop offset=".45" stop-color="#8f0a2a" stop-opacity=".75"/><stop offset="1" stop-color="#8f0a2a" stop-opacity="0"/></radialGradient><radialGradient id="halo${n}"><stop offset=".35" style="stop-color:var(--rank)" stop-opacity=".65"/><stop offset="1" style="stop-color:var(--rank)" stop-opacity="0"/></radialGradient></defs>
+  <circle class="halo" r="82" fill="url(#halo${n})"/>
+  <path class="leaf" d="M-22 26C-40 22-56 30-64 46C-50 54-28 52-14 38ZM26 22C42 14 56 18 65 30C56 42 38 46 22 38Z"/>`
+  +repeat(5,i=>`<g class="petal" transform="rotate(${i*72})"><path class="base" d="${PETAL}"/><path class="hot" fill="url(#hot${n})" d="${PETAL}"/><path class="vein" d="M-3-14Q-15-27-21-40M-1-15Q-7-33-8-49M2-15Q7-33 9-49M4-14Q17-27 23-38"/></g>`)
+  +`<circle class="eye" r="17" fill="url(#eye${n})"/><g class="stamen"><path class="rim" d="M0 0Q-15-20-41-44"/><path d="M0 0Q-15-20-41-44"/>${[[-47,-52],[-53,-46],[-41,-53],[-52,-39],[-36,-47],[-45,-36],[-46,-45],[-32,-38],[-38,-31]].map(p=>`<circle cx="${p[0]}" cy="${p[1]}" r="3"/>`).join('')}</g>`
+})
+// ヤシの葉：弧の軸から小葉を垂らす
+const frond=(x,y,dx,dy)=>repeat(22,k=>{const t=k/21,px=x+dx*t,py=y+dy*t+70*t*t,l=46*Math.sin(Math.PI*(.12+.8*t));return `<path stroke-width="3" d="M${px.toFixed(1)} ${py.toFixed(1)}l${(Math.sign(dx)*l*.35).toFixed(1)} ${l.toFixed(1)}"/>`})+`<path stroke-width="4" d="M${x} ${y}q${dx/2} ${dy/2} ${dx} ${dy+70}"/>`
+$('#oPalm').innerHTML=frond(-24,520,150,-46)+frond(-24,548,112,14)+frond(414,505,-140,-34)+frond(414,540,-104,26)
+
+// ---- ② 筆：1本の曲線に沿って毛筋を重ねる
+const wave=x=>18-5*Math.sin(x/240*5.6+.4)
+const pressAt=x=>8+2.8*Math.cos(x/240*6.1)     // 入りと終わりが太く、中ほどで細くなる
+const hair=(u,from,to)=>{let d='';for(let x=from;x<=to;x+=6)d+=(d?'L':'M')+x.toFixed(1)+' '+(wave(x)+u*pressAt(x)).toFixed(2);return d}
+const bristles=repeat(74,i=>{const u=-1+i/36.5,edge=Math.abs(u),from=3+(1-Math.sqrt(Math.max(0,1-u*u)))*11+rnd()*2,to=238-Math.pow(rnd(),1.6)*(50+60*edge),c=['#8a6426','#b5873a','#d0a552','#e9cd8c','#fbeebf'][Math.floor(Math.pow(rnd(),1.3)*5)];return `<path d="${hair(u,from,to)}" fill="none" stroke="${c}" stroke-width="${(.35+rnd()*.5).toFixed(2)}"/>`})
+$('.trace').innerHTML=bristles
+// 段階ごとに1輪、螺鈿の花をはめる（6段階＝6輪）
+$('.paint').innerHTML=bristles+repeat(6,t=>{const x=t*40+12;return `<g class="shard"><g transform="translate(${x} ${wave(x).toFixed(1)}) rotate(${t*31})" stroke="#1a100a" stroke-width=".7">${repeat(5,k=>`<path transform="rotate(${k*72})" fill="${['#48d1c4','#7f8cf0','#a8f0dc','#b07be0','#5fb4ee'][(k+t)%5]}" d="M0 0C-5-2-4-7-1-7L0-6L1-7C4-7 5-2 0 0Z"/>`)}<circle r="1.3" fill="#fbeebf"/></g></g>`})
+const bloom=(x,y,r,c)=>`<g transform="translate(${x} ${y}) rotate(${x%72})" stroke="${c}" stroke-width=".9" fill="${c}" fill-opacity=".2">${repeat(5,k=>`<path transform="rotate(${k*72})" d="M0 0C${-r*.75} ${-r*.35} ${-r*.6} ${-r} ${-r*.14} ${-r}L0 ${-r*.84}L${r*.14} ${-r}C${r*.6} ${-r} ${r*.75} ${-r*.35} 0 0Z"/>`)}${repeat(7,k=>`<path transform="rotate(${k*51})" d="M0 0V${-r*.42}"/><circle transform="rotate(${k*51})" cy="${-r*.46}" r=".9" fill-opacity="1" stroke="none"/>`)}</g>`
+$('#uBranch').innerHTML=`<g fill="none" stroke="#a37c36" stroke-linecap="round"><path stroke-width="2.6" d="M396 742C340 736 312 706 270 700"/><path stroke-width="1.5" d="M334 724C318 690 322 664 300 640M300 706C276 716 250 712 226 724"/><path stroke-width=".9" d="M318 676C334 660 338 644 356 634M270 700C254 690 246 680 230 678"/></g>`
++bloom(300,638,15,'#d9b465')+bloom(357,632,13,'#74cfc8')+bloom(229,677,12,'#8f8fe0')+bloom(268,702,16,'#d9b465')+bloom(225,725,10,'#74cfc8')+bloom(338,722,14,'#d9b465')
+
+// ---- ③ パタパタ：変わった文字の札だけめくる
+const half=(side,ch,leaf)=>{const i=document.createElement('i'),b=document.createElement('b');i.className=side+(leaf?' leaf':'');b.textContent=ch;i.append(b);return i}
+function makeCell(ch){const c=document.createElement('span');c.className='fc';c.dataset.ch=ch;c.append(half('t',ch),half('b',ch));return c}
+function flip(cell,ch,delay){
+  const old=cell.dataset.ch
+  if(old===ch)return
+  cell.dataset.ch=ch
+  cell.querySelectorAll('.leaf').forEach(e=>e.remove())
+  const top=cell.querySelector('.t b'),bottom=cell.querySelector('.b b')
+  if(calm.matches||phone.dataset.skin!=='board'){top.textContent=bottom.textContent=ch;return}
+  top.textContent=ch;bottom.textContent=old
+  const a=half('t',old,true),b=half('b',ch,true)
+  cell.append(a,b)
+  a.animate([{transform:'rotateX(0)'},{transform:'rotateX(-90deg)'}],{duration:130,delay,easing:'ease-in',fill:'both'})
+  b.animate([{transform:'rotateX(90deg)'},{transform:'rotateX(0)'}],{duration:150,delay:delay+130,easing:'ease-out',fill:'both'}).onfinish=()=>{
+    if(!b.isConnected)return                    // 途中で次の値に変わった札は触らない
+    bottom.textContent=ch;a.remove();b.remove()
+  }
+}
+function setFlaps(box,text){
+  const shape=text.replace(/[^,.]/g,'x')
+  box.setAttribute('role','img');box.setAttribute('aria-label',text)
+  box.classList.toggle('long',text.length>5)
+  if(box.dataset.shape!==shape){                // 桁数が変わったら札を並べ直す
+    box.dataset.shape=shape
+    box.replaceChildren(...[...text].map(ch=>{if(/[,.]/.test(ch)){const p=document.createElement('span');p.className='pt';p.textContent=ch;return p}return makeCell(' ')}))
+  }
+  const cells=[...box.querySelectorAll('.fc')],chars=[...text].filter(ch=>!/[,.]/.test(ch))
+  cells.forEach((c,i)=>flip(c,chars[i],i*45))
+}
+
+// ---- 下のタブ
+const TABS=[['メイン','主','M4 11l8-7 8 7v9h-5v-6H9v6H4z'],['当たり','当','M12 3l2.7 5.8 6.3.7-4.7 4.3 1.3 6.2L12 16.9 6.4 20l1.3-6.2L3 9.5l6.3-.7z'],['機種','機','M5 3h14v18H5zM8 7h8v6H8zM9 17h6'],['設定','設','M4 7h9M17 7h3M4 17h3M11 17h9M15 5v4M9 15v4']]
+$('#nav').innerHTML=TABS.map((t,i)=>`<button aria-pressed="${i===0}"><i aria-hidden="true"><span class="for-urushi">${t[1]}</span><svg class="for-board" viewBox="0 0 24 24"><path d="${t[2]}"/></svg></i>${t[0]}</button>`).join('')
+const press=(list,on)=>list.forEach(b=>b.setAttribute('aria-pressed',String(b===on)))
+$$('#nav button').forEach((b,_,all)=>b.onclick=()=>press(all,b))
+
+// ---- 計算（試作用の仮の式。本体の計算とは別）
+const read=id=>{const s=$(id).value.normalize('NFKC').replace(/,/g,'').trim();return /^\d+$/.test(s)?Number(s):NaN}
+const invest=()=>(read('#f-cash')+read('#f-ball')*4)/1000
+function calc(){
+  const spins=read('#f-end')-read('#f-start'),k=invest()
+  if(!(spins>0&&k>0))return null
+  const rate=spins/k
+  return {rate,hourly:Math.round(1200+(rate-BORDER)*600)}
+}
+let previous=null
+function render(){
+  const r=calc(),tier=r?LIMITS.filter(x=>r.hourly>=x).length:-1
+  const diff=r?Math.round((r.rate-BORDER)*10)/10:null
+  const out={hourly:r?fmt(r.hourly):'—',rate:r?r.rate.toFixed(1):'—',now:r?fmt(Math.round(r.hourly*.86)):'—',diff:diff===null?'—':(diff>0?'+':'')+diff.toFixed(1)}
+  $$('[data-out]').forEach(e=>e.textContent=out[e.dataset.out])
+  const next=tier<0?'回転・投資を入力':tier===5?'最高ランク':`${NAMES[tier+1]}まで ${fmt(LIMITS[tier]-r.hourly)}円`
+  $$('.next').forEach(e=>e.textContent=next)
+  const name=tier<0?'未判定':NAMES[tier]
+  phone.style.setProperty('--rank',COLORS[tier]||'#c9bcc6')
+  // ① 段階の数だけ花びらを点灯。虹は5枚＋雄しべ
+  const oki=$('.oki')
+  oki.classList.toggle('lit',tier>0);oki.classList.toggle('full',tier===5)
+  oki.style.setProperty('--halo',Math.max(0,tier)*.2)
+  oki.dataset.level=tier
+  $$('.flower').forEach(f=>f.querySelectorAll('.petal').forEach((p,i)=>{p.classList.toggle('on',i<tier);p.style.setProperty('--pc',tier===5?RAINBOW[i]:COLORS[tier]||'')}))
+  if(previous!==null&&tier>previous&&tier>0&&!calm.matches)$$('.flower').forEach(f=>f.animate([{filter:'brightness(1)'},{filter:'brightness(2.1)'},{filter:'brightness(1)'}],{duration:480}))
+  oki.classList.toggle('kana',tier>=3)
+  $('.oki .center img').alt=name
+  // ② 筆は段階ごとに6等分した位置まで伸ばす
+  $('.seal').textContent=name;$('.seal').classList.toggle('long',name.length>2)
+  const lo=[900,...LIMITS][tier],hi=[...LIMITS,3600][tier]
+  const frac=tier<0?0:Math.min(1,Math.max(0,(r.hourly-lo)/(hi-lo)))
+  $('.paint').style.setProperty('--p',tier<0?'0%':((tier+.65+frac*.35)/6*100).toFixed(1)+'%')
+  $$('.shard').forEach((s,i)=>s.classList.toggle('on',i<=tier))
+  // ③
+  setFlaps($('[data-flap=hourly]'),out.hourly);setFlaps($('[data-flap=rate]'),out.rate);setFlaps($('[data-flap=rank]'),name)
+  const steps=$('.steps');steps.classList.toggle('full',tier===5)
+  steps.querySelectorAll('i').forEach((s,i)=>s.classList.toggle('on',i<=tier))
+  press($$('#tiers button'),$$('#tiers button')[tier])
+  if(r&&document.activeElement!==$('#slide'))$('#slide').value=r.hourly
+  previous=tier
+}
+// 希望の期待時給になるよう現在回転を逆算する
+function aim(hourly){
+  if(!(invest()>0)){$('#f-cash').value=10000;$('#f-ball').value=9400}
+  if(Number.isNaN(read('#f-start')))$('#f-start').value=142
+  $('#f-end').value=read('#f-start')+Math.round((BORDER+(hourly-1200)/600)*invest())
+  render()
+}
+$('#tiers').innerHTML=NAMES.map(n=>`<button>${n}</button>`).join('')
+$$('#tiers button').forEach((b,i)=>b.onclick=()=>aim([1200,1650,2000,2400,2800,3300][i]))
+$('#slide').oninput=e=>aim(Number(e.target.value))
+$('#blank').onclick=()=>{$('#f-end').value='';render()}
+$$('.fields input').forEach(i=>i.oninput=render)
+const show=v=>{phone.dataset.skin=v;press($$('#skins button'),$(`#skins [data-v=${v}]`))}
+$$('#skins button').forEach(b=>b.onclick=()=>show(b.dataset.v))
+show('urushi')
+
+render()
+</script></body></html>

@@ -1,0 +1,221 @@
+/* ===== 沖ドキ =====
+   素材：夜の遊技機の樹脂ボタン、回胴の窓、花ランプ。飾り模様は使わず、区切りは細い金の線だけにする */
+body[data-skin=oki]{
+ --flower:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-13 -14 27 27'%3E%3Cg%3E%3Cpath transform='rotate(0)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(72)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(144)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(216)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3Cpath transform='rotate(288)' d='M0-1.5C-5-3-7-8-4-10.5C-1-12.5 4-12 5-9C5.500-6 3-3 0-1.5Z'/%3E%3C/g%3E%3Cpath d='M0 0L10-12' stroke='%23000' stroke-width='1.8'/%3E%3Ccircle cx='10.500' cy='-11.500' r='2.300'/%3E%3C/svg%3E");
+ --v-accent:#ffb4d3;--gold:#ffc36b;--hot:#e3174f;
+ --fg:#fff7f6;--fg2:#efd3dc;--fg3:#bd9dad;--plus:#79f2bb;--minus:#ff9fa6;--warn:#ffd07d;--r-ctl:9px;--req:#ffd07d;
+ --wall:var(--oki-wall)!important}
+/* 背景ごとに面の色だけを寄せる。操作の色（桃・紅・金）は3枚で共通 */
+body[data-skin=oki][data-wall=sunset]{--oki-wall:url(oki-assets/sunset.webp);--ink:#190a1b;--panel:#2d1330;--surface:#260f29cc;--field:#4a2145d9;--line:#b87590a6;--rule:#e8a0a840;--btn1:#6d355f;--btn2:#43203f;--btn3:#1c0a1c}
+body[data-skin=oki][data-wall=night]{--oki-wall:url(oki-assets/night.webp);--ink:#06101f;--panel:#0c2138;--surface:#081a2ec7;--field:#153a56d9;--line:#5f9db5a6;--rule:#7fd0e040;--btn1:#28597a;--btn2:#153850;--btn3:#040f1b}
+body[data-skin=oki][data-wall=resort]{--oki-wall:url(oki-assets/resort.webp);--ink:#110c29;--panel:#211848;--surface:#19123acc;--field:#372a6cd9;--line:#9583cca6;--rule:#b9a4f040;--btn1:#55459a;--btn2:#33296a;--btn3:#0d0822}
+
+/* 上の帯：下のナビと同じ金の線で閉じる */
+body[data-skin=oki] .session{border-bottom:1px solid #e2a56f8c;background:var(--ink)}
+
+/* ---- 計器 ---- */
+body:not([data-skin=oki]) #v-meter .oki,body:not([data-skin=oki]) #oki-walls{display:none}
+#v-meter .oki{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr) 60px;gap:7px;padding:8px 7px 8px;border-radius:14px;text-align:center;overflow:hidden;
+ background:linear-gradient(160deg,#230b21c9,#0e040caa);box-shadow:inset 0 0 0 1px #d58f7a8c,inset 0 0 0 3px #0c0309,inset 0 0 0 4px #6d3345}
+#v-meter .oki .cell{min-width:0}
+/* 花は窓の真上に置く。主役は数字なので、窓の半分ほどの幅にとどめる */
+#v-meter .oki .flower{display:block;width:73px;height:68px;margin:1px auto 2px;overflow:visible}
+#v-meter .oki .flower.mirror{transform:scaleX(-1)}
+.oki .halo{opacity:var(--halo,0);transition:opacity .3s}
+.oki .leaf path{fill:#0b3524;stroke:#1d6a4a;stroke-width:1.3}.oki .leaf .rib{fill:none}
+.oki:not([data-tier="0"]):not([data-tier="-1"]) .leaf path{fill:#188a57;stroke:#7df0b6}.oki .leaf path.rib{fill:none!important}
+.oki .petal .base{fill:#2a0d21;stroke:#a04a6b;stroke-width:1.6}
+.oki .petal .hot{opacity:0}
+.oki .petal .vein{fill:none;stroke:#8d3b5b;stroke-width:1;opacity:.65}
+.oki .petal .gloss{opacity:.22}
+.oki .petal.on .base{fill:var(--pc);stroke:color-mix(in srgb,var(--pc) 45%,#fff)}
+.oki .petal.on .hot{opacity:1}.oki .petal.on .gloss{opacity:.75}
+.oki .petal.on .vein{stroke:#5a0a24;opacity:.5}
+.oki .eye{opacity:.45}.oki .petal.on~.eye{opacity:1}
+.oki .stamen path{fill:none;stroke:#96745a;stroke-width:4.5;stroke-linecap:round}
+.oki .stamen .rim{stroke:#1c0410;stroke-width:8}
+.oki .stamen circle{fill:#a98a66;stroke:#1c0410;stroke-width:1.2}
+.oki .petal.on~.stamen path:not(.rim){stroke:#f3c37c}.oki .petal.on~.stamen circle{fill:#ffe09a}
+.oki[data-tier="5"] .stamen{filter:drop-shadow(0 0 5px #fff)}.oki[data-tier="5"] .stamen circle{fill:#fff!important}
+#v-meter .oki .cap{font:700 13px/18px system-ui;color:#fff0ea;white-space:nowrap}
+#v-meter .oki .cap small{font-size:11px;margin-left:4px;color:#e9c9d2}
+/* 回胴の窓：上下が暗い円筒の陰影と、金の縁 */
+#v-meter .oki .reel{position:relative;display:flex;justify-content:center;height:44px;margin:2px 0 3px;border-radius:7px;overflow:hidden;color:#a30a43;
+ font:900 33px/44px OkiMaru,"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em;
+ background:linear-gradient(#a98c93,#f7e9df 16%,#fffdf6 48%,#f7e9df 84%,#a98c93);box-shadow:0 0 0 1px #2a0716,0 0 0 2px #e2a56f}
+#v-meter .oki .reel:after{content:"";position:absolute;inset:0;background:linear-gradient(#3a0a1e73,transparent 20% 80%,#3a0a1e73);pointer-events:none}
+.oki .reel span{display:block;height:44px;overflow:hidden}
+.oki .reel i,.oki .reel u{display:block;font-style:normal;text-decoration:none;height:auto;line-height:44px}
+#v-meter .oki .reel.wide{font-size:25px}
+#v-meter .oki .sub{font-size:12px;line-height:17px;color:#f3dbe1;white-space:nowrap}
+#v-meter .oki .sub b{font-size:14px}
+#v-meter .oki .sub b.plus{color:var(--plus)}#v-meter .oki .sub b.minus{color:var(--minus)}
+/* 段階名と案内は絵の上に重ねる。場所を取らないので、出ても消えても絵は動かない */
+#v-meter .oki .next{position:absolute;left:0;right:0;bottom:3px;z-index:1;font:600 10px/12px system-ui;color:#fff;text-shadow:0 0 2px #1a0510,0 0 3px #1a0510,0 1px 5px #1a0510}
+#v-meter .oki .next :is(span,b){display:block;white-space:nowrap}
+#v-meter .oki .next b{font-size:12px;line-height:14px;color:#fff}
+#v-meter .oki[data-tier="-1"] .next{visibility:hidden}
+/* 縦長ランプ：裏から照らした樹脂板。消灯中も絵柄はうっすら見える */
+#v-meter .oki aside{position:relative;min-height:0;border-radius:8px;overflow:hidden;box-shadow:0 0 0 1px #bb849174}
+#v-meter .oki strong{min-width:0;font:900 19px/25px system-ui;letter-spacing:0;color:var(--rank);white-space:nowrap;position:absolute;left:0;right:0;top:1px;z-index:1;filter:drop-shadow(0 1px 2px #12040c)}
+#v-meter .oki[data-tier="0"] strong{font-size:16px}
+#v-meter .oki[data-tier="5"] strong{background:linear-gradient(90deg,#ff6d86 25%,#ffd75c,#62eda0,#64c8ff,#e58bff 75%);-webkit-background-clip:text;background-clip:text;color:transparent}
+.oki .pic{position:absolute;inset:0;overflow:hidden}
+.oki .pic{isolation:isolate}
+.oki .pic i{position:absolute;inset:0;opacity:0;background:radial-gradient(ellipse 75% 45% at 55% 36%,#ff8a5d9c,transparent),radial-gradient(ellipse 80% 42% at 46% 82%,#f2386880,transparent)}
+.oki .pic img{position:absolute;left:-5%;bottom:0;width:110%;height:auto;max-width:none;filter:brightness(.27) saturate(.5)}
+.oki .pic u{position:absolute;inset:0;opacity:0;mix-blend-mode:screen;background:radial-gradient(ellipse 48% 24% at 66% 28%,#fff9be,#ff6e30a8 30%,transparent 85%),radial-gradient(ellipse 60% 32% at 48% 66%,#fff8d4,#ffad5c89 40%,transparent 87%)}
+.oki .pic:after{content:"";position:absolute;inset:0;pointer-events:none;background:linear-gradient(110deg,#fff2,transparent 30%);box-shadow:inset 0 0 4px #190914,inset 0 -34px 22px -14px #1a0510b0}
+#v-meter .oki.kana aside{box-shadow:0 0 0 1px #d88b80aa,0 0 6px #ff456426}
+.oki.kana .pic i{opacity:.8}.oki.kana .pic img{filter:brightness(1.07) saturate(1.03)}.oki.kana .pic u{opacity:.17}
+@media(prefers-reduced-motion:no-preference){
+ .oki.strike .pic img{animation:okiStrike .43s ease-out}
+ .oki.strike .pic u{animation:okiBeam .43s ease-out}
+}
+@keyframes okiStrike{0%,10%{filter:brightness(1.6) saturate(1.08)}}
+@keyframes okiBeam{0%,10%{opacity:.9}48%{opacity:.36}}
+
+/* ---- 面と見出し ---- */
+body[data-skin=oki] :is(.main-stats,.group,.reward,.times,.border-hero,.hit-hero,.spec-head,.guard.show){border-radius:12px;box-shadow:inset 0 1px #ffffff12}
+body[data-skin=oki] .group h2{color:var(--fg);font-size:15px}
+body[data-skin=oki] .group h2:before{width:18px;height:18px;border-radius:0;background:var(--v-accent);-webkit-mask:var(--flower) center/contain no-repeat;mask:var(--flower) center/contain no-repeat}
+body[data-skin=oki] .group h2>span:not(.chips){font-size:11px;text-align:right}
+body[data-skin=oki] .group .border-hero,body[data-skin=oki] .hit{background:#0003}
+body[data-skin=oki] :is(#hit-body,#border-body)>.kv{border:1px solid var(--rule)!important;border-radius:12px;padding:4px 10px!important;gap:0}
+body[data-skin=oki] .kv :is(dt,dd){padding:4px 0;border-bottom:1px solid #ffffff14;display:flex;align-items:center;min-height:32px}
+body[data-skin=oki] .kv dd{justify-content:flex-end}
+body[data-skin=oki] .kv :is(dt,dd):nth-last-child(-n+2){border-bottom:0}
+
+/* ---- 入力欄：彫り込み ---- */
+body[data-skin=oki] :is(input:not([type=range]):not([type=checkbox]),textarea,select){box-shadow:inset 0 2px 4px #0006;border-color:var(--line)}
+body[data-skin=oki] #stock-block #in-stock-start[readonly]{box-shadow:none}
+body[data-skin=oki] input.keypad-active{outline-width:2px;background:#fff6ee;color:#8f0a3b;box-shadow:0 0 14px #ff6da8!important}
+body[data-skin=oki]:not(#_) .times input{border:1px solid var(--line)}
+body[data-skin=oki]:not(#_) input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;padding:0;margin:0;border:1px solid var(--line);border-radius:6px;background:var(--field) center/16px no-repeat;box-shadow:inset 0 2px 4px #0006}
+body[data-skin=oki]:not(#_) input[type=checkbox]:checked{border-color:#ffd9ea;background-color:#ff93c1;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16' fill='none' stroke='%234a0626' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M3 8.500l3.300 3.300L13 4.700'/%3E%3C/svg%3E")}
+/* 選んでいる場所を示す枠も、青ではなくこのスキンの桃色にする */
+body[data-skin=oki] :focus-visible{outline-color:var(--v-accent)}
+/* 設定は入力欄の左端を1本にそろえる */
+body[data-skin=oki] #tab-setting .row-label{flex:0 0 70px;white-space:nowrap}
+/* 3つの差は同じ幅の列に並べ、1つだけ次の段に落ちないようにする */
+body[data-skin=oki] .border-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+body[data-skin=oki] .border-diffs>span{display:block;white-space:nowrap}
+body[data-skin=oki] .border-diffs b{display:block;margin:2px 0 0}
+body[data-skin=oki] .border-diffs b.plus{color:var(--plus)}body[data-skin=oki] .border-diffs b.minus{color:var(--minus)}
+
+/* ---- 樹脂ボタン：上の照り・下の厚み・押すと沈む ---- */
+body[data-skin=oki] :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){
+ background:linear-gradient(#ffffff26,transparent 46%),linear-gradient(var(--btn1),var(--btn2));border:1px solid var(--btn3);color:#fff3f5;font-weight:700;
+ box-shadow:inset 0 1px #ffffff47,inset 0 0 0 1px #ffffff14,0 3px 0 var(--btn3);transition:transform .06s,box-shadow .06s}
+body[data-skin=oki] :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.del,.add,.counter-btn,.btn,.send,.modal-confirm-btn,.seisan-clear,.danger,#v-keypad button):active:not(:disabled){transform:translateY(2px);box-shadow:inset 0 2px 5px #0007,0 1px 0 var(--btn3)!important;filter:brightness(1.18)}
+body[data-skin=oki] .chip{border-radius:10px;min-height:36px;padding:6px 13px}
+body[data-skin=oki] .ratio-presets .chip{padding-inline:0}
+/* 選択中＝中から点灯 */
+body[data-skin=oki]:not(#_) :is(.v-choice button[aria-pressed=true],.chip.selected,.chip[aria-pressed=true]){color:#4a0626;border-color:var(--btn3);
+ background:linear-gradient(#ffffff99,transparent 44%),radial-gradient(ellipse at 50% 60%,#ffd9ea,#ff93c1);box-shadow:inset 0 1px #fff,0 3px 0 #8c2355,0 0 11px #ff6da877}
+/* 決定＝機械でいちばん大きい紅のボタン。金の縁は決定だけ */
+body[data-skin=oki] :is(#tab-setting .send,#send-btn-main,.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary,#v-keypad button[value="確定"]){color:#fff;font-weight:800;border:1px solid #4d0218;border-radius:12px;
+ background:linear-gradient(#ffffff3d,transparent 40%),linear-gradient(#e01c4f,#b80c3b);box-shadow:inset 0 0 0 1px #ffffff2e,0 0 0 2px var(--gold),0 5px 0 1px #6b3a16;text-shadow:0 1px 2px #5a0019}
+body[data-skin=oki] :is(#tab-setting .send,#send-btn-main,.modal-confirm-btn){min-height:50px;margin:4px 3px 8px;width:auto;letter-spacing:.04em}
+/* 消す操作は沈めて、塗らない */
+body[data-skin=oki]:not(#_) :is(.hit-actions .del,.danger){background:#0003;border:1px solid #ff9fa666;color:var(--minus);font-weight:600}
+body[data-skin=oki] .add{border-style:solid;min-height:44px}
+body[data-skin=oki] .times .row{padding-bottom:3px}
+body[data-skin=oki] #section-money>.inputs{row-gap:8px}
+
+/* 当たりの番号＝メダル */
+body[data-skin=oki] .hit{border-radius:11px;grid-template-columns:30px 1fr auto;align-items:center}
+body[data-skin=oki] .hit .no{grid-row:1/3;width:28px;height:28px;display:grid;place-items:center;border-radius:50%;color:#4b2a06;font:800 13px system-ui;
+ background:radial-gradient(circle at 35% 28%,#fff3c4,#e9b04f 55%,#a86c1f);box-shadow:inset 0 0 0 2px #fbe3a0,inset 0 0 0 3px #9a6420,0 1px 3px #0008}
+body[data-skin=oki] .badge{background:#0004}
+body[data-skin=oki] [aria-label="持ち玉比率の試算"] h2{flex-wrap:wrap;row-gap:0}
+body[data-skin=oki]:not(#_) [aria-label="持ち玉比率の試算"] h2>span{flex-basis:100%;margin-left:26px;text-align:left}
+/* つまみ */
+body[data-skin=oki] #v-opacity input{appearance:none;-webkit-appearance:none;height:28px;background:none}
+body[data-skin=oki] :is(.ratio-slider,#v-opacity input)::-webkit-slider-runnable-track{height:8px;border-radius:5px;background:var(--btn3);box-shadow:inset 0 1px 3px #000c,0 1px #ffffff1f}
+body[data-skin=oki] :is(.ratio-slider,#v-opacity input)::-webkit-slider-thumb{-webkit-appearance:none;border:0;border-radius:50%;margin-top:-9px;width:26px;height:26px;background:radial-gradient(circle at 38% 28%,#fff,#ff93c1 45%,#d02a70);box-shadow:0 0 0 2px #fff3dc,0 2px 5px #000a}
+body[data-skin=oki] .ratio-slider::-moz-range-thumb{background:radial-gradient(circle at 38% 28%,#fff,#ff93c1 45%,#d02a70)}
+
+/* 背景は絵で選ぶ */
+#v-skins{flex-wrap:wrap}
+body[data-skin=oki] #oki-walls button{padding:4px 4px 6px;font-size:11px;white-space:nowrap;min-width:0}
+#oki-walls i{display:block;height:58px;margin-bottom:5px;border-radius:6px;background:center/cover}
+#oki-walls [data-wall=sunset] i{background-image:url(oki-assets/sunset-thumb.webp)}
+#oki-walls [data-wall=night] i{background-image:url(oki-assets/night-thumb.webp)}
+#oki-walls [data-wall=resort] i{background-image:url(oki-assets/resort-thumb.webp)}
+
+/* ---- 下のナビ：実機の停止ボタン ----
+   外から順に、磨いた金属の輪 → 黒いすき間 → 樹脂の帽子 → 指のかかる浅いくぼみ */
+body[data-skin=oki] .bottom-nav{border-top:1px solid #0a0508;background:linear-gradient(#ffffff3d,#ffffff0a 2px,transparent 9px),repeating-linear-gradient(90deg,#ffffff07 0 1px,transparent 1px 3px),linear-gradient(#3b343b,#1d181e 55%,#120e13);box-shadow:0 -1px #e2a56f9c,0 -6px 14px #0008}
+[data-skin=oki] .bottom-nav .nav-item{padding:6px 0 6px;gap:3px;grid-template-rows:46px auto;color:#dccfd4}
+[data-skin=oki] .nav-item .stone{grid-area:1/1;width:46px;height:46px;border-radius:50%;border:0;opacity:1;filter:none;
+ background:conic-gradient(from 20deg,#fdfbfa,#8f878c 14%,#4d464b 27%,#cfc8cb 40%,#f4f0f1 50%,#776f74 64%,#3f393d 77%,#b9b1b5 90%,#fdfbfa);box-shadow:0 0 0 1px #080507,0 2px 5px 1px #000b}
+[data-skin=oki] .nav-item .stone:before,[data-skin=oki] .nav-item .stone:after{content:"";position:absolute;border-radius:50%;transition:transform .06s}
+[data-skin=oki] .nav-item .stone:before{inset:5px;background:radial-gradient(circle at 50% 112%,#8d2a3d,transparent 52%),linear-gradient(#6b1c2e,#2f0912);box-shadow:0 0 0 2px #0b0608,inset 0 1px 1px #ffc3c36b,inset 0 -2px 3px #0009}
+[data-skin=oki] .nav-item .stone:after{inset:9px;background:linear-gradient(#25060d,#5a1727);box-shadow:inset 0 2px 3px #0009,0 1px #ff9d9d42}
+[data-skin=oki] .nav-item.active .stone{filter:none;box-shadow:0 0 0 1px #080507,0 0 15px 2px #ff3b3b99,0 2px 5px 1px #000b}
+[data-skin=oki] .nav-item.active .stone:before{background:radial-gradient(circle at 50% 50%,#ffb59a,#ff3a3c 62%,#d5082c);box-shadow:0 0 0 2px #2b0508,inset 0 1px 1px #fff,inset 0 -2px 3px #8a001c}
+[data-skin=oki] .nav-item.active .stone:after{background:radial-gradient(circle at 50% 58%,#fffaf0,#ffd9bd 42%,#ff8168);box-shadow:inset 0 2px 3px #c7102e8c,0 1px #ffe3d6}
+[data-skin=oki] .nav-item:active .stone:before,[data-skin=oki] .nav-item:active .stone:after{transform:translateY(1px) scale(.95)}
+[data-skin=oki] .bottom-nav .nav-item svg{display:block;grid-area:1/1;align-self:center;width:19px;height:19px;z-index:1;stroke:#f6dcd9;stroke-width:2}
+[data-skin=oki] .bottom-nav .nav-item.active svg{stroke:#7a0a1c;stroke-width:2.4}
+
+/* メインの印は見出しと同じハイビスカス */
+body[data-skin=oki] .bottom-nav #nav-main svg{display:none}
+body[data-skin=oki] #nav-main:after{content:"";grid-area:1/1;align-self:center;width:22px;height:22px;z-index:1;background:#f6dcd9;-webkit-mask:var(--flower) center/contain no-repeat;mask:var(--flower) center/contain no-repeat}
+body[data-skin=oki] #nav-main.active:after{background:#8d0c22}
+
+/* ---- テンキー：操作卓 ---- */
+body[data-skin=oki] #v-keypad{border:0;border-top:2px solid #e2a56f;border-radius:16px 16px 0 0;background:linear-gradient(#ffffff14,transparent 60px),linear-gradient(var(--panel),var(--ink))}
+body[data-skin=oki] #v-keypad output{margin:7px 0 9px;height:50px;line-height:50px;padding-inline:14px;border-radius:8px;color:#a30a43;font:900 32px/50px OkiMaru,"Arial Rounded MT Bold","Hiragino Maru Gothic ProN",system-ui,sans-serif;
+ background:linear-gradient(#a98c93,#f7e9df 16%,#fffdf6 48%,#f7e9df 84%,#a98c93);box-shadow:0 0 0 1px #2a0716,0 0 0 2px #e2a56f}
+body[data-skin=oki] #v-keypad output.initial{color:#8d6673}
+body[data-skin=oki] #v-keypad div{gap:9px 7px}
+body[data-skin=oki] #v-keypad div button{font-weight:700;font-size:23px;min-height:50px;border-radius:11px}
+body[data-skin=oki] #v-keypad div button[value="戻す"]{font-size:14px}
+body[data-skin=oki] #v-keypad div button[value="確定"]{font-size:18px;margin:2px}
+
+/* ---- 確認画面 ---- */
+body[data-skin=oki] :is(.modal,.v-cash){border:0;border-top:2px solid #e2a56f;border-radius:16px 16px 0 0;background:linear-gradient(var(--panel),var(--ink));padding-top:18px}
+body[data-skin=oki] .modal-close{top:9px}
+body[data-skin=oki] #v-result{border-radius:9px;border:0;color:#a30a43;background:linear-gradient(#a98c93,#f7e9df 12%,#fffdf6 48%,#f7e9df 88%,#a98c93);box-shadow:0 0 0 1px #2a0716,0 0 0 2px #e2a56f;font-weight:700}
+body[data-skin=oki] #v-result b.pos{color:#066a43}body[data-skin=oki] #v-result b.neg{color:#b3102f}
+body[data-skin=oki] .round-input-item{background:#0003;border-radius:11px}
+
+@media(max-width:370px){
+ body[data-skin=oki] .hit-hero-cell .s{word-break:keep-all}
+ #v-meter .oki{grid-template-columns:minmax(0,1fr) minmax(0,1fr) 53px;gap:6px}
+ #v-meter .oki .flower{width:62px;height:58px}
+ #v-meter .oki .reel{font-size:28px}#v-meter .oki .reel.wide{font-size:21px}
+ #v-meter .oki .cap{font-size:12px}#v-meter .oki .cap small{font-size:10px;margin-left:2px}
+ #v-meter .oki .next b{font-size:11px}
+ #v-meter .oki .sub{font-size:11px}#v-meter .oki .sub b{font-size:12px}
+ body[data-skin=oki] #oki-walls button{font-size:10px}
+ body[data-skin=oki] .hit{padding-inline:8px;column-gap:7px}body[data-skin=oki] .hit .t{white-space:nowrap}body[data-skin=oki] .hit .b{font-size:19px}
+}
+@media(prefers-reduced-motion:reduce){.oki *,body[data-skin=oki] button{transition:none!important}}
+/* 大きな数字・見出し・ボタンの書体：M PLUS Rounded 1c ExtraBold（SIL OFL 1.1）の使う文字だけ。説明文は端末の書体のまま */
+@font-face{font-family:OkiMaru;font-weight:100 900;src:url(oki-assets/MPLUSRounded1c-ExtraBold-sub.ttf)}
+body[data-skin=oki]:not(#_):not(#_) :is(h2,.stat-v,.oki strong,#send-btn-main,.send,.modal-confirm-btn,.btn.primary,.modal-title,#v-keypad div button,.hit .b,.hit .no,.border-hero b,.nav-item,#simple-rot-inputs input,#invest-field input,#recover-field input,#invest-ball-field input,.v-steps button,.v-choice button){font-family:OkiMaru,system-ui}
+body[data-skin=oki]:not(#_):not(#_) h2 :is(span,b){font-family:system-ui}
+
+/* 収支の下まで伸びるランプ */
+.oki-stack{display:contents}
+body[data-skin=oki] .oki-stack{--lamp:clamp(64px,19.5vw,84px);display:grid;position:relative;order:-3;gap:6px;padding-right:calc(var(--lamp) + 8px);min-width:0;grid-template-columns:minmax(0,1fr)}
+body[data-skin=oki] .oki-stack #v-meter{position:static;overflow:visible;container-type:normal}
+#v-meter .oki{grid-template-columns:repeat(2,minmax(0,1fr));overflow:visible;position:static}
+#v-meter .oki aside{position:absolute;inset:1px 1px -3px auto;width:calc(var(--lamp) - 2px);display:grid;grid-template-rows:27px minmax(0,1fr) 39px;background:linear-gradient(140deg,#320e25d9,#100413bf);border-radius:11px}
+#v-meter .oki strong,#v-meter .oki .next,.oki .pic{position:relative;inset:auto}
+#v-meter .oki strong{background-color:#1809189c;line-height:27px;border-bottom:1px solid #efbd8b47}
+.oki .pic img{inset:0;height:100%;width:100%;transform:none;object-position:center 70%}
+#v-meter .oki .next{display:grid;align-content:center;background:#160914df;border-top:1px solid #efbd8b47;font:600 11px/14px system-ui;color:#f0d7ca}
+#v-meter .oki .next b{font:700 14px/17px system-ui;color:#ffdfa3}
+body[data-skin=oki][data-deck] #main-body .oki-stack .main-stats .stat-v{font-size:clamp(19px,6vw,27px);white-space:nowrap}
+body[data-skin=oki][data-deck] #main-body .oki-stack .main-stats .stat-col+.stat-col{padding-left:8px!important}
+body[data-skin=oki][data-deck] #main-body .oki-stack .main-stats .stat-sub{font-size:11px!important}
+body[data-skin=oki] .oki-stack .stat-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+body[data-skin=oki] .oki-stack .stat-sub b{font-size:inherit!important}
+body[data-skin=oki] .oki-stack .stat-col{min-width:0;container-type:inline-size}
+
+@media(max-width:350px){body[data-skin=oki] .oki-stack .main-stats .stat-sub,body[data-skin=oki] .oki-stack .main-stats .stat-sub b{font-size:10px!important}.oki-stack .main-stats .stat-sub{padding-inline:5px!important}}
+@media(max-width:370px){#v-meter .oki .reel{font-size:26px}#v-meter .oki .sub,#v-meter .oki .sub b{font-size:10px}}
