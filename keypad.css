@@ -1,10 +1,14 @@
-#v-keypad{position:fixed;z-index:600;box-shadow:0 -8px 22px #01050e77;inset:auto 0 0;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--panel);color:var(--fg);width:min(430px,100%);max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
+/* キー上で指がずれても背景をスクロールさせない。 */
+#v-keypad{touch-action:none;user-select:none;-webkit-user-select:none;position:fixed;z-index:600;box-shadow:0 -8px 22px #01050e77;inset:auto 0 0;margin:0 auto;border:1px solid var(--line);border-radius:14px 14px 0 0;background:var(--panel);color:var(--fg);width:min(430px,100%);max-width:100%;padding:10px 12px calc(12px + env(safe-area-inset-bottom))}
 #v-keypad header{display:flex;align-items:center;justify-content:space-between;gap:6px}
 #v-keypad header span{font-size:14px;text-align:center}
 #v-keypad output{display:block;text-align:right;font:500 32px/1.6 system-ui;padding-inline:8px;color:var(--v-accent)}
 #v-keypad output.initial{color:var(--fg2)}
 #v-keypad div{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
 #v-keypad button{background:var(--field);border:1px solid var(--line);border-radius:var(--r-ctl);font:500 22px system-ui;min-height:53px}
+/* 見た目の間隔を保ち、6pxの隙間の中央まで各キーのタップ範囲を広げる。 */
+#v-keypad div button{position:relative}
+#v-keypad div button::after{content:"";position:absolute;inset:-4px}
 #v-keypad button:active{filter:brightness(1.55)}
 #v-keypad button[value="確定"]{grid-row:3/5;grid-column:4;background:var(--v-accent);color:var(--ink);font:bold 17px system-ui}
 #v-keypad header button,#v-keypad button[value="戻す"]{font-size:14px;min-height:44px;padding-inline:12px}

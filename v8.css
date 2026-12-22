@@ -53,9 +53,11 @@ body .note{font-size:11px;color:var(--fg2)}
 body[data-skin] h2{color:var(--accent);font-size:14px;margin:0}
 body[data-skin=eva] h2{font:800 17px serif;color:#fff;border-left:4px solid var(--accent);padding-left:7px}
 body[data-skin=rail] h2:before{content:'✦';margin-right:5px}
-#section-money{position:relative}
-#section-money h2{min-height:32px}
-#v-cash-open{position:absolute;right:9px;top:4px;max-width:70%;font-size:12px;min-height:38px}
+#stock-bottom{display:flex;align-items:center;gap:6px;flex-wrap:wrap}
+#stock-bottom:empty,#stock-bottom:has(>button:only-child[hidden]){display:none}
+#stock-bottom>#stock-block{order:-1;flex:1 1 125px;min-width:0}
+#stock-bottom .ledger-line{flex-wrap:wrap;gap:4px}
+#v-cash-open{margin-left:auto;max-width:100%;font-size:12px;overflow-wrap:anywhere}
 #section-money>.inputs{grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
 #section-money>.inputs>.field{grid-column:span 2}
 #section-money>.inputs>#invest-ball-field{grid-column:1/-1;display:grid;grid-template-columns:70px 1fr 42%;align-items:center;gap:5px}

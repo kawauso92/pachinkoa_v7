@@ -90,6 +90,23 @@
    replace=false
    display()
  }
+ // 同じ数字キーの中で指が少し動くと、ブラウザがクリックを省くことがある。
+ // 指を離した時点で一度だけ入力し、キー外へのスライドは取り消す。
+ let start
+ grid.addEventListener('touchstart',e=>{
+   start=null
+   if(!e.cancelable||e.touches.length!==1||!/^\d$/.test(e.target.value))return
+   e.preventDefault() // 後続のクリックによる二重入力を防ぐ
+   start=e.touches[0]
+ },{passive:false})
+ grid.addEventListener('touchcancel',()=>{start=null})
+ grid.addEventListener('touchend',e=>{
+   const t=e.changedTouches[0],b=e.target
+   if(!start||start.identifier!==t.identifier)return
+   const distance=Math.hypot(t.clientX-start.clientX,t.clientY-start.clientY)
+   start=null
+   if(distance<=24&&document.elementFromPoint(t.clientX,t.clientY)===b)press(b.value)
+ },{passive:false})
  panel.onclick=e=>{if(e.target.tagName==='BUTTON')press(e.target.value)}
  panel.onkeydown=e=>{
    const k=({Backspace:'⌫',Delete:'clear',Enter:'確定'})[e.key]||e.key

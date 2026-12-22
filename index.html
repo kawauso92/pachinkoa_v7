@@ -655,7 +655,6 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <section class="group" id="section-money" aria-label="収支の入力">
       <h2>収支入力</h2>
       <!-- 台帳に記録がない店では、貯玉のかたまりをここ（一番上）へ移す -->
-      <button type="button" id="v-cash-open" hidden>途中換金</button>
       <div id="stock-other-card" hidden></div>
       <div id="stock-block-top"></div>
       <div class="inputs">
@@ -677,16 +676,19 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
         <div class="field quiet"><label for="in-moratta">もらった玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-moratta" oninput="recalc();save()"></div>
       </div>
       <!-- 貯玉（2回目以降は台帳から自動で入るので一番下） -->
-      <div class="stock-block" id="stock-block">
-        <p class="stock-first" id="stock-first-note" hidden>このカードは台帳未登録です。開始時貯玉を入力してください（なければ0）。</p>
-        <div class="inputs" id="stock-initial" hidden>
-          <div class="field" id="stock-start-field"><label for="in-stock-start">開始時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-start" readonly oninput="onStockInput(true)"></div>
+      <div id="stock-bottom">
+        <div class="stock-block" id="stock-block">
+          <p class="stock-first" id="stock-first-note" hidden>このカードは台帳未登録です。開始時貯玉を入力してください（なければ0）。</p>
+          <div class="inputs" id="stock-initial" hidden>
+            <div class="field" id="stock-start-field"><label for="in-stock-start">開始時貯玉</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-stock-start" readonly oninput="onStockInput(true)"></div>
+          </div>
+          <div class="ledger-line" id="ledger-line">
+            <span class="stock-balance-note" id="stock-balance-note"></span>
+            <button type="button" class="stock-from-ledger" id="stock-from-ledger-btn" onclick="fillStockFromLedger()">台帳から入れる</button>
+          </div>
+          <div class="note stock-ledger-msg" id="stock-ledger-msg"></div>
         </div>
-        <div class="ledger-line" id="ledger-line">
-          <span class="stock-balance-note" id="stock-balance-note"></span>
-          <button type="button" class="stock-from-ledger" id="stock-from-ledger-btn" onclick="fillStockFromLedger()">台帳から入れる</button>
-        </div>
-        <div class="note stock-ledger-msg" id="stock-ledger-msg"></div>
+        <button type="button" id="v-cash-open" hidden>途中換金</button>
       </div>
     </section>
 
@@ -850,19 +852,22 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <!-- 清算計算機（打ち手・ノリうちのすぐ下。折りたたまずに常に表示。中身と保存の仕組みは今のまま） -->
   <section class="group" id="section-seisan" aria-label="清算計算機">
     <h2>清算計算機<span>パチンコ・スロット・合算</span></h2>
+    <div id="seisan-fee" style="color:var(--v-accent);font-size:13px"></div>
     <div class="seisan-line">
-      <span>換金率</span>
-      <input class="input-field" type="number" inputmode="numeric" id="seisan-kokan" value="28" oninput="calcSeisan();saveSeisan()">
-      <span>玉交換</span>
+      <label for="seisan-kokan">実質交換率</label>
+      <input class="input-field" type="number" inputmode="decimal" step="any" id="seisan-kokan" value="28" oninput="calcSeisan();saveSeisan()">
+      <span>玉／100円</span>
     </div>
     <div class="seisan-person"><div class="seisan-who">自分</div><div class="inputs seisan-grid"><div class="field"><label for="seisan-jibun-genkin">現金投資（円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-jibun-genkin" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-jibun-tama">貯玉投資（玉）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-jibun-tama" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-jibun-recover">回収玉</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-jibun-recover" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-jibun-recover-cash">回収（現金円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-jibun-recover-cash" oninput="calcSeisan();saveSeisan()"></div></div></div>
     <div class="seisan-person"><div class="seisan-who">相手</div><div class="inputs seisan-grid"><div class="field"><label for="seisan-aite-genkin">現金投資（円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-aite-genkin" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-aite-tama">貯玉投資（玉）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-aite-tama" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-aite-recover">回収玉</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-aite-recover" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-aite-recover-cash">回収（現金円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-aite-recover-cash" oninput="calcSeisan();saveSeisan()"></div></div></div>
     <div class="note">スロット（メダル）</div>
     <div class="seisan-line">
-      <span>交換率</span>
-      <input class="input-field" type="number" inputmode="decimal" id="seisan-slot-rate" placeholder="5.6" oninput="calcSeisan();saveSeisan()">
-      <span>100円あたり枚数</span>
+      <label for="seisan-slot-rate" id="seisan-slot-label">額面交換率</label>
+      <input class="input-field" type="number" inputmode="decimal" step="any" id="seisan-slot-rate" placeholder="5.6" oninput="calcSeisan();saveSeisan()">
+      <span>枚／100円</span>
     </div>
+    <div class="note" id="seisan-slot-effective"></div>
+    <button type="button" class="v-button" id="seisan-slot-convert" hidden onclick="useNominalSlotRate()">この枚数に店の手数料を適用</button>
     <div class="seisan-person"><div class="seisan-who">自分</div><div class="inputs seisan-grid"><div class="field"><label for="seisan-slot-jibun-genkin">現金投資（円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-jibun-genkin" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-jibun-medal">貯メダル投資（枚）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-jibun-medal" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-jibun-recover">回収（枚）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-jibun-recover" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-jibun-recover-cash">回収（現金円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-jibun-recover-cash" oninput="calcSeisan();saveSeisan()"></div></div></div>
     <div class="seisan-person"><div class="seisan-who">相手</div><div class="inputs seisan-grid"><div class="field"><label for="seisan-slot-aite-genkin">現金投資（円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-aite-genkin" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-aite-medal">貯メダル投資（枚）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-aite-medal" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-aite-recover">回収（枚）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-aite-recover" oninput="calcSeisan();saveSeisan()"></div><div class="field"><label for="seisan-slot-aite-recover-cash">回収（現金円）</label><input class="input-field" type="number" inputmode="numeric" placeholder="0" id="seisan-slot-aite-recover-cash" oninput="calcSeisan();saveSeisan()"></div></div></div>
     <div class="seisan-warning" id="seisan-warning" style="display:none;"></div>
@@ -1503,7 +1508,7 @@ function toggleInvestBallManual() {
 function placeStockBlock(firstVisit) {
   const block = document.getElementById('stock-block');
   const top = document.getElementById('stock-block-top');
-  const sec = document.getElementById('section-money');
+  const sec = document.getElementById('stock-bottom');
   if (!block || !top || !sec) return;
   S.stockFirstVisit = !!firstVisit;
   if (firstVisit) { if (block.parentNode !== top) top.appendChild(block); }
@@ -1632,6 +1637,7 @@ window.addEventListener('DOMContentLoaded', async () => {
         updateNoriuchiMode();
       }
       setDefaultStockCard(false);
+      syncSeisanRates();
       if(S.shop)document.getElementById('disp-kankin').textContent=shopRateLabel(S.shop);
       updateHeader();updateTrialMode();updateGuard();recalc();
       loadStockBalances();
@@ -1950,6 +1956,8 @@ function onShopChange() {
   const name = document.getElementById('in-shop').value;
   clearCardBalance();
   S.shop = SHOPS.find(s=>s.name===name) || null;
+  syncSeisanRates(true);
+  saveSeisan();
   document.getElementById('disp-kankin').textContent = S.shop ? shopRateLabel(S.shop) : '—';
   S.stockCardManual = false;
   setDefaultStockCard(true);
@@ -2324,33 +2332,94 @@ function serializeUndoHistory(history) {
 
 // 清算計算機の入力：保存キー（'pachinkoLog_v8' とは別に持つ）
 const SEISAN_KEY = 'seisan_v1';
+const seisanRates = { 'seisan-kokan': 1 };
+const autoRates = new Map();
+let legacySlotRate = false;
+
+// 旧版は手数料込みの枚数を直接入力していたので、既存の清算額を変えない。
+function useNominalSlotRate() {
+  beginUndo();
+  legacySlotRate = false;
+  calcSeisan();
+  saveSeisan();
+  commitUndo();
+}
+
+function slotSettlementRate(raw) {
+  const pct = Number(S.shop?.feePct);
+  const known = Number.isFinite(pct) && pct >= 0 && pct < 100 && S.shop?.feePct != null;
+  const fee = known ? pct + '%' : '未設定（0%扱い）';
+  document.getElementById('seisan-fee').textContent = S.shop
+    ? S.shop.name + '　交換所手数料 ' + fee : '店未選択　手数料 0%扱い';
+  const rate = Number(raw) / (known && !legacySlotRate ? 1 - pct / 100 : 1);
+  document.getElementById('seisan-slot-label').textContent = legacySlotRate ? '旧入力値' : '額面交換率';
+  document.getElementById('seisan-slot-convert').hidden = !legacySlotRate;
+  document.getElementById('seisan-slot-effective').textContent = legacySlotRate
+    ? '以前の入力を使用中。手数料は追加で引きません。'
+    : rate > 0 ? '実質 ' + Number(rate.toFixed(3)) + '枚／100円'
+    : '手数料を引く前の枚数を入力（52枚交換なら5.2）';
+  return rate;
+}
+
+// 自動値は表示だけ小数3桁に丸め、清算では手数料込みの元の値を使う。
+function syncSeisanRates(force = false) {
+  const rate = S.shop && effectiveRate(S.shop);
+  for (const [id, divisor] of Object.entries(seisanRates)) {
+    const field = document.getElementById(id);
+    if (!force && field.value !== autoRates.get(id)?.text) continue;
+    const exact = Number.isFinite(rate) && rate > 0 ? rate / divisor : null;
+    const text = exact ? String(Number(exact.toFixed(3))) : field.defaultValue;
+    field.value = text;
+    autoRates.set(id, {text, exact});
+  }
+  calcSeisan();
+}
+
+function seisanRate(id) {
+  const field = document.getElementById(id);
+  const auto = autoRates.get(id);
+  return auto && field.value === auto.text && auto.exact ? auto.exact : field.value;
+}
 
 // DOM から値を読み取って保存する（入力のたびに呼ぶ）
 function saveSeisan() {
   try {
     const values = collectSeisanValues(id => { const e = document.getElementById(id); return e ? e.value : ''; });
+    // 自動の交換率は保存せず、再開時に最新の店情報から復元する。
+    for (const [id, auto] of autoRates) if (values[id] === auto.text) delete values[id];
     const raw = serializeSeisanValues(values);
-    if (raw) localStorage.setItem(SEISAN_KEY, raw);
+    if (raw) {
+      const data = JSON.parse(raw);
+      if (data['seisan-slot-rate'] && !legacySlotRate) data.slotNominal = true;
+      localStorage.setItem(SEISAN_KEY, JSON.stringify(data));
+    }
     else localStorage.removeItem(SEISAN_KEY);
-  } catch(e) { /* 保存不可でも動作は続ける */ }
+    localSaveStatus('清算', true);
+  } catch(e) { localSaveStatus('清算', false); }
 }
 
 // 保存値を DOM へ戻して計算し直す（起動時・リロード時に呼ぶ）
 function loadSeisan() {
   let values = {};
-  try { values = parseSeisanValues(localStorage.getItem(SEISAN_KEY)); } catch(e) { values = {}; }
+  legacySlotRate = false;
+  try {
+    const raw = localStorage.getItem(SEISAN_KEY);
+    values = parseSeisanValues(raw);
+    legacySlotRate = !!values['seisan-slot-rate'] && parseJsonOrNull(raw)?.slotNominal !== true;
+  } catch(e) { values = {}; }
+  syncSeisanRates(true);
   applySeisanValues(values, (id, v) => { const e = document.getElementById(id); if (e) e.value = v; });
   calcSeisan();
 }
 
 // 「清算をクリア」：清算計算機の入力だけ消し、保存も消す（確認なし）
 function clearSeisan() {
-  try { localStorage.removeItem(SEISAN_KEY); } catch(e) {}
+  try { localStorage.removeItem(SEISAN_KEY); }
+  catch(e) { showAlert('清算の端末データを消去できません。入力を残しました。'); return; }
+  localSaveStatus('清算', true);
+  legacySlotRate = false;
   clearSeisanValues((id, v) => { const e = document.getElementById(id); if (e) e.value = v; });
-  // 交換率は空にせず、初期値（HTMLの value＝28）に戻す
-  const kokan = document.getElementById('seisan-kokan');
-  if (kokan) kokan.value = kokan.defaultValue || '';
-  calcSeisan();
+  syncSeisanRates(true);
 }
 
 // =============================================
@@ -2487,6 +2556,7 @@ function showToast(text) {
 
 // 入力欄・セレクトの変化を拾って履歴に積む（document に委譲）
 function onDraftInput(e) {
+  if (e.target?.id === 'seisan-slot-rate') legacySlotRate = false;
   const t = e.target;
   if (!t || !t.tagName) return;
   if (t.tagName === 'INPUT' || t.tagName === 'TEXTAREA' || t.tagName === 'SELECT') beginUndo();
@@ -2502,12 +2572,12 @@ function calcSeisan() {
   const val = (id) => { const e = document.getElementById(id); return e ? e.value : ''; };
   const input = {
     pachinko: {
-      rate: val('seisan-kokan'),
+      rate: seisanRate('seisan-kokan'),
       jibun: { genkin: val('seisan-jibun-genkin'), stock: val('seisan-jibun-tama'), recover: val('seisan-jibun-recover'), recoverCash: val('seisan-jibun-recover-cash') },
       aite:  { genkin: val('seisan-aite-genkin'),  stock: val('seisan-aite-tama'),  recover: val('seisan-aite-recover'),  recoverCash: val('seisan-aite-recover-cash') },
     },
     slot: {
-      rate: val('seisan-slot-rate'),
+      rate: slotSettlementRate(val('seisan-slot-rate')),
       jibun: { genkin: val('seisan-slot-jibun-genkin'), stock: val('seisan-slot-jibun-medal'), recover: val('seisan-slot-jibun-recover'), recoverCash: val('seisan-slot-jibun-recover-cash') },
       aite:  { genkin: val('seisan-slot-aite-genkin'),  stock: val('seisan-slot-aite-medal'),  recover: val('seisan-slot-aite-recover'),  recoverCash: val('seisan-slot-aite-recover-cash') },
     },
@@ -3521,7 +3591,7 @@ async function doSend() {
       // 確認画面の連打や、別の確認処理からの再入も防ぐ。
       if (sendState === 'sending' || sendState === 'done') return;
       applySendState('sending');
-      let completed=false;
+      let completed=false, started=false;
       try {
         const payload = buildSubmitPayload({date,shop:chosenShop.name,kishu:k.name,event:eventName,
           daiban,kitaiJikyu,kaitenRitsu,border,un,genkinInvest:invest,mochiRatio:mochiRatioSend,
@@ -3530,6 +3600,7 @@ async function doSend() {
         payload.nominalRate=Number(chosenShop.kokan);
         payload.feePct=Number(chosenShop.feePct||0);
         payload.submitId=getSubmitId(payload);
+        started=true;
         const res = await gasFetch(GAS_URL, {
           method: 'POST',
           redirect: 'follow',
@@ -3559,7 +3630,9 @@ async function doSend() {
           showAlert('送信できませんでした：' + (data.error || '不明なエラー'));
         }
       } catch(e) {
-        showAlert('送信結果を確認できません。再送する前にappbの記録と貯玉台帳を確認してください');
+        if (completed) showAlert('送信済みです。端末の累積保存に失敗しました。再送せず、次の台で累積を確認してください。');
+        else if (!started) showAlert('送信の準備に失敗しました。端末の保存設定を確認してください。まだ送信していません。');
+        else showAlert('送信結果を確認できません。再送する前にappbの記録と貯玉台帳を確認してください');
       } finally {
         applySendState(completed ? 'done' : 'failed');
       }
@@ -3703,7 +3776,10 @@ function getThresholds() {
 }
 function saveThresholds() {
   const t = getThresholds();
-  localStorage.setItem('kitai_thresholds', JSON.stringify(t));
+  try {
+    localStorage.setItem('kitai_thresholds', JSON.stringify(t));
+    localSaveStatus('判定設定', true, true);
+  } catch(e) { localSaveStatus('判定設定', false); }
   recalc();
 }
 function loadThresholds() {
@@ -4090,14 +4166,26 @@ function currentSessionDraft() {
   };
 }
 
+// 別の欄の自動保存で、未保存の警告を消さない。
+const localSaveErrors = new Set();
+let localSaveTimer;
+function localSaveStatus(area, ok, notify = false) {
+  const changed = ok ? localSaveErrors.delete(area) : localSaveErrors.add(area);
+  if (!notify && !changed) return;
+  const ind = document.getElementById('saveIndicator');
+  if (!ind) return;
+  clearTimeout(localSaveTimer);
+  const failed = localSaveErrors.size > 0;
+  ind.textContent = failed ? [...localSaveErrors].join('・') + 'を端末に保存できません' : area + '保存済み';
+  ind.style.color = failed ? 'var(--minus)' : '';
+  ind.classList.add('show');
+  if (!failed) localSaveTimer = setTimeout(()=>ind.classList.remove('show'), 1200);
+}
 function save() {
   try {
-    const d = currentSessionDraft();
-    localStorage.setItem('pachinkoLog_v8', JSON.stringify(d));
-    const ind = document.getElementById('saveIndicator');
-    ind.classList.add('show');
-    setTimeout(()=>ind.classList.remove('show'), 1200);
-  } catch(e) {}
+    localStorage.setItem('pachinkoLog_v8', JSON.stringify(currentSessionDraft()));
+  } catch(e) { localSaveStatus('下書き', false); return; }
+  localSaveStatus('下書き', true, true);
 }
 
 // 保存データ（下書き）を画面へ当てる。loadData と元に戻すの両方から使う。
@@ -4135,6 +4223,7 @@ function applyDataToScreen(d) {
       const s = SHOPS.find(x=>x.name===d.shop);
       if (s) {
         S.shop = s;
+        syncSeisanRates();
         document.getElementById('in-shop').value = d.shop;
         document.getElementById('disp-kankin').textContent = shopRateLabel(s);
       }
@@ -4197,7 +4286,6 @@ function getSubmitId(payload) {
   return id;
 }
 function afterSendReload() {
-  localStorage.removeItem('appaPendingSubmit');
   try {
     const raw = localStorage.getItem('pachinkoLog_v8');
     const d   = raw ? JSON.parse(raw) : {};
@@ -4214,8 +4302,10 @@ function afterSendReload() {
     d.hits = [];
     d.rotSegments = [];
     localStorage.setItem('pachinkoLog_v8', JSON.stringify(d));
+    localStorage.removeItem('appaPendingSubmit');
   } catch(e) {
-    localStorage.removeItem('pachinkoLog_v8');
+    showAlert('送信済みです。下書きのリセットに失敗しました。再送しないでください。');
+    return;
   }
   clearUndoHistory(); // 送信前に戻して二重送信するのを防ぐ
   location.reload();
@@ -4229,9 +4319,10 @@ function doReset() {
     showConfirm('本当にリセットしますか？', () => {
       const eventValue = document.getElementById('in-event').value;
       localStorage.removeItem('pachinkoLog_v8');
+      S.shop = null;
       clearSeisan(); // 清算計算機の入力と保存も消す
       clearUndoHistory(); // 元に戻すの履歴も消す
-      S.shop = null; S.kishu = null; S.ratio = 100; S.hits = [];
+      S.kishu = null; S.ratio = 100; S.hits = [];
       S.rotationMode = 'simple'; S.rotSegments = [];
       S.investBallSource = 'direct';
       S.noriuchi = false;

@@ -100,7 +100,7 @@
    if(!result.success)throw Object.assign(Error(result.error||'記録失敗'),{rejected:true})
    return result
  }
- async function refresh(){
+ async function refresh(keepInput){
    q('#cash-form').hidden=true
    q('#cash-next').hidden=true
    q('#cash-list').replaceChildren()
@@ -119,7 +119,7 @@
    history()
    if(!resolvePending(ledger.rows))return
    if(!cardRows.length)return message('このカードは台帳未登録です。先に開始残高を登録してください')
-   reset()
+   if(!keepInput || (edit && !items.some(r=>r.id===edit.id && r.meta.version===edit.meta.version)))reset()
    q('#cash-form').hidden=false
    message(owner?'貯玉のみ減算します。修正・取消はApp Bの貯玉から。':'現金投資には実際に使った額を入力してください')
  }
@@ -146,12 +146,12 @@
    }
    return false
  }
- async function sync(){
+ async function sync(keepInput=false){
 
    if(busy)return
    busy=true
    message('台帳を確認中…')
-   try{await refresh()}
+   try{await refresh(keepInput===true)}
    catch(e){message(e.message);q('#cash-retry').hidden=false;q('#cash-retry').textContent='再読み込み';q('#cash-retry').onclick=sync}
    finally{busy=false;paint()}
  }
@@ -159,25 +159,34 @@
    if(busy)return
    busy=true
    root.querySelector('section').inert=true
+   q('#cash-save').disabled=true
+   q('#cash-save').textContent='記録中…'
    message('記録中…')
    const self=data.action==='addStockEntry'
    const key=self?ownerKey:data.action==='cashAdd'?workerKey:null
-   let recorded=false
+   let recorded=false, sent=false, rejected=false
    try{
      if(self)await verifyOwner(data)
      if(key)localStorage.setItem(key,JSON.stringify(data))
+     sent=true
      const result=await request(data)
      if(self?!result.ids?.[0]:result.id!==data.id)throw Error('受付番号を確認できません')
-     if(key)localStorage.removeItem(key)
      recorded=true
    }catch(e){
-     if(e.rejected&&key)localStorage.removeItem(key)
-     showAlert(e.rejected?e.message:'結果を確認できません。再登録する前に履歴を確認してください。')
-   }finally{
+     rejected=!!e.rejected
+     showAlert(rejected?e.message:sent?'結果を確認できません。再登録する前に履歴を確認してください。':'送信前の確認・端末保存に失敗しました。まだ送信していません。')
+   }
+   try{
+     if(key && sent && (recorded||rejected)){
+       try{localStorage.removeItem(key)}
+       catch(e){showAlert(recorded?'記録済みです。端末の確認情報を消去できません。再登録しないでください。':'端末の確認情報を消去できません。台帳を確認してください。')}
+     }
      if(stockBalancePromise)await stockBalancePromise
      await loadStockBalances(true)
-     busy=false;await sync()
-     if(recorded&&!q('#cash-form').hidden){
+     busy=false;await sync(!sent||rejected)
+     if(recorded&&q('#cash-form').hidden){
+       message('記録済みです。再登録せず台帳を確認してください。')
+     }else if(recorded){
        q('#cash-form').hidden=true
        q('#cash-next').hidden=false
        const used=Number(document.getElementById('in-invest-ball').value)
@@ -185,6 +194,11 @@
 
        q('.v-cash').scrollTop=0
      }
+   }catch(e){
+     q('#cash-form').hidden=true
+     message(recorded?'記録済みです。残高を再読み込みしてください。':'台帳を再読み込みして結果を確認してください。')
+   }finally{
+     busy=false
      root.querySelector('section').inert=false
    }
  }
