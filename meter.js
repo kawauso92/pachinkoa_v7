@@ -35,7 +35,7 @@
   const panel=document.createElement('section')
   panel.className='oki'
   panel.innerHTML=cell(0,'hourly','期待時給','円/時','今','now',' 円/時')+cell(1,'spinrate','回転率','回/千円','ボーダー比','diff','')
-   +'<aside><strong></strong><div class="pic" role="img"><i></i><img alt="" src="assets/skins/oki-assets/lamp.png"><u></u></div><div class="next"><span></span><b></b></div></aside>'
+   +'<aside><strong></strong><div class="pic" role="img"><i></i><img alt="" src="assets/skins/oki-assets/lamp.png?v=06629e7a01"><u></u></div><div class="next"><span></span><b></b></div></aside>'
   q('#v-meter').append(panel)
   // 幅の狭い端末では、長い収支・仕事量だけ縮める。
   const stack=q('.oki-stack'),values=all('.stat-v',stack)
