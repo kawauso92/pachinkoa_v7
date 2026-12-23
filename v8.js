@@ -104,3 +104,24 @@
    }
  }
 })()
+
+// ポップアップの表示中は、指でなぞっても後ろの画面を動かさない。中身が長いポップアップの中だけは動かせる。
+;(()=>{
+ const LAYERS='.modal-overlay.show,.v-backdrop:not([hidden])'
+ let x=0,y=0
+ addEventListener('touchstart',e=>{x=e.touches[0].clientX;y=e.touches[0].clientY},{passive:true})
+ // その向きにまだ動かせる余地があるか
+ function canScroll(el,dx,dy){
+   const vertical=Math.abs(dy)>=Math.abs(dx),style=getComputedStyle(el)
+   if(!/auto|scroll/.test(vertical?style.overflowY:style.overflowX))return false
+   const [pos,view,full,d]=vertical?[el.scrollTop,el.clientHeight,el.scrollHeight,dy]:[el.scrollLeft,el.clientWidth,el.scrollWidth,dx]
+   return d>0?pos>0:pos+view<full-1
+ }
+ addEventListener('touchmove',e=>{
+   if(!e.cancelable||e.touches.length>1||!document.querySelector(LAYERS))return
+   if(e.target.closest('input[type=range]'))return
+   const dx=e.touches[0].clientX-x,dy=e.touches[0].clientY-y,layer=e.target.closest(LAYERS)
+   for(let el=layer&&e.target;el;el=el===layer?null:el.parentElement)if(canScroll(el,dx,dy))return
+   e.preventDefault()
+ },{passive:false})
+})()
