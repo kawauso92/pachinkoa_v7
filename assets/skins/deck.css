@@ -110,3 +110,34 @@ body:not([data-skin=oki]) #oki-glass{display:none}
 
 /* 背景の相対パスは変数を使うスタイルシートを基準に解決される。 */
 body:is([data-skin=eva],[data-skin=oki]) .v-wall:before{background-image:var(--wall)}
+
+/* ===== 枠と文字のすき間、連打中の画面の動き ===== */
+body[data-skin][data-deck]:not(#_):not(#_):not(#_){
+ /* 枠の中の一覧（ラウンドの内訳・持ち玉比率の試算・清算結果）は、外の枠だけにして文字を線に当てない */
+ & .group .kv{gap:0;padding:0;border:0;border-radius:0;background:none}
+ & .kv dd{padding-left:12px}
+ & #jisoku-diff:not(:empty){margin-left:6px}
+ & #jisoku-line{padding-inline:14px}
+ /* 数字の桁が増えても行数を変えない。行が増減すると下のボタンが動くため */
+ & .stat-cols{grid-template-columns:minmax(0,var(--money-col,1.3fr)) minmax(0,1fr)}
+ & .stat-v{white-space:nowrap}
+ & #card-kosshi .stat-s{column-gap:6px}
+}
+/* 書体の幅に合わせ、時給と差玉が1行に収まる分だけ左を広げる */
+body[data-skin=rail]{--money-col:1.15fr}
+body[data-skin=eva]{--money-col:1.1fr}
+body[data-skin=oki][data-deck]:not(#_):not(#_):not(#_){
+ & .stat-v{font-size:clamp(20px,6.600vw,26px)} /* 6桁でも仕切り線にかからない大きさ */
+ & .stat-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+ & #card-kosshi .stat-s{flex-direction:column;align-items:flex-start}
+}
+@media(max-width:370px){
+ body[data-skin][data-deck]:not(#_):not(#_):not(#_){
+  & .stat-v{font-size:20px}
+  & .stat-cols{grid-template-columns:repeat(2,minmax(0,1fr))}
+  & #card-kosshi .stat-s{flex-direction:column;align-items:flex-start}
+ }
+}
+/* 続けて押したときに、端末のダブルタップ動作（拡大・位置合わせ）を起こさない */
+body,button,input,select,textarea,label{touch-action:manipulation}
+.v-steps button{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}

@@ -11,6 +11,30 @@
  const supported=el=>el instanceof HTMLInputElement&&!el.disabled&&!el.readOnly&&el.type==='number'
  // 下端の入力欄にもスクロールする余地を作り、確定・取消後は元の位置に戻す。
  let scroller,originalTop,originalPadding
+ // ほかの場所を押して閉じたときは、余白を一度に消すと画面が下へずれる。
+ // 今の位置を保つのに要る分だけ余白を残し、上へスクロールされた分から減らす。
+ let held=null
+ function holdPosition(el,top,padding){
+   const base=parseFloat(getComputedStyle(el).paddingBottom)||0
+   const extra=Math.ceil(top-(el.scrollHeight-el.clientHeight))
+   if(extra<=0)return
+   el.style.paddingBottom=base+extra+'px'
+   el.scrollTop=top
+   held={el,padding,base,extra}
+ }
+ function releaseHeld(all){
+   if(!held)return
+   const {el,padding,base,extra}=held
+   const below=el.scrollHeight-el.clientHeight-el.scrollTop
+   const rest=all?0:Math.min(extra,Math.ceil(extra-below))
+   if(rest>0){
+     if(rest<extra){el.style.paddingBottom=base+rest+'px';held.extra=rest}
+     return
+   }
+   el.style.paddingBottom=padding
+   held=null
+ }
+ window.addEventListener('scroll',()=>releaseHeld(false),{capture:true,passive:true})
  function revealField(){
    if(!panel.open||!field?.isConnected)return
    const top=panel.getBoundingClientRect().top
@@ -21,8 +45,10 @@
  }
  function restorePosition(restoreScroll=true){
    if(!scroller)return
+   const top=scroller.scrollTop
    scroller.style.paddingBottom=originalPadding
    if(restoreScroll)scroller.scrollTop=originalTop
+   else holdPosition(scroller,top,originalPadding)
    field.classList.remove('keypad-active')
    scroller=null
  }
@@ -34,7 +60,9 @@
      restorePosition()
      scroller=next
      originalTop=scroller.scrollTop
-     originalPadding=scroller.style.paddingBottom
+     originalPadding=held?.el===scroller?held.padding:scroller.style.paddingBottom
+     if(held?.el===scroller)held=null
+     else releaseHeld(true)
    }else field.classList.remove('keypad-active')
    el.classList.add('keypad-active')
    field=el
