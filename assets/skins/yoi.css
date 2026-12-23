@@ -1,0 +1,164 @@
+/* ===== 宵桜 =====
+   黒漆に金蒔絵と螺鈿の桜。面は漆の艶、線は金。計器は重箱、入力の面はその下の段。
+   光るのは「選択＝金箔」と「決定＝朱漆」の2役だけ。花の絵は背景の蒔絵から切り抜いた画像を使う */
+@font-face{font-family:YoiKaisei;src:url(yoi-assets/Kaisei-sub.ttf)}
+body[data-skin=yoi][data-deck]{
+ --v-accent:#f0d59a;--fg:#fbf4e6;--fg2:#dccdb2;--fg3:#a8977a;--plus:#9be3bf;--minus:#ff9f8e;--req:#ffcf7a;--r-ctl:7px;
+ --ink:#070505;--panel:#15100f;--surface:#0f0b0bcc;--field:#241a17b3;--line:#c79a5480;--rule:#c79a5445;
+ --num:YoiKaisei;--head:YoiKaisei;--ls:-.01em;--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",system-ui,sans-serif;
+ --wall:url(yoi-assets/sakura.webp)!important;--hana:url(yoi-assets/hana.webp);
+ --kin:linear-gradient(100deg,#a87a35,#f7e3ad 28%,#c9974a 52%,#fbeec4 76%,#b0803a);
+ --hair:linear-gradient(90deg,transparent,#d3a75f 14% 86%,transparent)}
+body[data-skin=yoi] .v-wall:before{background-image:var(--wall)}
+body:not([data-skin=yoi]) .jubako{display:none!important}
+body[data-skin=yoi] #v-meter>:not(.jubako){display:none!important}
+body[data-skin=yoi][data-deck] #oki-glass{display:flex}
+
+/* ---- 計器：重箱の蓋 ---- */
+#v-meter .jubako{position:relative;display:block;margin:0;padding:0;border:0;border-radius:11px;background:none;color:var(--fg);text-align:center;isolation:isolate}
+.jubako .lid{position:absolute;inset:0;z-index:-2;border-radius:11px;overflow:hidden;background:#070505;box-shadow:0 5px 14px #000a}
+.jubako .lid:before{content:"";position:absolute;inset:0;background:url(yoi-assets/sakura.webp) 50% 97%/108% auto}
+.jubako .lid:after{content:"";position:absolute;inset:0;background:linear-gradient(112deg,#ffffff21,#ffffff0a 30%,transparent 30.500%),radial-gradient(ellipse 30% 42% at 25% 36%,#070505d1,#07050580 62%,transparent),radial-gradient(ellipse 30% 42% at 75% 36%,#070505d1,#07050580 62%,transparent),linear-gradient(#070505a6,#07050566 17%,transparent 24% 46%,#070505b8 54% 64%,#070505b3 76%)}
+#v-meter .jubako .rim{position:absolute;inset:0;z-index:-1;width:100%;height:100%;fill:none;overflow:visible}
+.jubako .rim .o{stroke:url(#yoiKin);stroke-width:2.200}.jubako .rim .i{stroke:#d9b06a8c;stroke-width:.8}
+.jubako .rim .hinge{fill:url(#yoiKin);stroke:#5b3b12;stroke-width:.7}.jubako .rim .cut{stroke:#6b4818;stroke-width:.8}.jubako .rim .nail{fill:#fff3cd;stroke:#6b4818;stroke-width:.7}
+.jubako .rim .seam{stroke:url(#yoiKin);stroke-width:1.200}.jubako .rim .mid{stroke:#d9b06a80;stroke-width:1}
+#v-meter .jubako .duo{display:grid;grid-template-columns:1fr 1fr;height:108px}
+#v-meter .jubako .cell{min-width:0;padding:11px 0 0}
+#v-meter .jubako .cap{font:400 14px/17px var(--head),var(--jp);letter-spacing:.12em;color:#f6dfae;white-space:nowrap;text-shadow:0 0 4px #000,0 0 4px #000}
+#v-meter .jubako .cap small{margin-left:4px;font:400 10.500px var(--jp);letter-spacing:0;color:#dccdb2}
+#v-meter .jubako .num3{height:52px;margin:0 0 1px;font:400 50px/52px var(--num),var(--jp);letter-spacing:var(--ls);white-space:nowrap;color:transparent;background:linear-gradient(174deg,#fffbe9 18%,#f9e2a6 44%,#d6a04c 66%,#f6dc9c 88%);-webkit-background-clip:text;background-clip:text;filter:drop-shadow(0 1px 0 #3a2307) drop-shadow(0 0 7px #000) drop-shadow(0 0 13px #e7a84a59)}
+#v-meter .jubako .sub{padding:0;font:400 12px/18px var(--jp);color:#e3d6bd;white-space:nowrap;text-shadow:0 0 4px #000,0 0 3px #000}
+#v-meter .jubako .sub b{font:400 17px var(--num),var(--jp);letter-spacing:var(--ls);color:#fff}
+#v-meter .jubako .sub b.plus{color:var(--plus)}#v-meter .jubako .sub b.minus{color:var(--minus)}
+/* 段階：花が一輪ずつ咲く。名前は印 */
+#v-meter .jubako footer{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;align-items:center;gap:6px;height:54px;margin:0;padding:0 15px 2px 18px;border:0;background:none}
+#v-meter .jubako strong{justify-self:start;min-width:0;padding:3px 7px 2px;border:0;border-radius:4px 5px 3px 5px;font:400 19px/25px var(--head),var(--jp);letter-spacing:.02em;color:#fff6e6;white-space:nowrap;text-shadow:none;background:var(--seal);box-shadow:inset 0 0 0 1px #fff3d140,inset 0 0 0 2.500px var(--seal),inset 0 0 0 3.300px #fff3d173,0 1px 4px #000a}
+#v-meter .jubako strong:before{display:none}
+#v-meter .jubako[data-tier="4"] strong{color:#3a2206;background:var(--kin);box-shadow:inset 0 0 0 1px #fff6d6,0 0 12px #f3c25f80}
+#v-meter .jubako[data-tier="5"] strong{color:#2a1836;background:linear-gradient(105deg,#ffc2c9,#ffe7ad 26%,#bff3d3 48%,#b5dcff 70%,#e0c3ff);box-shadow:inset 0 0 0 1px #fff,0 0 14px #e9d5ffa6}
+#v-meter .jubako .next{text-align:right;font:400 11px/14px var(--jp);color:var(--fg2);white-space:nowrap}
+#v-meter .jubako .next :is(span,b){display:block}#v-meter .jubako .next b{font:400 16px/17px var(--num),var(--jp);letter-spacing:var(--ls);color:#fff}
+.jubako .eda{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:center;justify-items:center;height:50px;min-width:0}
+.jubako .hana{position:relative;width:min(44px,125%);aspect-ratio:1;margin:0 -4px;flex:none}
+.jubako .hana:nth-child(even){top:-3px}.jubako .hana:nth-child(odd){top:3px}
+.jubako .hana i{position:absolute;inset:0;background:var(--hana) calc(var(--k)*33.3333%) 0/400% 100%;transform:rotate(var(--r))}
+.jubako .hana .tsubomi{filter:grayscale(.75) brightness(.42) contrast(1.15);opacity:.85}
+.jubako .hana .saku{-webkit-mask:radial-gradient(circle,#000 calc(var(--o)*72% - 10%),transparent calc(var(--o)*72%));mask:radial-gradient(circle,#000 calc(var(--o)*72% - 10%),transparent calc(var(--o)*72%));filter:brightness(.8)}
+.jubako .hana.on .saku{-webkit-mask:none;mask:none;filter:brightness(1.12) saturate(1.15) drop-shadow(0 0 5px var(--glow))}
+.jubako .hana.on:before{content:"";position:absolute;inset:-7px;border-radius:50%;background:radial-gradient(circle,var(--glow),transparent 66%);opacity:.6}
+.jubako .hana.now:before{inset:-12px;opacity:.95}
+
+body[data-skin=yoi][data-deck]:not(#_):not(#_):not(#_){
+ font-family:var(--jp);
+ & .session{border:0;background:var(--hair) 0 100%/100% 1px no-repeat,linear-gradient(#1b1412,#090606)}
+ & :is(.stat-v,.stat-s .num,.stat-sub b,.num,dd,.hit b,.hit .no,.border-hero b,.border-diffs b,.hit-hero b,.v,output,.note b,.stock-balance-note),& input:not([type=text]):not([type=search]),& :is(.v-steps button,.ratio-presets .chip){font-family:var(--num),var(--jp);font-weight:400;letter-spacing:var(--ls)}
+ & .times input{font-size:19px;letter-spacing:calc(var(--ls) - .02em);padding-inline:7px 0}
+ & input::placeholder{letter-spacing:0}& #section-money .quiet input{padding-right:7px}
+ /* 見出し：蒔絵の花と、細く消える金の線 */
+ & h2{border:0;padding:0;font:400 18px/1.3 var(--head),var(--jp);letter-spacing:.1em;color:#f8e3b3}
+ & .group h2:before{content:"";display:block;flex:none;width:24px;height:24px;margin:-2px 1px -2px -5px;border-radius:0;background:var(--hana) 0 0/400% 100%;clip-path:none}
+ & #section-money h2:before{background-position:66.6666% 0}
+ & h2 :is(span,b,button){letter-spacing:0}
+
+ /* 見る数字：漆の二の段 */
+ & .main-stats{margin:0;padding:7px 14px 0;border:0;border-radius:9px;box-shadow:inset 0 0 0 1px #cfa25c99,inset 0 0 0 3.500px #0705058c,inset 0 0 0 4.200px #cfa25c4d;background:linear-gradient(112deg,#ffffff17,#ffffff08 34%,transparent 34.500%),#0d0909e0}
+ & .stat-sub{margin:0 -10px 4px;padding:5px 10px 5px;background:none;border-top:1px solid #cfa25c59;box-shadow:none}
+ & .stat-col+.stat-col{border-left:1px solid #cfa25c59}
+ & .stat-k{font:400 13px/1.3 var(--head),var(--jp);letter-spacing:.1em;color:#f3dcaa}
+ & .stat-v{font-size:clamp(25px,8.200vw,35px);letter-spacing:var(--ls);text-shadow:0 0 3px #000,0 0 14px color-mix(in srgb,currentColor 42%,transparent)}
+ & .stat-s{color:var(--fg2);font-size:12px}& .stat-s .num{font-size:14.500px}& .stat-sub b{font-size:16px}
+
+ /* 面 */
+ & :is(.group,.border-hero,.hit-hero,.spec-head,.reward),& :is(#hit-body,#border-body)>.kv{border:1px solid var(--rule)!important;border-radius:9px}
+ & .group .kv{border:0!important}
+ & .hit{border:1px solid var(--rule);border-radius:7px}
+ /* 操作の面：段を重ねる。段の境は黒い目地と金の線 */
+ & .times{margin-top:0;border:0!important;border-radius:9px 9px 0 0!important;box-shadow:inset 0 0 0 1px #cfa25c73;clip-path:inset(0 0 1px)}
+ & #section-rotation{border:0!important;border-radius:0;box-shadow:inset 1px 0 #cfa25c73,inset -1px 0 #cfa25c73;background-image:linear-gradient(#cfa25c80,#cfa25c80),linear-gradient(#000,#000);background-size:100% 1px,100% 3px;background-repeat:no-repeat}
+ & #section-money{border:0!important;border-radius:0 0 9px 9px;box-shadow:inset 1px 0 #cfa25c73,inset -1px 0 #cfa25c73,inset 0 -1px #cfa25c73;background-image:linear-gradient(#cfa25c80,#cfa25c80),linear-gradient(#000,#000);background-size:100% 1px,100% 3px;background-repeat:no-repeat}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field>input),& .times input{box-shadow:inset 0 0 0 1px #cfa25c4d,inset 0 -1px #e6c07d99}
+ & #simple-rot-inputs>.field:last-child,& #recover-field{margin-left:-1px}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:28px;font-weight:400;padding-top:16px}
+ & :is(#simple-rot-inputs>.field:first-child,#invest-field,#invest-ball-field>input){border-radius:7px 0 0 7px}
+ & :is(#simple-rot-inputs>.field:last-child,#recover-field),& .v-steps button:last-child{border-radius:0 7px 7px 0}
+ & #simple-rot-inputs>.field:last-child:before{background:#f0d59a}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus),& input.keypad-active{background:linear-gradient(#fffaf0,#f3e3c0)!important;color:#3a1c0c!important;box-shadow:0 0 0 1.500px #f7dfa5,0 0 18px #e9b458a6!important}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):has(.keypad-active,input:focus) :is(label,input){color:#3a1c0c}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input.keypad-active{background:none!important;box-shadow:none!important}
+
+ /* ボタン：黒漆に金の縁。上半分に艶 */
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){border:0;border-radius:7px;color:#f9e8c4;font-weight:500;text-shadow:none;background:linear-gradient(#fff3 0,#ffffff12 46%,transparent 47%),#2a1d19e6;box-shadow:inset 0 0 0 1px #cfa25ca6,0 1px 2px #0009}
+ & .times .now-btn{border-radius:0 7px 7px 0}
+ & .v-steps button{border-radius:0;font-size:21px}& .v-steps button+button{margin-left:-1px;border-radius:0 7px 7px 0}
+ & .chip{min-height:36px;padding:6px 14px}& .ratio-presets .chip{padding-inline:0;font-size:17px}
+ & :is(button,.nav-item):active:not(:disabled){filter:brightness(1.35)}
+ &:not(#_) :is(.v-choice button[aria-pressed=true],.chip.selected,.chip[aria-pressed=true]){color:#38200a;font-weight:700;background:var(--kin);box-shadow:inset 0 0 0 1px #fff3cc,0 0 11px #e9b45873}
+ /* 決定：朱漆 */
+ &:not(#_) :is(#tab-setting .send,#send-btn-main,.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary,#v-keypad button[value="確定"]){border:0;border-radius:9px;white-space:nowrap;color:#fff0cf;font:400 20px/1.1 var(--head),var(--jp);letter-spacing:.12em;text-shadow:0 1px 2px #4a0a04;background:linear-gradient(#ffffff47,#ffffff14 44%,transparent 45%),linear-gradient(#cf3a26,#a31d12 60%,#8a130b);box-shadow:inset 0 0 0 1.500px #f3d08a,inset 0 0 0 4px #8a130b,inset 0 0 0 4.800px #f3d08a8c,0 4px 14px #000a,0 0 14px #d8402a4d}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main){min-height:58px;width:auto;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;gap:12px}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main):before,&:not(#_) :is(#tab-setting .send,#send-btn-main):after{content:"";display:block;position:static;flex:none;width:32px;height:32px;margin:0;background:var(--hana) 33.3333% 0/400% 100%;clip-path:none}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main):after{background-position:100% 0}
+ &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){min-height:52px;font-size:17px;letter-spacing:.04em}
+ & :is(.hit-actions .del,.danger){border:0;border-radius:7px;color:var(--minus);background:#3c120c80;box-shadow:inset 0 0 0 1px #ff9f8e80}
+
+ /* 入力欄・一覧 */
+ & #tab-setting :is(input:not([type=range]):not([type=checkbox]),select),& #hit-body .group input,& textarea{border:1px solid #cfa25c59;border-radius:7px}
+ & input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:5px;background:var(--field)}
+ & input[type=checkbox]:checked{background:radial-gradient(circle,#f8dfa3 0 5px,transparent 6px),var(--field)}
+ & :focus-visible{outline-color:#f7dfa5}
+ & #tab-setting .row-label{flex:0 0 70px;white-space:nowrap}
+ & .border-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ & .border-diffs>span{display:block;white-space:nowrap}& .border-diffs b{display:block;margin:2px 0 0;font-size:22px}
+ & .border-diffs b.plus{color:var(--plus)}& .border-diffs b.minus{color:var(--minus)}
+ & :is(#hit-body,#border-body)>.kv{padding:4px 13px!important;gap:0}
+ & .kv :is(dt,dd){padding-block:4px;border-bottom:1px solid #cfa25c2e;display:flex;align-items:center;min-height:32px}
+ & .kv dd{justify-content:flex-end;font-size:18px}& .kv :is(dt,dd):nth-last-child(-n+2){border-bottom:0}
+ & .hit{grid-template-columns:34px 1fr auto;align-items:center}
+ & .hit .no{grid-row:1/3;width:28px;height:28px;display:grid;place-items:center;border-radius:4px 5px 3px 5px;color:#fff1da;font-size:17px;background:#a82318;box-shadow:inset 0 0 0 1px #ffd9b159}
+ & :is(.ratio-slider,#v-opacity input){accent-color:#e9c98a}
+ & [aria-label="持ち玉比率の試算"] h2{flex-wrap:wrap;row-gap:2px;letter-spacing:.04em}& [aria-label="持ち玉比率の試算"] h2>span{flex-basis:100%;margin-left:26px;text-align:left}
+
+ /* 下のタブ：漆の小皿に花 */
+ & .bottom-nav{border:0;background:var(--hair) 0 0/100% 1px no-repeat,linear-gradient(#1d1513,#070505)}
+ & .bottom-nav:before{display:none}
+ & .nav-item{position:relative;padding:7px 0 5px;gap:3px;grid-template-rows:42px auto;color:var(--fg2);font-family:var(--jp);letter-spacing:.05em}
+ & .nav-item.active{color:#fff;font-weight:700}
+ & .nav-item .stone{position:relative;width:40px;height:40px;opacity:1;filter:none;clip-path:none;border:0;border-radius:50%;background:radial-gradient(ellipse 60% 40% at 38% 20%,#ffffff38,transparent),radial-gradient(circle,#0b0807 55%,#2a1e19 72%,#0b0807);box-shadow:0 0 0 1.200px #cfa25c,0 0 0 3.200px #0b0807,0 0 0 4px #cfa25c4d}
+ & .nav-item .stone:before{content:"";position:absolute;inset:3px;border-radius:0;box-shadow:none;transform:none;background:var(--hana) calc(var(--k,0)*33.3333%) 0/400% 100%;clip-path:none;opacity:1;filter:grayscale(.35) brightness(.62)}
+ & .nav-item .stone:after{display:none}
+ & .nav-item:nth-child(2){--k:1}& .nav-item:nth-child(3){--k:2}& .nav-item:nth-child(4){--k:3}
+ & .nav-item.active .stone{background:radial-gradient(circle,#ffeec0,#d79a3f 62%,#7c4d14);box-shadow:0 0 0 1.500px #fff0c4,0 0 0 3.500px #0b0807,0 0 0 4.700px #f0cf8a,0 0 20px 6px #f0b04f8c}
+ & .nav-item.active .stone:before{inset:0;box-shadow:none;background:var(--hana) calc(var(--k,0)*33.3333%) 0/400% 100%;filter:brightness(1.12) drop-shadow(0 1px 2px #5a2f06)}
+
+ /* テンキー・確認画面 */
+ & #v-keypad,& :is(.modal,.v-cash){border:0;border-radius:14px 14px 0 0;box-shadow:inset 0 1.500px #e2ba74,0 -14px 34px #000c;background:linear-gradient(112deg,#ffffff14,#ffffff08 30%,transparent 30.300%),linear-gradient(#211714,#0a0707)}
+ & #v-keypad output{letter-spacing:var(--ls);margin:7px 0 9px;height:52px;line-height:52px;padding-inline:16px;border:0;border-radius:7px;background:#050303cc;color:#fdebc0;font:400 37px/52px var(--num),var(--jp);text-shadow:0 0 14px #e7a84a99;box-shadow:inset 0 0 0 1px #cfa25ca6}
+ & #v-keypad output.initial{color:#a8977a;text-shadow:none}
+ & #v-keypad div{gap:7px}& #v-keypad div button{min-height:51px;border-radius:8px}
+ & #v-keypad div button:not([value="戻す"]):not([value="確定"]){font:400 28px var(--num),var(--jp)}
+ & #v-keypad div button[value="戻す"]{font-size:14px}
+ &:not(#_) #v-keypad button[value="確定"]{padding:0;letter-spacing:.04em}
+ & #v-result{border:0;border-radius:8px;background:#05030399;box-shadow:inset 0 0 0 1px #cfa25c80}
+ & #v-result b{font-family:var(--num),var(--jp);font-weight:400}
+ & .modal :is(h2,h3,.modal-title){font:400 19px/1.4 var(--head),var(--jp);letter-spacing:.08em;color:#f8e3b3}
+ --money-col:1.25fr;
+}
+body[data-skin=yoi][data-deck]:not([data-glass="0"]){--glass-ink:0 0 2px #050303,0 0 4px #050303e6,0 1px 7px #050303bf}
+body[data-skin=yoi][data-deck][data-glass="1"]:not(#_){--s:54%;--f:50%;--d:56%;--m:50%}
+body[data-skin=yoi][data-deck][data-glass="2"]:not(#_){--s:32%;--f:38%;--d:36%;--m:34%}
+body[data-skin=yoi][data-deck]:not([data-glass="0"]):not(#_):not(#_):not(#_){
+ & .main-stats{background:linear-gradient(112deg,#ffffff1a,#ffffff08 34%,transparent 34.500%),color-mix(in srgb,#0d0909 var(--d),transparent)}
+}
+@media(max-width:370px){
+ body[data-skin=yoi][data-deck]:not(#_):not(#_):not(#_){
+  & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:24px}
+  & .times input{font-size:18px;padding-left:7px}& .v-steps button{font-size:18px}& .stat-v{font-size:24px}
+  &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn){font-size:15px;letter-spacing:0;padding:0}
+ }
+ #v-meter .jubako .cap{font-size:12.500px;letter-spacing:.02em}#v-meter .jubako .sub{font-size:11px}#v-meter .jubako .sub b{font-size:15px}
+ #v-meter .jubako footer{grid-template-columns:54px minmax(0,1fr) 47px;gap:3px;padding:0 11px 2px 13px}#v-meter .jubako strong{font-size:16px;padding-inline:5px}
+}
+/* 3文字の「見送り」は印を小さくして花に重ねない */
+#v-meter .jubako[data-tier="0"] strong{font-size:16px;padding-inline:5px}
+@media(max-width:370px){#v-meter .jubako[data-tier="0"] strong{font-size:14px;padding-inline:4px}}

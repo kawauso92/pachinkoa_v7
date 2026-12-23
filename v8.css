@@ -85,7 +85,8 @@ body :is(.v-choice,.v-steps,.v-cash) button,#v-cash-open,.v-button{background:va
 .v-choice{display:flex;gap:5px}
 .v-choice button{flex:1;padding:4px;font-size:13px}
 .v-choice button[aria-pressed=true],#tab-setting .send,#send-btn-main,.v-cash button.primary{background:var(--v-accent);color:var(--ink);font-weight:700}
-#v-photos button:last-child,#v-skins button:nth-child(2){flex:1.6}
+#v-photos button:last-child{flex:1.6}
+#v-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 #v-opacity{display:flex;align-items:center;gap:8px}
 #v-opacity input{flex:1;accent-color:var(--accent)}
 #tab-setting .row{min-height:42px;padding:3px 0}

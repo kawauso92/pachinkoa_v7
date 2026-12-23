@@ -44,6 +44,14 @@ assert.deepEqual(next.dataset,{deck:'1',skin:'oki',ffWall:'stream',wall:'resort'
 next.choose('v-skins',0)
 assert.equal(next.els['#v-photos'].hidden,false)
 assert.equal(next.els['#oki-walls'].hidden,true)
+// 宵桜とサイバーは番号の末尾に足し、専用の背景選びは出さない
+for(const [i,name] of [[4,'yoi'],[5,'neon']]){
+  next.choose('v-skins',i)
+  const again=start()
+  assert.equal(again.dataset.skin,name)
+  assert.equal(again.dataset.glass,2)
+  for(const id of ['#v-photos','#eva-walls','#oki-walls'])assert.equal(again.els[id].hidden,true)
+}
 saved='{"skin":999,"photo":-1}'
 assert.equal(start().dataset.skin,'mako')
 saved='invalid'

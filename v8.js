@@ -38,7 +38,7 @@
  })
  choices('v-skins',prefs.skin,i=>{
    prefs.skin=i
-   const skin=['mako','rail','eva','oki'][i]
+   const skin=['mako','rail','eva','oki','yoi','neon'][i]
    document.body.dataset.skin=skin
    q('#v-photos').hidden=skin!=='mako'
    q('#eva-walls').hidden=skin!=='eva'

@@ -137,7 +137,6 @@ body[data-skin=oki] :is(.ratio-slider,#v-opacity input)::-webkit-slider-thumb{-w
 body[data-skin=oki] .ratio-slider::-moz-range-thumb{background:radial-gradient(circle at 38% 28%,#fff,#ff93c1 45%,#d02a70)}
 
 /* 背景は絵で選ぶ */
-#v-skins{flex-wrap:wrap}
 body[data-skin=oki] #oki-walls button{padding:4px 4px 6px;font-size:11px;white-space:nowrap;min-width:0}
 #oki-walls i{display:block;height:58px;margin-bottom:5px;border-radius:6px;background:center/cover}
 #oki-walls [data-wall=sunset] i{background-image:url(oki-assets/sunset-thumb.webp)}

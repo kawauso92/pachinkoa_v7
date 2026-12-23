@@ -1,0 +1,166 @@
+/* ===== サイバーパンク =====
+   雨の夜、街に浮かぶ大型ビジョン。面は濡れた黒いガラス、線はネオン管。
+   水色＝読む・選ぶ、桃色＝決める、の2役だけ。スクリーンと濡れた路面は背景の絵から切り抜いた画像を使う */
+@font-face{font-family:NeonRaj;src:url(neon-assets/Rajdhani-sub.ttf)}
+/* 数字に続く「玉・円・回」と全角の＋を、英数字の背丈にそろえる */
+@font-face{font-family:NeonJp;src:local("HiraginoSans-W6"),local("Hiragino Sans W6"),local("NotoSansCJKjp-Bold"),local("Noto Sans CJK JP Bold");size-adjust:76%}
+body[data-skin=neon][data-deck]{
+ --v-accent:#4fe9ff;--fg:#f1fbff;--fg2:#b9cfe2;--fg3:#8299b4;--plus:#5dffb0;--minus:#ff7d97;--req:#ffe14d;--r-ctl:4px;
+ --ink:#03060d;--panel:#0a1220;--surface:#060c17cc;--field:#0d1b2eb3;--line:#3fd9f580;--rule:#3fd9f53d;
+ --num:NeonRaj;--nw:600;--ls:0em;--jp:"Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans CJK JP",system-ui,sans-serif;
+ --wall:url(neon-assets/city.webp)!important;--screen:url(neon-assets/screen.webp);
+ --hair:linear-gradient(90deg,#37e4ff,#37e4ff33 45%,#ff4fc333 55%,#ff4fc3)}
+body[data-skin=neon] .v-wall:before{background-image:var(--wall)}
+body:not([data-skin=neon]) .holo{display:none!important}
+body[data-skin=neon] #v-meter>:not(.holo){display:none!important}
+body[data-skin=neon][data-deck] #oki-glass{display:flex}
+
+/* ---- 計器：ホログラムの看板。仕切り線が街の地平線、その下が濡れた路面 ---- */
+#v-meter .holo{position:relative;display:block;margin:0;padding:0;border:0;border-radius:10px;background:none;color:var(--fg);text-align:center;isolation:isolate}
+.holo .lid{position:absolute;inset:3px;z-index:-2;overflow:hidden;background:#03060d;clip-path:polygon(8px 0,calc(100% - 15px) 0,100% 15px,100% calc(100% - 8px),calc(100% - 8px) 100%,15px 100%,0 calc(100% - 15px),0 8px)}
+.holo .lid:before{content:"";position:absolute;inset:0;background:url(neon-assets/city.webp) 50% 69.6%/100% auto}
+.holo .lid:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(#0000 0 2px,#0003 2px 3px),radial-gradient(ellipse 34% 52% at 25% 34%,#03060de0,#03060d8c 66%,transparent),radial-gradient(ellipse 34% 52% at 75% 34%,#03060de0,#03060d8c 66%,transparent),linear-gradient(#03060dcc,#03060d85 40%,#03060d9e 62%,#03060d59 67%,#03060d8c)}
+#v-meter .holo .rim{position:absolute;inset:0;z-index:-1;width:100%;height:100%;fill:none;overflow:visible}
+.holo .tube path{stroke-linecap:round;stroke-linejoin:round}
+.holo .tube.c{stroke:#22dcff}.holo .tube.p{stroke:#ff36b4}
+.holo .tube .t1{stroke-width:13;opacity:.13}.holo .tube .t2{stroke-width:7;opacity:.26}.holo .tube .t3{stroke-width:3.400}
+.holo .tube.c .t4{stroke:#eafdff;stroke-width:1.200}.holo .tube.p .t4{stroke:#ffe9f8;stroke-width:1.200}
+.holo .wire{stroke:#5a6a80;stroke-width:1.200}.holo .cap2{fill:#111a28;stroke:#8fa6c0;stroke-width:.8}.holo .pin{stroke:#8fa6c0;stroke-width:.6}
+.holo .seam{fill:url(#neonSeam)}.holo .mid{stroke:#7fe9ff66;stroke-width:1}
+#v-meter .holo .duo{display:grid;grid-template-columns:1fr 1fr;height:108px}
+#v-meter .holo .cell{min-width:0;padding:12px 0 0}
+#v-meter .holo .cap{font:700 13px/16px var(--jp);letter-spacing:.08em;color:#8ff1ff;white-space:nowrap;text-shadow:0 0 4px #03060d,0 0 4px #03060d}
+#v-meter .holo .cell+.cell .cap{color:#ff9bdb}
+#v-meter .holo .cap small{margin-left:5px;font:400 10.500px var(--jp);letter-spacing:0;color:#c3d5e6}
+#v-meter .holo .num3{height:52px;margin:0 0 1px;font:var(--nw) 50px/54px var(--num),NeonJp,var(--jp);letter-spacing:var(--ls);white-space:nowrap;color:#f2feff;background:none;text-shadow:0 0 2px #9ff5ff,0 0 9px #1fd3ffcc,0 0 22px #12a8ff99}
+#v-meter .holo .cell+.cell .num3{color:#fff3fb;text-shadow:0 0 2px #ffb0e2,0 0 9px #ff36b4cc,0 0 22px #ff1f9f99}
+#v-meter .holo .sub{padding:0;font:400 12px/18px var(--jp);color:#cfdfec;white-space:nowrap;text-shadow:0 0 4px #03060d,0 0 3px #03060d}
+#v-meter .holo .sub b{font:var(--nw) 18px/18px var(--num),NeonJp,var(--jp);letter-spacing:var(--ls);color:#fff}
+#v-meter .holo .sub b.plus{color:var(--plus)}#v-meter .holo .sub b.minus{color:var(--minus)}
+/* 段階：ビルに1棟ずつ灯がともり、路面に映る */
+#v-meter .holo footer{display:grid;grid-template-columns:62px minmax(0,1fr) 54px;align-items:center;gap:8px;height:54px;margin:0;padding:0 15px 2px 17px;border:0;background:none}
+#v-meter .holo strong{justify-self:start;min-width:0;padding:2px 8px;border:1.500px solid var(--lamp);border-radius:4px;font:800 16px/23px var(--jp);letter-spacing:.04em;color:#fff;white-space:nowrap;background:color-mix(in srgb,var(--lamp) 24%,#03060dd9);text-shadow:0 0 7px var(--lamp);box-shadow:0 0 10px color-mix(in srgb,var(--lamp) 55%,transparent),inset 0 0 8px color-mix(in srgb,var(--lamp) 45%,transparent)}
+#v-meter .holo strong:before{display:none}
+#v-meter .holo[data-tier="0"] strong{font-size:14px;padding-inline:5px;letter-spacing:0;box-shadow:none}
+#v-meter .holo[data-tier="5"] strong{border-color:#fff;color:#0b0616;text-shadow:none;background:linear-gradient(100deg,#ff7fa0,#ffd76a 27%,#7dffc0 50%,#74d2ff 73%,#d69cff);box-shadow:0 0 14px #d6a8ffb3}
+#v-meter .holo .next{text-align:right;font:400 11px/14px var(--jp);color:#cfdfec;white-space:nowrap;text-shadow:0 0 4px #03060d,0 0 3px #03060d}
+#v-meter .holo .next :is(span,b){display:block}#v-meter .holo .next b{font:var(--nw) 18px/17px var(--num),NeonJp,var(--jp);letter-spacing:var(--ls);color:#fff}
+.holo .city{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px;align-items:end;height:54px;padding-bottom:13px;min-width:0;box-sizing:border-box}
+.holo .tower{position:relative;height:38px;-webkit-box-reflect:below 1px linear-gradient(transparent 62%,#000a)}
+.holo .tower i{position:absolute;inset:0;display:flex;align-items:flex-end;justify-content:center;gap:3px}
+.holo .tower b{flex:1;max-width:8px;border-radius:4px 4px 1px 1px}
+.holo .tower .off b{background:#0a1626b3;box-shadow:inset 0 0 0 1px #9cc3e873}
+.holo .tower .lit{clip-path:inset(-14px calc((1 - var(--o))*100%) -14px -14px)}
+.holo .tower .lit b{background:linear-gradient(90deg,transparent 18%,#ffffffd9 42% 58%,transparent 82%),linear-gradient(var(--glow),color-mix(in srgb,var(--glow) 62%,#03060d));box-shadow:0 0 7px var(--glow),0 0 15px color-mix(in srgb,var(--glow) 55%,transparent)}
+.holo .tower:not(.on) .lit b{box-shadow:none;background:color-mix(in srgb,var(--glow) 72%,#03060d)}
+.holo .tower.on .lit{clip-path:none}
+
+body[data-skin=neon][data-deck]:not(#_):not(#_):not(#_){
+ font-family:var(--jp);
+ & .session{border:0;background:var(--hair) 0 100%/100% 1px no-repeat,linear-gradient(#0a1322,#03060d)}
+ & :is(.stat-v,.stat-s .num,.stat-sub b,.num,dd,.hit b,.hit .no,.border-hero b,.border-diffs b,.hit-hero b,.v,output,.note b,.stock-balance-note),& input:not([type=text]):not([type=search]),& :is(.v-steps button,.ratio-presets .chip){font-family:var(--num),NeonJp,var(--jp);font-weight:var(--nw);letter-spacing:var(--ls)}
+ & .times input{font-size:21px;padding-inline:9px 0}
+ & #section-money .quiet input{padding-right:7px}
+ /* 見出し：短いネオン管を立てる */
+ & h2{border:0;padding:0;font:700 16px/1.3 var(--jp);letter-spacing:.08em;color:#e9fbff}
+ & .group h2:before{content:"";display:block;flex:none;width:4px;height:18px;margin:0 1px;border-radius:2px;clip-path:none;background:#e9fdff;box-shadow:0 0 0 1px #22dcff,0 0 9px 1px #22dcff}
+ & #section-money h2:before{background:#ffeef9;box-shadow:0 0 0 1px #ff36b4,0 0 9px 1px #ff36b4}
+ & h2 :is(span,b,button){letter-spacing:0}
+
+ /* 見る数字：濡れた黒ガラス。左上は水色、右下は桃色の光を拾う */
+ & .main-stats{margin:0;padding:7px 14px 0;border:0;border-radius:6px;background:radial-gradient(ellipse 60% 80% at 0 0,#22dcff24,transparent),radial-gradient(ellipse 60% 80% at 100% 100%,#ff36b424,transparent),#060c17e0;box-shadow:inset 0 0 0 1px #3fd9f559}
+ & .main-stats:before{content:"";position:absolute;inset:0;border-radius:6px;pointer-events:none;background:linear-gradient(90deg,#c9f9ff,#22dcff 40%,transparent) 0 0/46% 1.500px no-repeat,linear-gradient(#c9f9ff,#22dcff 40%,transparent) 0 0/1.500px 60% no-repeat,linear-gradient(270deg,#ffd9f1,#ff36b4 40%,transparent) 100% 100%/46% 1.500px no-repeat,linear-gradient(0deg,#ffd9f1,#ff36b4 40%,transparent) 100% 100%/1.500px 60% no-repeat}
+ & .stat-sub{margin:0 -10px 4px;padding:5px 10px;background:none;border-top:1px solid #3fd9f540;box-shadow:none}
+ & .stat-col+.stat-col{border-left:1px solid #3fd9f540}
+ & .stat-k{font:700 12.500px/1.3 var(--jp);letter-spacing:.08em;color:#8ff1ff}
+ & .stat-v{font-size:clamp(27px,9vw,38px);letter-spacing:var(--ls);text-shadow:0 0 3px #03060d,0 0 13px color-mix(in srgb,currentColor 60%,transparent)}
+ & .stat-s{color:var(--fg2);font-size:12px;line-height:20px}& .stat-s .num{font-size:16px;line-height:20px}& .stat-sub b{font-size:18px}
+
+ /* 面 */
+ & :is(.group,.border-hero,.hit-hero,.spec-head,.reward),& :is(#hit-body,#border-body)>.kv{border:1px solid var(--rule)!important;border-radius:6px}
+ & .group .kv{border:0!important}
+ & .hit{border:1px solid var(--rule);border-radius:5px}
+ & .times{margin-top:0;border:0!important;border-radius:6px 6px 0 0!important;box-shadow:inset 0 0 0 1px #3fd9f559;clip-path:inset(0 0 1px)}
+ & #section-rotation{border:0!important;border-radius:0;box-shadow:inset 1px 0 #3fd9f559,inset -1px 0 #3fd9f559;background-image:linear-gradient(90deg,#22dcffcc,#22dcff33);background-size:100% 1px;background-repeat:no-repeat}
+ & #section-money{border:0!important;border-radius:0 0 6px 6px;box-shadow:inset 1px 0 #3fd9f559,inset -1px 0 #3fd9f559,inset 0 -1px #3fd9f559;background-image:linear-gradient(90deg,#ff36b4cc,#ff36b433);background-size:100% 1px;background-repeat:no-repeat}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field>input),& .times input{box-shadow:inset 0 0 0 1px #3fd9f547,inset 0 -1.500px #3fd9f5b3}
+ & #simple-rot-inputs>.field:last-child,& #recover-field{margin-left:-1px}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:31px;font-weight:var(--nw);padding-top:16px}
+ & :is(#simple-rot-inputs>.field:first-child,#invest-field,#invest-ball-field>input){border-radius:4px 0 0 4px}
+ & :is(#simple-rot-inputs>.field:last-child,#recover-field),& .v-steps button:last-child{border-radius:0 4px 4px 0}
+ & #simple-rot-inputs>.field:last-child:before{background:#4fe9ff}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field):has(.keypad-active,input:focus),& input.keypad-active{background:linear-gradient(#e9fdff,#9df1ff)!important;color:#03182a!important;box-shadow:0 0 0 1.500px #dffbff,0 0 20px #22dcffb3!important}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field,#invest-ball-field):has(.keypad-active,input:focus) :is(label,input){color:#03182a}
+ & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input.keypad-active{background:none!important;box-shadow:none!important}
+
+ /* ボタン：黒ガラスに水色の細い管 */
+ & :is(.v-steps button,.v-choice button,.v-cash button,#v-cash-open,.v-button,.now-btn,.chip,.edit,.add,.guard-action,.counter-btn,.btn.sub,.seisan-clear,#v-keypad button,.stock-from-ledger){border:0;border-radius:4px;color:#d9f9ff;font-weight:600;text-shadow:none;background:linear-gradient(#ffffff1c,transparent 50%),#0f2238e6;box-shadow:inset 0 0 0 1px #3fd9f58c,inset 0 -5px 9px #22dcff1f}
+ & .times .now-btn{border-radius:0 4px 4px 0}
+ & .v-steps button{border-radius:0;font-size:23px;font-weight:var(--nw)}& .v-steps button+button{margin-left:-1px;border-radius:0 4px 4px 0}
+ & .chip{min-height:36px;padding:6px 14px}& .ratio-presets .chip{padding-inline:0;font-size:18px}
+ & :is(button,.nav-item):active:not(:disabled){filter:brightness(1.4)}
+ &:not(#_) :is(.v-choice button[aria-pressed=true],.chip.selected,.chip[aria-pressed=true]){color:#02202c;font-weight:800;background:linear-gradient(#d6fbff,#3fe2fb);box-shadow:inset 0 0 0 1px #f0feff,0 0 13px #22dcff99}
+ /* 決定：濡れた路面に映る桃色のネオン */
+ &:not(#_) :is(#tab-setting .send,#send-btn-main,.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary,#v-keypad button[value="確定"]){border:0;border-radius:6px;white-space:nowrap;color:#fff;font:800 18px/1.1 var(--jp);letter-spacing:.1em;text-shadow:0 0 3px #5e0040,0 0 9px #ff36b4,0 0 18px #ff36b4;background:linear-gradient(#ff36b440,#4d0538a6 50%,#ff36b440),url(neon-assets/road.webp) 50% 50%/cover,#3a062b;box-shadow:inset 0 0 0 1.300px #ffd6f0,inset 0 0 0 3px #ff36b4,inset 0 0 16px #ff36b48c,0 0 16px #ff36b480}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main){min-height:58px;width:auto;margin:6px 0 10px;display:flex;align-items:center;justify-content:center;gap:14px}
+ &:not(#_) :is(#tab-setting .send,#send-btn-main):before,&:not(#_) :is(#tab-setting .send,#send-btn-main):after{content:"";display:block;position:static;flex:none;width:34px;height:3px;margin:0;border-radius:2px;clip-path:none;background:#ffeef9;box-shadow:0 0 0 1px #ff36b4,0 0 9px 1px #ff36b4}
+ &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn,.v-cash button.primary){min-height:52px;font-size:16px;letter-spacing:.04em}
+ & :is(.hit-actions .del,.danger){border:0;border-radius:4px;color:var(--minus);background:#3a0a1c99;box-shadow:inset 0 0 0 1px #ff7d9780}
+
+ /* 入力欄・一覧 */
+ & #tab-setting :is(input:not([type=range]):not([type=checkbox]),select),& #hit-body .group input,& textarea{border:1px solid #3fd9f552;border-radius:4px}
+ & input[type=checkbox]{appearance:none;-webkit-appearance:none;flex:none;width:22px;height:22px;min-height:0;margin:0;padding:0;border:1px solid var(--line);border-radius:4px;background:var(--field)}
+ & input[type=checkbox]:checked{background:linear-gradient(#4fe9ff,#4fe9ff) 50%/11px 11px no-repeat,var(--field);box-shadow:0 0 8px #22dcff80}
+ & :focus-visible{outline-color:#c9f9ff}
+ & #tab-setting .row-label{flex:0 0 70px;white-space:nowrap}
+ & .border-diffs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+ & .border-diffs>span{display:block;white-space:nowrap}& .border-diffs b{display:block;margin:2px 0 0;font-size:24px}
+ & .border-diffs b.plus{color:var(--plus)}& .border-diffs b.minus{color:var(--minus)}
+ & :is(#hit-body,#border-body)>.kv{padding:4px 13px!important;gap:0}
+ & .kv :is(dt,dd){padding-block:4px;border-bottom:1px solid #3fd9f529;display:flex;align-items:center;min-height:32px}
+ & .kv dd{justify-content:flex-end;font-size:20px}& .kv :is(dt,dd):nth-last-child(-n+2){border-bottom:0}
+ & .hit{grid-template-columns:34px 1fr auto;align-items:center}
+ & .hit .no{grid-row:1/3;width:28px;height:28px;display:grid;place-items:center;border-radius:4px;color:#fff;font-size:19px;background:#4d0538b3;box-shadow:inset 0 0 0 1px #ff6fcb,0 0 8px #ff36b466}
+ & :is(.ratio-slider,#v-opacity input){accent-color:#4fe9ff}
+ & [aria-label="持ち玉比率の試算"] h2{flex-wrap:wrap;row-gap:2px;letter-spacing:.02em}& [aria-label="持ち玉比率の試算"] h2>span{flex-basis:100%;margin-left:12px;text-align:left}
+
+ /* 下のタブ：街の大型ビジョン。選ぶと点灯して足元に映る */
+ & .bottom-nav{border:0;background:var(--hair) 0 0/100% 1px no-repeat,linear-gradient(#0a1322,#03060d)}
+ & .bottom-nav:before{display:none}
+ & .nav-item{position:relative;padding:7px 0 5px;gap:3px;grid-template-rows:42px auto;color:var(--fg2);font-family:var(--jp);letter-spacing:.05em}
+ & .nav-item.active{color:#fff;font-weight:700}
+ & .nav-item .stone{position:relative;width:46px;height:30px;margin-bottom:9px;opacity:1;filter:none;clip-path:none;border:0;border-radius:5px;background:#060d18;box-shadow:0 0 0 1.200px #5f86a6;-webkit-box-reflect:below 3px linear-gradient(transparent 66%,#0006)}
+ & .nav-item .stone:before{content:"";position:absolute;inset:2px;border-radius:3px;box-shadow:none;transform:none;background:linear-gradient(100deg,transparent 40%,#fff2 41% 58%,transparent 59%),var(--screen) 50% calc(20% + var(--k,0)*20%)/100% auto;clip-path:none;opacity:1;filter:saturate(.45) brightness(.55)}
+ & .nav-item .stone:after{display:none}
+ & .nav-item:nth-child(2){--k:1}& .nav-item:nth-child(3){--k:2}& .nav-item:nth-child(4){--k:3}
+ & .nav-item.active .stone{background:#0b1d33;box-shadow:0 0 0 1.500px #e9fdff,0 0 0 3px #22dcff,0 0 18px 4px #22dcff8c}
+ & .nav-item.active .stone:before{box-shadow:none;background:linear-gradient(100deg,transparent 40%,#ffffff40 41% 58%,transparent 59%),var(--screen) 50% calc(20% + var(--k,0)*20%)/100% auto;filter:saturate(1.3) brightness(1.55)}
+
+ /* テンキー・確認画面 */
+ & #v-keypad,& :is(.modal,.v-cash){border:0;border-radius:10px 10px 0 0;box-shadow:inset 0 1.500px #4fe9ff,0 -2px 16px #22dcff66,0 -14px 34px #000c;background:radial-gradient(ellipse 70% 50% at 0 0,#22dcff1f,transparent),radial-gradient(ellipse 70% 50% at 100% 100%,#ff36b41f,transparent),linear-gradient(#0c1728,#04080f)}
+ & #v-keypad output{letter-spacing:var(--ls);margin:7px 0 9px;height:52px;line-height:52px;padding-inline:16px;border:0;border-radius:4px;background:#02050bcc;color:#f2feff;font:var(--nw) 41px/54px var(--num),NeonJp,var(--jp);text-shadow:0 0 2px #9ff5ff,0 0 11px #1fd3ff;box-shadow:inset 0 0 0 1px #3fd9f58c}
+ & #v-keypad output.initial{color:#8299b4;text-shadow:none}
+ & #v-keypad div{gap:7px}& #v-keypad div button{min-height:51px;border-radius:5px}
+ & #v-keypad div button:not([value="戻す"]):not([value="確定"]){font:var(--nw) 31px var(--num),NeonJp,var(--jp)}
+ & #v-keypad div button[value="戻す"]{font-size:14px}
+ &:not(#_) #v-keypad button[value="確定"]{padding:0;letter-spacing:.04em}
+ & #v-result{border:0;border-radius:5px;background:#02050b99;box-shadow:inset 0 0 0 1px #3fd9f566}
+ & #v-result b{font-family:var(--num),NeonJp,var(--jp);font-weight:var(--nw)}
+ & .modal :is(h2,h3,.modal-title){font:700 17px/1.4 var(--jp);letter-spacing:.06em;color:#e9fbff}
+ --money-col:1.25fr;
+}
+body[data-skin=neon][data-deck]:not([data-glass="0"]){--glass-ink:0 0 2px #03060d,0 0 4px #03060de6,0 1px 7px #03060dbf}
+body[data-skin=neon][data-deck][data-glass="1"]:not(#_){--s:62%;--f:62%;--d:64%;--m:60%}
+body[data-skin=neon][data-deck][data-glass="2"]:not(#_){--s:46%;--f:52%;--d:48%;--m:48%}
+body[data-skin=neon][data-deck]:not([data-glass="0"]):not(#_):not(#_):not(#_){
+ & .main-stats{position:relative;background:radial-gradient(ellipse 60% 80% at 0 0,#22dcff24,transparent),radial-gradient(ellipse 60% 80% at 100% 100%,#ff36b424,transparent),color-mix(in srgb,#060c17 var(--d),transparent)}
+}
+@media(max-width:370px){
+ body[data-skin=neon][data-deck]:not(#_):not(#_):not(#_){
+  & :is(#simple-rot-inputs>.field,#invest-field,#recover-field) input,& #invest-ball-field>input{font-size:27px}
+  & .times input{font-size:20px;padding-left:7px}& .v-steps button{font-size:20px}& .stat-v{font-size:27px}
+  &:not(#_) :is(.modal .btn.primary,.modal-confirm-btn){font-size:14px;letter-spacing:0;padding:0}
+ }
+ #v-meter .holo .cap{font-size:12px;letter-spacing:.02em}#v-meter .holo .sub{font-size:11px}#v-meter .holo .sub b{font-size:16px}
+ #v-meter .holo footer{grid-template-columns:54px minmax(0,1fr) 47px;gap:5px;padding:0 11px 2px 12px}#v-meter .holo strong{font-size:14px;padding-inline:5px}#v-meter .holo[data-tier="0"] strong{font-size:12.500px;padding-inline:4px}
+}
