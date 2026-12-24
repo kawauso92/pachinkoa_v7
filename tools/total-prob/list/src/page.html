@@ -1,0 +1,30 @@
+<!doctype html><html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>機種の計算一覧</title>
+<style>
+:root{--bg:#f3f5f8;--card:#fff;--ink:#17202c;--sub:#5b6675;--line:#d9dfe7;--main:#1f5fbf;--ok:#1b7a4b;--mid:#a35f00;--bad:#b3322b}
+@media(prefers-color-scheme:dark){:root{--bg:#10151c;--card:#19202a;--ink:#e8edf4;--sub:#9aa7b7;--line:#2c3643;--main:#7fb0ff;--ok:#5cc792;--mid:#e9a94a;--bad:#f0837b}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.55 system-ui,"Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:860px;margin:0 auto;padding:16px 12px 60px}h1{font-size:20px;margin:0 0 2px}.lead{color:var(--sub);font-size:13px;margin:0 0 12px}
+.bar{position:sticky;top:0;background:var(--bg);padding:8px 0;z-index:2;border-bottom:1px solid var(--line)}
+input,select{font:inherit;font-size:16px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:8px 10px;width:100%;min-height:44px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:8px}.chips{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+.chips button{font:inherit;font-size:14px;color:inherit;background:var(--card);border:1px solid var(--line);border-radius:8px;padding:0 11px;min-height:44px;cursor:pointer}.chips button[aria-pressed=true]{border-color:var(--main);color:var(--main);font-weight:700}
+:focus-visible{outline:2px solid var(--main);outline-offset:2px}#n{font-size:13px;color:var(--sub);margin:10px 0 6px}
+details{background:var(--card);border:1px solid var(--line);border-radius:10px;margin-bottom:8px}summary{list-style:none;cursor:pointer;padding:10px 12px;display:grid;grid-template-columns:1fr auto;gap:2px 12px;align-items:start}summary::-webkit-details-marker{display:none}
+.nm{font-weight:600;overflow-wrap:anywhere}.big{font-size:20px;font-weight:700;font-variant-numeric:tabular-nums;text-align:right;line-height:1.3}.big small{display:block;font-size:12px;font-weight:400;color:var(--sub)}
+.mt{font-size:12.5px;color:var(--sub);grid-column:1/-1;display:flex;flex-wrap:wrap;gap:2px 10px}.j{font-weight:700}.一致{color:var(--ok)}.幅あり{color:var(--mid)}.要確認{color:var(--bad)}.reg{color:var(--ink)}
+dl{margin:0;padding:10px 12px 12px;border-top:1px solid var(--line);display:grid;grid-template-columns:auto 1fr;gap:4px 14px;font-size:14px}dt{color:var(--sub)}dd{margin:0;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}a{color:var(--main)}
+</style><main><h1>機種の計算一覧</h1><p class="lead">/*DATE*/ 作成。大きい数字は1Rトータル確率、下は等価ボーダー（電サポ中の増減なし）。「要確認」はサイトの値を仮に表示。</p>
+<div class="bar"><input id="q" type="search" placeholder="機種名・メーカーで探す" aria-label="機種名・メーカーで探す"><div class="chips" id="scope"><button data-v="used">使用中</button><button data-v="recent">過去2年</button><button data-v="soon">これから導入</button><button data-v="all">全部</button></div>
+<div class="row"><select id="j" aria-label="判定"><option value="">判定：すべて</option><option>一致</option><option>幅あり</option><option>要確認</option></select><select id="s" aria-label="並び順"><option value="date">新しい順</option><option value="gap">登録との差が大</option><option value="n">実戦が多い</option><option value="b">ボーダーが低い</option></select></div></div>
+<p id="n" aria-live="polite"></p><div id="list"></div></main>
+<script>
+const D=/*DATA*/,$=i=>document.getElementById(i),E=t=>String(t??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c])),val=x=>x.j==='要確認'?x.site:x.mine,gap=(x,u)=>(val(x)/u.t1-1)*100,sg=v=>(v>0?'+':'')+v.toFixed(1)+'%',maxGap=x=>Math.max(-1,...x.used.map(u=>Math.abs(gap(x,u)))),plays=x=>x.used.reduce((a,u)=>a+u.n,0);
+const now=new Date(),today=`${now.getFullYear()}/${String(now.getMonth()+1).padStart(2,'0')}/${String(now.getDate()).padStart(2,'0')}`;let scope='used';
+function draw(){const q=$('q').value.trim().toLowerCase(),j=$('j').value,s=$('s').value;
+ const L=D.filter(x=>(scope==='all'||(scope==='used'?x.used.length:scope==='recent'?x.recent&&x.intro<=today:x.intro>today))&&(!j||x.j===j)&&(!q||(x.name+x.maker+x.used.map(u=>u.name).join()).toLowerCase().includes(q)));
+ L.sort((a,b)=>s==='gap'?maxGap(b)-maxGap(a):s==='n'?plays(b)-plays(a):s==='b'?a.border-b.border:b.intro.localeCompare(a.intro));
+ document.querySelectorAll('#scope button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.v===scope));
+ const c=k=>L.filter(x=>x.j===k).length;$('n').textContent=`${L.length}機種　一致${c('一致')}　幅あり${c('幅あり')}　要確認${c('要確認')}`;
+ $('list').innerHTML=L.map(x=>`<details><summary><span class="nm">${E(x.name)}</span><span class="big">${val(x).toFixed(2)}<small>ボーダー${x.border.toFixed(1)}</small></span><span class="mt"><span class="j ${x.j}">${x.j}</span><span>${E(x.type)}</span><span>1/${x.ts}</span>${x.yu?'<span>遊タイム</span>':''}<span>${E(x.intro)}</span>${x.used.map(u=>`<span class="reg">登録「${E(u.name)}」${u.t1}（差${sg(gap(x,u))}）${/要確認/.test(u.how)?' 機種の対応は未確認':''}</span>`).join('')}</span></summary><dl><dt>自前の計算</dt><dd>${x.mine??'計算できず'}</dd><dt>サイトの値</dt><dd>${x.site}${x.diff!=null?`（自前との差 ${sg(x.diff)}）`:''}</dd><dt>平均連</dt><dd>${x.ren}</dd><dt>1R出玉</dt><dd>${x.ball}玉</dd><dt>メーカー</dt><dd>${E(x.maker)}</dd>${x.note.length?`<dt>サイトの備考</dt><dd>${x.note.map(E).join('<br>')}</dd>`:''}${x.known?`<dt>別の情報源</dt><dd>${E(x.known)}</dd>`:''}${x.why.length?`<dt>合わない手がかり</dt><dd>${x.why.map(E).join('<br>')}</dd>`:''}${x.used.map(u=>`<dt>実戦</dt><dd>${E(u.name)} ${u.n}回${/要確認/.test(u.how)?'（機種の対応づけが未確認）':''}</dd>`).join('')}<dt>出典</dt><dd><a href="https://pachinko-spec.info/spec/${x.id}/" target="_blank" rel="noopener">機種ページ</a>　<a href="https://pachinko-spec.info/spec-detail/${x.d}/" target="_blank" rel="noopener">スペック詳細</a></dd></dl></details>`).join('')||'<p>条件に合う機種がありません。</p>'}
+$('scope').onclick=e=>{if(e.target.dataset.v){scope=e.target.dataset.v;draw()}};$('q').oninput=$('j').onchange=$('s').onchange=draw;draw();
+</script></html>
