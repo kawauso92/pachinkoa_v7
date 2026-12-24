@@ -172,7 +172,8 @@ body #hit-body>dl dd,body #tab-border dl dd{font-size:16px;line-height:1.35}
 #v-meter.rich .mako .track i{min-width:0}
 #v-meter.empty .track i{opacity:0}
 #v-meter.rich .rail .frame path:nth-child(2){stroke:url(#signalGold);stroke-width:1.5px}
-body:has(.v-backdrop:not([hidden])){overflow:hidden}
+body:has(.v-backdrop:not([hidden]),.modal-overlay.show){overflow:hidden}
+.modal-overlay,.modal,.v-backdrop{overscroll-behavior:contain}
 #v-keypad{color-scheme:dark}
 body[data-skin]{--req:#ffd798;--req-fill:#45311d99;--field-quiet:var(--field)}
 #invest-ball-field.req>label:after{margin:0;font-size:10px}
