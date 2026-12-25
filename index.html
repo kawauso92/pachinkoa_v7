@@ -844,7 +844,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 
   <!-- 台を選ぶ（店が未選択でも使える。ここはガードで隠さない） -->
   <section class="group" id="border-picker" aria-label="台を選ぶ">
-    <h2>台を選ぶ</h2>
+    <div class="picker-head"><h2>台を選ぶ</h2><button class="btn sub" type="button" id="open-add-machine" onclick="openAddMachine()">＋ 台を追加</button></div>
     <input id="machine-find" type="search" placeholder="機種名で検索" aria-label="機種名で検索" oninput="onMachineFindInput(this.value)" autocomplete="off">
     <div class="maker-chips" id="machine-makers" role="group" aria-label="メーカー（複数選べる）"></div>
     <div class="machine-list" id="machine-list"></div>
@@ -989,6 +989,19 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       <button class="btn sub" id="token-cancel">キャンセル</button>
       <button class="btn primary" id="token-ok">保存</button>
     </div>
+  </div>
+</div>
+
+<!-- 台を追加（大リストから選ぶ） -->
+<div class="modal-overlay" id="addMachineModal" onclick="if(event.target===this)closeAddMachine()">
+  <div class="modal" role="dialog" aria-modal="true" aria-labelledby="add-machine-title">
+    <button class="modal-close" type="button" aria-label="閉じる" onclick="closeAddMachine()">×</button>
+    <div class="modal-title" id="add-machine-title">台を追加</div>
+    <input id="add-machine-find" type="search" placeholder="機種名で検索" aria-label="追加する機種を検索" autocomplete="off" oninput="renderAddMachine()">
+    <div class="maker-chips" id="add-machine-makers" role="group" aria-label="メーカー（複数選べる）"></div>
+    <label class="add-machine-soon"><input type="checkbox" id="add-machine-soon" onchange="renderAddMachine()">導入前の台も出す</label>
+    <p class="note" id="add-machine-status" role="status"></p>
+    <div class="machine-list" id="add-machine-list"></div>
   </div>
 </div>
 
@@ -2147,6 +2160,210 @@ function onKishuChange() {
   commitUndo();
 }
 
+// ==== 機種候補（大リスト）の純関数（ここから）。App AとApp Bで同じ内容 ====
+const CANDIDATE_NEW_DAYS = 30; // 導入日から何日を「新台」とするか
+function candidateNumber(v) {
+  const n = Number(v);
+  return v !== '' && v !== null && v !== undefined && Number.isFinite(n) ? n : null;
+}
+// シート「機種候補」の1行を、画面で使う形にする。計算に使えない行は null
+function parseCandidate(row) {
+  if (!row || !row['正式名']) return null;
+  const hatsua = candidateNumber(row['初当たり']), heiren = candidateNumber(row['平均連']);
+  const total1R = candidateNumber(row['1Rトータル']), balls = candidateNumber(row['総出玉(初当たり1回)']);
+  if (!(hatsua > 0) || !(heiren > 0) || !(total1R > 0) || !(balls > 0)) return null;
+  const rounds = (Array.isArray(row['ラウンド内訳(JSON)']) ? row['ラウンド内訳(JSON)'] : [])
+    .filter(r => Array.isArray(r) && Number(r[0]) > 0 && Number(r[1]) > 0).slice(0, 10)
+    .map(r => ({ balls: Number(r[0]), name: Number(r[1]) + 'R' }));
+  const intro = /^\d{4}-\d{2}-\d{2}/.test(row['導入日']) ? String(row['導入日']).slice(0, 10) : '';
+  return { id: String(row['機種ID']), name: String(row['正式名']).trim(), maker: String(row['メーカー'] || ''), intro,
+    hatsua, heiren, total1R, balls, rounds, jikan: candidateNumber(row['時間効率(仮)']) || 0,
+    border: 250 * hatsua / balls, judge: String(row['判定'] || ''), note: String(row['サイトの備考'] || ''),
+    hint: String(row['合わない手がかり'] || '') };
+}
+function parseCandidates(rows) {
+  return (Array.isArray(rows) ? rows : []).map(parseCandidate).filter(Boolean);
+}
+// 導入日と今日（YYYY-MM-DD）から、soon＝導入前 / new＝新台 / ''＝それ以外
+function candidateStage(c, today) {
+  if (!c.intro) return '';
+  const days = Math.round((Date.parse(today) - Date.parse(c.intro)) / 864e5);
+  return days < 0 ? 'soon' : days <= CANDIDATE_NEW_DAYS ? 'new' : '';
+}
+// 新台→導入日の新しい順
+function sortCandidates(list, today) {
+  const rank = c => candidateStage(c, today) === 'new' ? 0 : 1;
+  return list.slice().sort((a, b) => rank(a) - rank(b) || b.intro.localeCompare(a.intro) || a.name.localeCompare(b.name, 'ja'));
+}
+// 機種一覧（登録する台）の1件にする
+function candidateToKishu(c) {
+  return { name: c.name, maker: c.maker, heikin: Math.round(c.balls / c.heiren), total: Math.round(c.hatsua / c.heiren * 1000) / 1000,
+    total1R: c.total1R, jikan: c.jikan, hatsua: c.hatsua, heiren: c.heiren, rounds: c.rounds.map(r => ({ ...r })) };
+}
+// 計算が合っていない候補の値を、そのまま登録して使っている台か
+function isProvisionalKishu(k, candidates) {
+  const c = k && candidates.find(x => x.name === k.name);
+  return !!c && c.judge === '要確認' && Math.abs(Number(k.total1R) - c.total1R) < 0.002;
+}
+// ==== 機種候補（大リスト）の純関数（ここまで） ====
+
+// ===== 機種タブ：台を追加（大リストは機種候補、登録先は機種一覧） =====
+const CANDIDATES_KEY = 'kishu_candidates_v1';
+let CANDIDATES = readCandidateCache();
+let candidatesLoading = false;
+let addingMachineId = '';
+const addMachineMakers = new Set();
+
+function readCandidateCache() {
+  try { return JSON.parse(localStorage.getItem(CANDIDATES_KEY) || '[]') || []; } catch (e) { return []; }
+}
+function candidateToday() {
+  return new Date(Date.now() + 9 * 36e5).toISOString().slice(0, 10);
+}
+function setAddMachineStatus(text, failed) {
+  const el = document.getElementById('add-machine-status');
+  if (!el) return;
+  el.textContent = text;
+  el.classList.toggle('failed', !!failed);
+}
+async function readGasJson(url, options) {
+  const data = await (await gasFetch(url, { redirect: 'follow', ...options })).json();
+  if (!data || !data.success) throw new Error((data && data.error) || '応答を確認できません');
+  return data;
+}
+async function openAddMachine() {
+  document.getElementById('addMachineModal').classList.add('show');
+  setAddMachineStatus(CANDIDATES.length ? '' : '一覧を読み込み中…');
+  renderAddMachine();
+  if (candidatesLoading) return;
+  candidatesLoading = true;
+  try {
+    const list = parseCandidates((await readGasJson(GAS_URL + '?action=listKishuCandidates')).items);
+    if (!list.length) throw new Error('一覧が空です');
+    CANDIDATES = list;
+    try { localStorage.setItem(CANDIDATES_KEY, JSON.stringify(list)); } catch (e) { /* 保存できなくても今回は使える */ }
+    if (!addingMachineId) setAddMachineStatus('');
+  } catch (e) {
+    setAddMachineStatus((CANDIDATES.length ? '最新の一覧を読めないため、前回の一覧を出しています。' : '一覧を読めませんでした。') + '（' + e.message + '）', true);
+  } finally {
+    candidatesLoading = false;
+    renderAddMachine();
+    renderMachinePicker();
+  }
+}
+function closeAddMachine() {
+  document.getElementById('addMachineModal').classList.remove('show');
+}
+function toggleAddMachineMaker(maker) {
+  if (addMachineMakers.has(maker)) addMachineMakers.delete(maker); else addMachineMakers.add(maker);
+  renderAddMachine();
+}
+function renderAddMachine() {
+  const listEl = document.getElementById('add-machine-list');
+  if (!listEl) return;
+  const today = candidateToday();
+  const withSoon = document.getElementById('add-machine-soon').checked;
+  const makersEl = document.getElementById('add-machine-makers');
+  const left = makersEl.scrollLeft;
+  makersEl.replaceChildren(...[...new Set(CANDIDATES.map(machineMakerLabel))].sort((a, b) => a.localeCompare(b, 'ja')).map(maker => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'maker-btn';
+    btn.textContent = maker;
+    btn.setAttribute('aria-pressed', String(addMachineMakers.has(maker)));
+    btn.onclick = () => toggleAddMachineMaker(maker);
+    return btn;
+  }));
+  makersEl.scrollLeft = left;
+  const shown = sortCandidates(filterMachineList(CANDIDATES, document.getElementById('add-machine-find').value, [...addMachineMakers]), today)
+    .filter(c => withSoon || candidateStage(c, today) !== 'soon');
+  listEl.replaceChildren(...shown.map(c => buildCandidateRow(c, today)));
+  if (!shown.length && CANDIDATES.length) {
+    const empty = document.createElement('p');
+    empty.className = 'note machine-empty';
+    empty.textContent = '見つかりません';
+    listEl.appendChild(empty);
+  }
+}
+function machineTag(text, kind) {
+  const tag = document.createElement('span');
+  tag.className = 'machine-tag' + (kind ? ' ' + kind : '');
+  tag.textContent = text;
+  return tag;
+}
+function buildCandidateRow(c, today) {
+  const row = document.createElement('div');
+  row.className = 'machine-row candidate';
+  const info = document.createElement('span');
+  info.className = 'machine-info';
+  const name = document.createElement('span');
+  name.className = 'machine-name';
+  name.textContent = c.name;
+  const meta = document.createElement('span');
+  meta.className = 'machine-meta';
+  const stage = candidateStage(c, today);
+  if (stage === 'new') meta.append(machineTag('新台', 'new'));
+  if (stage === 'soon') meta.append(machineTag(Number(c.intro.slice(5, 7)) + '/' + Number(c.intro.slice(8)) + ' 導入'));
+  if (c.judge === '要確認') meta.append(machineTag('仮の値', 'warn'));
+  meta.append(...machineTraits(candidateToKishu(c)).map(text => machineTag(text)));
+  ['ボーダー ' + c.border.toFixed(1), machineMakerLabel(c)].forEach(text => {
+    const part = document.createElement('span');
+    part.className = 'machine-part';
+    part.textContent = text;
+    meta.append(part);
+  });
+  info.append(name, meta);
+  const registered = !!findKishuByName(c.name, KISHU);
+  const btn = document.createElement('button');
+  btn.type = 'button';
+  btn.className = 'btn sub';
+  btn.disabled = registered || !!addingMachineId;
+  btn.textContent = registered ? '追加済み' : addingMachineId === c.id ? '追加中…' : '追加';
+  btn.setAttribute('aria-label', c.name + 'を' + (registered ? '追加済み' : '追加'));
+  btn.onclick = () => addCandidateMachine(c.id);
+  row.append(info, btn);
+  return row;
+}
+function adoptMasters(data) {
+  SHOPS = data.shops || SHOPS;
+  KISHU = data.kishus;
+  UCHI = data.uchis || UCHI;
+  localStorage.setItem('masters_cache_v8', JSON.stringify({ shops: SHOPS, kishus: KISHU, uchis: UCHI }));
+}
+async function readFreshMasters() {
+  const data = await readGasJson(GAS_URL + '?action=masters');
+  // 空の一覧をもとに書き戻すと登録が全部消えるので、必ず止める
+  if (!Array.isArray(data.kishus) || !data.kishus.length) throw new Error('登録済みの機種を読めません');
+  return data;
+}
+// 保存は機種一覧の丸ごとの書き直しなので、直前に読み直した一覧へ1件だけ足し、保存後にも読み直して確かめる
+async function addCandidateMachine(id) {
+  const c = CANDIDATES.find(x => x.id === id);
+  if (!c || addingMachineId) return;
+  addingMachineId = id;
+  setAddMachineStatus('「' + c.name + '」を追加しています…');
+  renderAddMachine();
+  try {
+    let data = await readFreshMasters();
+    if (!findKishuByName(c.name, data.kishus)) {
+      const count = data.kishus.length;
+      await readGasJson(GAS_URL, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' },
+        body: JSON.stringify({ action: 'saveMaster', key: 'kishus', data: [candidateToKishu(c), ...data.kishus] }) });
+      data = await readFreshMasters();
+      if (!findKishuByName(c.name, data.kishus) || data.kishus.length !== count + 1) throw new Error('保存後の一覧が合いません');
+    }
+    adoptMasters(data);
+    buildKishuSelect();
+    renderMachinePicker();
+    setAddMachineStatus('「' + c.name + '」を追加しました');
+  } catch (e) {
+    setAddMachineStatus('追加を確認できません。開き直して確かめてください。（' + e.message + '）', true);
+  } finally {
+    addingMachineId = '';
+    renderAddMachine();
+  }
+}
+
 // ===== 機種タブ：台を選ぶ一覧 =====
 let pickerFindTerm = '';
 const pickerMakers = new Set();
@@ -2212,8 +2429,11 @@ function buildMachineRow(k, selected) {
   nameEl.textContent = kishuDisplayName(k);
   const meta = document.createElement('span');
   meta.className = 'machine-meta';
-  const hatsua = Number(k.hatsua) > 0 ? Number(k.hatsua).toFixed(1) : '—';
-  meta.textContent = '初当たり 1/' + hatsua + '　' + machineMakerLabel(k);
+  if (isProvisionalKishu(k, CANDIDATES)) meta.append(machineTag('仮の値', 'warn'));
+  const makerEl = document.createElement('span');
+  makerEl.className = 'machine-part';
+  makerEl.textContent = machineMakerLabel(k);
+  meta.append(...machineTraits(k).map(text => machineTag(text)), makerEl);
   info.append(nameEl, meta);
 
   const value = document.createElement('span');
@@ -4124,6 +4344,16 @@ function machineBorder(kishu) {
   if (!(hatsua > 0) || !(heikin > 0) || !(heiren > 0)) return null;
   const border = hatsua / (heikin * heiren / 250);
   return Number.isFinite(border) && border > 0 ? border : null;
+}
+
+// 似た名前の台を見分ける短い印。打つときに台を見て分かるものだけを出す（試し打ちなど確率の無い台は空）
+function machineTraits(kishu) {
+  const hatsua = Number(kishu && kishu.hatsua);
+  if (!(hatsua > 0)) return [];
+  const traits = ['1/' + hatsua.toFixed(1)];
+  if (hatsua > 40) traits.push(hatsua <= 125 ? '甘デジ' : hatsua <= 200.5 ? 'ライトミドル' : hatsua < 330 ? 'ミドル' : 'ハイミドル');
+  if (machineBorder(kishu) >= 22) traits.push('デカヘソ');
+  return traits;
 }
 
 // 機種一覧の絞り込み。メーカーは複数選択（空＝全部）、検索は名前の部分一致。

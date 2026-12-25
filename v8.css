@@ -270,3 +270,27 @@ details.group.detail .group h2>span{font-size:12px;text-align:right;overflow-wra
 /* 札は途中で折り返さない。平均出玉と差の間をあける */
 #border-basis{display:inline-block;white-space:nowrap}
 #hit-avg-balls-diff{display:inline-block;margin-left:6px}
+
+/* 台を追加（大リスト） */
+.picker-head{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.picker-head h2{margin:0}
+.picker-head .btn{min-height:44px;flex:none;width:auto;padding:0 14px}
+#addMachineModal .modal{display:flex;flex-direction:column;gap:8px;height:92dvh;overflow:hidden}
+#addMachineModal .modal-close{min-width:44px;min-height:44px}
+#add-machine-find{width:100%;min-height:44px;font-size:16px;flex:none}
+#add-machine-makers{flex-wrap:nowrap;overflow-x:auto;flex:none;scrollbar-width:none}
+#add-machine-makers .maker-btn{flex:none}
+.add-machine-soon{display:flex;align-items:center;gap:8px;min-height:44px;font-size:14px;flex:none}
+.add-machine-soon input{width:20px;height:20px}
+#add-machine-status{margin:0;font-size:13px;flex:none}
+#add-machine-status:empty{display:none}
+#add-machine-status.failed{color:var(--minus)}
+#add-machine-list{grid-auto-rows:max-content;flex:1;min-height:0;overflow-y:auto;align-content:start;overscroll-behavior:contain}
+.machine-row.candidate{cursor:default}
+.machine-row.candidate .btn{width:auto;min-width:76px;min-height:44px;padding:0 8px;font-size:13px}
+.machine-row.candidate .btn:disabled{opacity:.55}
+.machine-part{white-space:nowrap}
+.machine-row .machine-meta{display:flex;flex-wrap:wrap;align-items:center;gap:3px 5px;margin-top:2px}
+.machine-tag{display:inline-block;padding:0 5px;border:1px solid var(--line);color:var(--fg);border-radius:4px;font-size:12px;white-space:nowrap}
+.machine-tag.new{color:var(--v-accent);border-color:currentColor}
+.machine-tag.warn{color:var(--minus);border-color:currentColor}

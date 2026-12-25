@@ -15,7 +15,7 @@ const pureEnd = '// ==== 表示用の純関数（ここまで）';
 assert.ok(html.includes(pureStart) && html.includes(pureEnd));
 const pureCode = html.slice(html.indexOf(pureStart), html.indexOf(pureEnd));
 const pure = new Function(`${pureCode}\nreturn {
-  expectedDiffWords, ballsDiffInfo, machineMakerLabel, machineBorder, filterMachineList
+  expectedDiffWords, ballsDiffInfo, machineMakerLabel, machineBorder, filterMachineList, machineTraits
 };`)();
 
 // 期待との差は言葉で出す。0.05回未満はちょうど。
@@ -46,6 +46,14 @@ assert.equal(pure.machineBorder({ hatsua: 319.7, heikin: 1200, heiren: 3.5 }).to
 assert.equal(pure.machineBorder({ hatsua: 0, heikin: 1200, heiren: 3.5 }), null);
 assert.equal(pure.machineBorder({ hatsua: 319.7, heikin: 0, heiren: 3.5 }), null);
 assert.equal(pure.machineBorder(null), null);
+
+// 似た名前の台を見分ける印。デカヘソは当てはまる台だけ。
+assert.deepEqual(pure.machineTraits({ hatsua: 319.6, heikin: 1370, heiren: 3.42, rounds: [{ balls: 1370 }] }), ['1/319.6', 'ミドル']);
+assert.deepEqual(pure.machineTraits({ hatsua: 303.32, heikin: 1370, heiren: 3.08, rounds: [{ balls: 1370 }] }), ['1/303.3', 'ミドル']);
+assert.deepEqual(pure.machineTraits({ hatsua: 349.9, heikin: 2131, heiren: 1.35, rounds: [{ balls: 280 }, { balls: 7000 }] }), ['1/349.9', 'ハイミドル', 'デカヘソ']);
+assert.deepEqual([99.9, 129.7, 199.8, 239.1].map(hatsua => pure.machineTraits({ hatsua })[1]), ['甘デジ', 'ライトミドル', 'ライトミドル', 'ミドル']);
+assert.deepEqual(pure.machineTraits({ hatsua: 34.3 }), ['1/34.3']);
+assert.deepEqual([pure.machineTraits({ name: '試し打ち' }), pure.machineTraits(null)], [[], []]);
 
 // メーカー複数＋名前検索の絞り込み。
 const list = [
@@ -267,8 +275,9 @@ function createApp() {
 
   // 一覧の行に名前・初当たり確率・メーカー・ボーダー・選択中の印がある。
   const betaRow = listEl.children.find(r => r.children[0].children[0].textContent === 'ベータ');
-  assert.match(betaRow.children[0].children[1].textContent, /1\/319\.7/);
-  assert.match(betaRow.children[0].children[1].textContent, /B/);
+  const allText = el => typeof el === 'string' ? el : (el.children && el.children.length ? el.children.map(allText).join(' ') : String(el.textContent ?? ''));
+  assert.match(allText(betaRow.children[0].children[1]), /1\/319\.7 ミドル B/);
+  assert.match(allText(betaRow.children[0].children[1]), /B/);
   assert.equal(betaRow.children[1].children[0].textContent, '19.0');
   assert.equal(betaRow.children[1].children[1].textContent, 'ボーダー');
 
@@ -283,7 +292,7 @@ function createApp() {
   assert.deepEqual(rowNames(), ['アルファ', 'ベータ', 'ガンマ', 'アルファ2']);
   clickMaker('その他');
   assert.deepEqual(rowNames(), ['ガンマ'], '空のメーカーは「その他」で絞れる');
-  assert.match(listEl.children[0].children[0].children[1].textContent, /その他/);
+  assert.match(allText(listEl.children[0].children[0].children[1]), /その他/);
   clickMaker('その他');
 
   // 店が未選択でも一覧は見え、一覧から選ぶと設定タブのセレクトと一致する。
