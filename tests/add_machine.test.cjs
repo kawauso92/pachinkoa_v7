@@ -20,6 +20,17 @@ assert.equal(cand.isProvisionalKishu(cand.candidateToKishu(doubtful), [doubtful]
 assert.equal(cand.isProvisionalKishu({ name: 'テスト機', total1R: 9.9 }, [doubtful]), false, '自分で入れた値には印を付けない');
 assert.equal(cand.isProvisionalKishu(cand.candidateToKishu(one), [one]), false);
 
+// --- 1年使っていない台：記録・追加日・導入日のどれも1年より前なら隠す ---
+const useStart = '// ==== 1年使っていない台の純関数（ここから）', useEnd = '// ==== 1年使っていない台の純関数（ここまで）';
+const use = new Function(html.slice(html.indexOf(useStart), html.indexOf(useEnd)) + 'return { lastUsedDays, firstSeenDays, isUnusedKishu };')();
+const used = use.lastUsedDays([{ kishu: 'A', date: '2026-03-01' }, { kishu: 'A', date: '2026-01-05' }, { kishu: 'B', date: '2025-12-24' }, { kishu: 'C', date: '' }, null]);
+assert.deepEqual(used, { A: '2026-03-01', B: '2025-12-24' });
+assert.deepEqual(use.firstSeenDays(null, [{ name: 'A' }], '2026-12-25'), { A: '' }, '最初の1回は、元からあった台');
+assert.deepEqual(use.firstSeenDays({ A: '' }, [{ name: 'A' }, { name: 'N' }], '2026-12-25'), { A: '', N: '2026-12-25' });
+const unused = (name, usage = { used, seen: { N: '2026-12-25' } }) => use.isUnusedKishu({ name }, usage, [{ name: 'D', intro: '2026-05-01' }], '2026-12-25');
+assert.deepEqual(['A', 'B', 'C', 'N', 'D'].map(x => unused(x)), [false, true, true, false, false]);
+assert.deepEqual([unused('C', null), unused('C', { used: {}, seen: {} })], [false, false], '履歴を読めないときは隠さない');
+
 // --- 追加：直前に読み直した一覧へ足し、保存後にも確かめる ---
 const source = html.replace(/\r\n/g, '\n');
 const from = source.indexOf('async function readGasJson('), to = source.indexOf('async function openAddMachine(');

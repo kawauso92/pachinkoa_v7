@@ -848,6 +848,7 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <input id="machine-find" type="search" placeholder="機種名で検索" aria-label="機種名で検索" oninput="onMachineFindInput(this.value)" autocomplete="off">
     <div class="maker-chips" id="machine-makers" role="group" aria-label="メーカー（複数選べる）"></div>
     <div class="machine-list" id="machine-list"></div>
+    <button class="btn sub" type="button" id="machine-unused" onclick="toggleUnusedMachines()" hidden></button>
   </section>
 </div>
 
@@ -1697,6 +1698,7 @@ window.addEventListener('DOMContentLoaded', async () => {
       if(S.shop)document.getElementById('disp-kankin').textContent=shopRateLabel(S.shop);
       updateHeader();updateTrialMode();updateGuard();recalc();
       loadStockBalances();
+      loadMachineUsage();
     });
   } else {
     // キャッシュなし→通常ロード
@@ -1714,6 +1716,7 @@ window.addEventListener('DOMContentLoaded', async () => {
     loadStockBalances();
     save();     // 元に戻すの基準になる下書きを用意する
     initUndo(); // 元に戻すの履歴を読む
+    loadMachineUsage();
   }
 });
 
@@ -2086,13 +2089,24 @@ function resolveKishuOptionValue(name, options) {
 function getKishuOptions() {
   const makerSel = document.getElementById('in-maker-filter');
   const makerFilter = makerSel ? makerSel.value : '';
-  return buildKishuOptions(KISHU, makerFilter);
+  const options = buildKishuOptions(KISHU, makerFilter);
+  // 1年使っていない台は、消さずに下へまとめる
+  return [...options.filter(o => !isHiddenMachine(o.kishu)), ...options.filter(o => isHiddenMachine(o.kishu)).map(o => ({ ...o, unused: true }))];
 }
 
 function renderKishuOptions(sel, options, selectedValue) {
   if (!sel) return;
   sel.innerHTML = '<option value="">選択してください</option>';
+  let separated = false;
   options.forEach(o => {
+    if (o.unused && !separated) {
+      separated = true;
+      const line = document.createElement('option');
+      line.value = '';
+      line.disabled = true;
+      line.textContent = '── 1年使っていない台 ──';
+      sel.appendChild(line);
+    }
     const opt = document.createElement('option');
     opt.value = o.value;
     opt.textContent = o.label;
@@ -2206,6 +2220,63 @@ function isProvisionalKishu(k, candidates) {
   return !!c && c.judge === '要確認' && Math.abs(Number(k.total1R) - c.total1R) < 0.002;
 }
 // ==== 機種候補（大リスト）の純関数（ここまで） ====
+
+// ==== 1年使っていない台の純関数（ここから） ====
+// 1年前の同じ日（YYYY-MM-DD）。2月29日も文字の比較で困らない
+function oneYearBefore(day) { return (Number(day.slice(0, 4)) - 1) + day.slice(4); }
+// 稼働記録から、機種ごとの最後に使った日をまとめる
+function lastUsedDays(records) {
+  const used = {};
+  (Array.isArray(records) ? records : []).forEach(r => {
+    const name = r && r.kishu, day = String((r && r.date) || '').slice(0, 10);
+    if (name && /^\d{4}-\d{2}-\d{2}$/.test(day) && !(used[name] >= day)) used[name] = day;
+  });
+  return used;
+}
+// 初めて見た台に日付を付ける。最初の1回は、元からあった台なので空の日付にする
+function firstSeenDays(prev, kishus, today) {
+  const seen = {};
+  (Array.isArray(kishus) ? kishus : []).forEach(k => { if (k && k.name) seen[k.name] = prev ? (prev[k.name] ?? today) : ''; });
+  return seen;
+}
+// 使った日・一覧に足した日・導入日のどれも1年より前なら true。履歴を読めていない間は隠さない
+function isUnusedKishu(kishu, usage, candidates, today) {
+  if (!kishu || !usage || !usage.used || !Object.keys(usage.used).length) return false;
+  const from = oneYearBefore(today), name = kishu.name;
+  const intro = ((Array.isArray(candidates) ? candidates : []).find(c => c.name === name) || {}).intro || '';
+  return ![usage.used[name], (usage.seen || {})[name], intro].some(day => day && day >= from);
+}
+// ==== 1年使っていない台の純関数（ここまで） ====
+
+const MACHINE_USAGE_KEY = 'machine_usage_v1';
+let machineUsage = readMachineUsage();
+let showUnusedMachines = false;
+function readMachineUsage() {
+  try { return JSON.parse(localStorage.getItem(MACHINE_USAGE_KEY)) || null; } catch (e) { return null; }
+}
+function isHiddenMachine(k) {
+  return !isTrialKishu(k) && !(S.kishu && S.kishu.name === k.name) && isUnusedKishu(k, machineUsage, CANDIDATES, todayStr());
+}
+// 稼働記録を1日1回だけ読み、使った台を覚える。読めないときは前の内容のまま
+async function loadMachineUsage() {
+  const today = todayStr(), prev = machineUsage;
+  const next = { day: prev ? prev.day : '', used: prev ? prev.used : {}, seen: firstSeenDays(prev && prev.seen, KISHU, today) };
+  if (!KISHU.length) return;
+  if (next.day !== today) {
+    try {
+      const used = lastUsedDays((await readGasJson(GAS_URL + '?action=records&limit=100000')).records);
+      if (Object.keys(used).length) { next.used = used; next.day = today; }
+    } catch (e) { console.warn('使った台の読み込みに失敗:', e); }
+  }
+  machineUsage = next;
+  try { localStorage.setItem(MACHINE_USAGE_KEY, JSON.stringify(next)); } catch (e) {}
+  buildKishuSelect();
+  renderMachinePicker();
+}
+function toggleUnusedMachines() {
+  showUnusedMachines = !showUnusedMachines;
+  renderMachinePicker();
+}
 
 // ===== 機種タブ：台を追加（大リストは機種候補、登録先は機種一覧） =====
 const CANDIDATES_KEY = 'kishu_candidates_v1';
@@ -2460,7 +2531,16 @@ function renderMachinePicker() {
     if (!makers.includes(m)) pickerMakers.delete(m);
   }
   renderMachineMakers(makers);
-  const shown = filterMachineList(kishuList, pickerFindTerm, [...pickerMakers]);
+  const matched = filterMachineList(kishuList, pickerFindTerm, [...pickerMakers]);
+  const unused = matched.filter(isHiddenMachine);
+  // 名前で探しているときは、使っていない台も出す
+  const showAll = showUnusedMachines || !!String(pickerFindTerm ?? '').trim();
+  const shown = showAll ? matched : matched.filter(k => !unused.includes(k));
+  const more = document.getElementById('machine-unused');
+  if (more) {
+    more.hidden = !unused.length || !!String(pickerFindTerm ?? '').trim();
+    more.textContent = showUnusedMachines ? '1年使っていない台を隠す' : '1年使っていない台も出す（' + unused.length + '台）';
+  }
   listEl.replaceChildren();
   if (!shown.length) {
     const empty = document.createElement('p');

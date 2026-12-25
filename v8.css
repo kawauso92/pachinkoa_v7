@@ -294,3 +294,5 @@ details.group.detail .group h2>span{font-size:12px;text-align:right;overflow-wra
 .machine-tag{display:inline-block;padding:0 5px;border:1px solid var(--line);color:var(--fg);border-radius:4px;font-size:12px;white-space:nowrap}
 .machine-tag.new{color:var(--v-accent);border-color:currentColor}
 .machine-tag.warn{color:var(--minus);border-color:currentColor}
+#machine-unused{width:100%;min-height:44px;margin-top:8px;font-size:14px}
+#machine-unused[hidden]{display:none}
