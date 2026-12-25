@@ -719,45 +719,61 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   </div>
   <div id="hit-body" style="display:none;">
 
-    <!-- 主役：初当たりと大当たり全体（期待回数との差つき） -->
+    <!-- 主役：初当たりと大当たり全体（期待との差を言葉で出す） -->
     <section class="hit-hero" aria-label="当たりの要約">
       <div class="hit-hero-cell">
         <span class="k">初当たり</span>
         <span class="v num" id="hit-count">0回</span>
-        <span class="s">期待 <span class="num" id="hatsua-expected">—</span> 回　<b class="num" id="hatsua-diff">—</b> <span id="hatsua-diff-label"></span></span>
+        <span class="s"><b class="num" id="hatsua-diff">—</b></span>
       </div>
       <div class="hit-hero-cell">
         <span class="k">大当たり全体</span>
         <span class="v num" id="sum-hit-today">0回</span>
-        <span class="s">期待 <span class="num" id="total-expected">—</span> 回　<b class="num" id="total-diff">—</b> <span id="total-diff-label"></span></span>
+        <span class="s"><b class="num" id="total-diff">—</b></span>
       </div>
     </section>
 
-    <dl class="kv" style="padding:8px 0;border-top:1px solid var(--rule);border-bottom:1px solid var(--rule);">
-      <dt>初当たり確率（実測）</dt><dd class="num" id="hit-jitsu-rate">—</dd>
-      <dt>スペック</dt><dd class="num" id="hit-hatsua-spec">1/—</dd>
-      <dt>平均出玉（1回あたり）</dt><dd class="num" id="hit-avg-balls">—</dd>
-      <dt>運</dt><dd class="num" id="hit-un">—</dd>
-      <dt>出玉の合計</dt><dd class="num" id="sum-hit-balls">0玉</dd>
-      <dt>当たり1回増減</dt><dd><span class="badge neu" id="sum-hit-delta">—</span></dd>
-      <dt>総増減（実測 − 理論）</dt><dd><span class="badge neu" id="sum-total-delta">—</span></dd>
+    <!-- 平均出玉（実測）とスペックとの差 -->
+    <dl class="kv hit-avg-row" aria-label="平均出玉">
+      <dt>平均出玉（実測）</dt>
+      <dd class="num"><span id="hit-avg-balls">—</span> <span id="hit-avg-balls-diff">—</span></dd>
     </dl>
 
-    <!-- データランプ（台の上のデータカウンター）の当たり数。開始時と出玉なしを入れると、ランプの合計と同じになる -->
-    <section class="group" aria-label="データランプの当たり数">
-      <h2>データランプの当たり数<span>合計 <span class="num" id="sum-hit-total">0回</span></span></h2>
-      <p class="note" id="hit-round11-note" hidden>この機種は11R以上の振り分けがあるため、データランプの当たり回数とずれることがあります</p>
-      <div class="inputs">
-        <div class="field"><label for="in-hit-start">開始時の当たり数</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-hit-start" value="0" oninput="recalc();save()"></div>
-        <div class="field"><label for="in-hit-nodama">出玉なし当たり</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-hit-nodama" value="0" oninput="recalc();save()"></div>
+    <!-- 細かい数字は最初は閉じておく -->
+    <details class="group detail">
+      <summary>確率・運・増減</summary>
+      <div class="inner">
+        <dl class="kv">
+          <dt>初当たり確率（実測）</dt><dd class="num" id="hit-jitsu-rate">—</dd>
+          <dt>期待回数（初当たり）</dt><dd class="num" id="hatsua-expected">—</dd>
+          <dt>期待回数（大当たり全体）</dt><dd class="num" id="total-expected">—</dd>
+          <dt>運</dt><dd class="num" id="hit-un">—</dd>
+          <dt>出玉の合計</dt><dd class="num" id="sum-hit-balls">0玉</dd>
+          <dt>当たり1回増減</dt><dd><span class="badge neu" id="sum-hit-delta">—</span></dd>
+          <dt>総増減（実測 − 理論）</dt><dd><span class="badge neu" id="sum-total-delta">—</span></dd>
+        </dl>
       </div>
-    </section>
+    </details>
 
-    <!-- 当たりの記録 -->
+    <!-- データランプ（台の上のデータカウンター）の当たり数。開始時と出玉なしを入れると、ランプの合計と同じになる -->
+    <details class="group detail" aria-label="データランプの当たり数">
+      <summary><span>データランプ<span class="detail-total">合計 <span class="num" id="sum-hit-total">0回</span></span></span></summary>
+      <div class="inner">
+        <p class="note" id="hit-round11-note" hidden>この機種は11R以上の振り分けがあるため、データランプの当たり回数とずれることがあります</p>
+        <div class="inputs">
+          <div class="field"><label for="in-hit-start">開始時の当たり数</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-hit-start" value="0" oninput="recalc();save()"></div>
+          <div class="field"><label for="in-hit-nodama">出玉なし当たり</label><input class="n" type="number" inputmode="numeric" placeholder="0" id="in-hit-nodama" value="0" oninput="recalc();save()"></div>
+        </div>
+      </div>
+    </details>
+
+    <!-- 当たりの記録（新しい順に表示。番号と並びの元は入力順のまま） -->
     <section class="group" aria-label="当たりの記録">
-      <h2>当たりの記録</h2>
+      <div class="group-head">
+        <h2>当たりの記録</h2>
+        <button class="add add-inline" id="add-hit-btn" type="button">＋ 当たりを追加</button>
+      </div>
       <div class="hits" id="hit-list"></div>
-      <button class="add" id="add-hit-btn" type="button">＋ 当たりを追加</button>
     </section>
 
 
@@ -774,25 +790,25 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
   <div id="border-body" style="display:none;">
   <div class="spec-head"><div class="spec-name" id="disp-spec-name">—</div><div class="spec-maker" id="disp-spec-maker">—</div></div>
 
-  <!-- 主役：ボーダー（持ち玉と現金） -->
-  <section class="group" aria-label="ボーダー">
-    <h2>ボーダー<b id="border-basis">—</b><span>回/千円</span></h2>
+  <!-- 主役：今日打つ台（機種名・ボーダー・今の回転率と差） -->
+  <section class="group" aria-label="今日打つ台">
+    <h2>今日打つ台<span id="disp-spec-shop"></span></h2>
     <div class="border-hero">
-      <div class="border-cell"><span class="k">持ち玉</span><span class="v num" id="disp-border">—</span></div>
-      <div class="border-cell"><span class="k">現金</span><span class="v num" id="disp-border-cash">—</span></div>
-    </div>
-    <div class="border-diffs">
-      <span>今の回転率 <b class="num" id="disp-border-rot">—</b></span>
-      <span>持ち玉との差 <b class="num" id="disp-border-diff">—</b></span>
-      <span>現金との差 <b class="num" id="disp-border-cash-diff">—</b></span>
+      <div class="border-cell"><span class="k">ボーダー（持ち玉）</span><span class="v num" id="disp-border">—</span><span class="s">回/千円　<b id="border-basis">—</b></span></div>
+      <div class="border-cell"><span class="k">今の回転率</span><span class="v num" id="disp-border-rot">—</span><span class="s">ボーダーとの差 <b class="num" id="disp-border-diff">—</b></span></div>
     </div>
   </section>
 
+  <details class="group detail" id="border-detail">
+    <summary>くわしいスペック・持ち玉比率の試算</summary>
+    <div class="inner">
   <dl class="kv">
     <dt>初当たり確率</dt><dd class="num" id="disp-hatsua">—</dd>
     <dt>トータル確率</dt><dd class="num" id="disp-spec-total">—</dd>
     <dt>理論ボーダー（持ち玉）</dt><dd class="num" id="theory-held">—</dd>
     <dt>理論ボーダー（現金）</dt><dd class="num" id="theory-cash">—</dd>
+    <dt>ボーダー（現金）</dt><dd class="num" id="disp-border-cash">—</dd>
+    <dt>現金ボーダーとの差</dt><dd class="num"><span id="disp-border-cash-diff">—</span></dd>
     <dt>平均出玉（1回の初当たり）</dt><dd class="num" id="disp-spec-heikin">—</dd>
     <dt>平均連チャン</dt><dd class="num" id="disp-spec-heiren">—</dd>
     <dt>1R確率</dt><dd class="num" id="disp-spec-total1r">—</dd>
@@ -822,7 +838,17 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <h2>ラウンドの内訳</h2>
     <dl class="kv" id="spec-rounds"></dl>
   </section>
+    </div>
+  </details>
   </div>
+
+  <!-- 台を選ぶ（店が未選択でも使える。ここはガードで隠さない） -->
+  <section class="group" id="border-picker" aria-label="台を選ぶ">
+    <h2>台を選ぶ</h2>
+    <input id="machine-find" type="search" placeholder="機種名で検索" aria-label="機種名で検索" oninput="onMachineFindInput(this.value)" autocomplete="off">
+    <div class="maker-chips" id="machine-makers" role="group" aria-label="メーカー（複数選べる）"></div>
+    <div class="machine-list" id="machine-list"></div>
+  </section>
 </div>
 
 <!-- ===== 設定 ===== -->
@@ -898,7 +924,12 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
     <div class="v-choice" id="eva-walls" hidden><button data-eva-wall="city"><i></i>赤い街</button><button data-eva-wall="unit"><i></i>弐号機</button></div>
     <div class="v-choice" id="oki-walls" hidden><button data-wall="sunset"><i></i>サンセット</button><button data-wall="night"><i></i>トロピカルナイト</button><button data-wall="resort"><i></i>リゾート</button></div>
     <div id="oki-glass"><span>透け具合</span><div class="v-choice"><button>ひかえめ</button><button>標準</button><button>つよめ</button></div></div>
-    <label id="v-opacity">背景の濃さ <input type="range" min="0" max="85" value="55"><output>55%</output></label>
+    <div id="v-opacity">
+      <label for="v-opacity-range">背景の濃さ</label>
+      <output for="v-opacity-range">55%</output>
+      <input id="v-opacity-range" type="range" min="0" max="85" value="55" aria-label="背景の濃さ">
+      <button type="button" id="v-opacity-reset">初期値（55%）に戻す</button>
+    </div>
     </section>
     <section class="group" aria-label="画面" id="v-old">
     <h2>画面</h2>
@@ -1948,6 +1979,8 @@ function updateGuard() {
   document.getElementById('hit-body').style.display = ready ? 'block' : 'none';
   document.getElementById('guard-border').classList.toggle('show', !ready);
   document.getElementById('border-body').style.display = ready ? 'block' : 'none';
+  // 台を選ぶ一覧は、店や機種が未選択でも隠さず最新の選択印にする
+  renderMachinePicker();
 }
 
 // =============================================
@@ -2059,10 +2092,20 @@ function buildKishuSelect() {
   // ① メーカーフィルタ選択肢を再構築（現在値を保持）
   const makerSel = document.getElementById('in-maker-filter');
   if (makerSel) {
-    const makers = [...new Set(KISHU.map(k => k.maker || '').filter(Boolean))].sort();
+    const makers = [...new Set((Array.isArray(KISHU) ? KISHU : []).map(k => (k && k.maker) || '').filter(Boolean))].sort();
     const prevMaker = makerSel.value;
-    makerSel.innerHTML = '<option value="">全メーカー</option>' +
-      makers.map(m => `<option value="${m}"${m === prevMaker ? ' selected' : ''}>${m}</option>`).join('');
+    makerSel.replaceChildren();
+    const all = document.createElement('option');
+    all.value = '';
+    all.textContent = '全メーカー';
+    makerSel.appendChild(all);
+    makers.forEach(m => {
+      const opt = document.createElement('option');
+      opt.value = m;
+      opt.textContent = m;
+      makerSel.appendChild(opt);
+    });
+    makerSel.value = makers.includes(prevMaker) ? prevMaker : '';
   }
 
   // ② 機種リスト（メーカーフィルタ適用）を再構築（現在値を保持。未選択なら自動選択しない）
@@ -2086,6 +2129,7 @@ function onMakerFilterChange() {
   updateTrialMode();
   renderSpecRounds();
   recalc();
+  renderMachinePicker();
   commitUndo();
 }
 
@@ -2098,8 +2142,114 @@ function onKishuChange() {
   updateTrialMode();
   renderSpecRounds();
   recalc();
+  renderMachinePicker(); // 設定タブと機種タブの選択表示をそろえる
   save();
   commitUndo();
+}
+
+// ===== 機種タブ：台を選ぶ一覧 =====
+let pickerFindTerm = '';
+const pickerMakers = new Set();
+
+// 設定タブの #in-kishu を同じ値にしてから、通常の機種選択処理を通す。
+function selectKishuFromPicker(name) {
+  const sel = document.getElementById('in-kishu');
+  if (!sel) return;
+  let options = getKishuOptions();
+  if (!resolveKishuOptionValue(name, options)) {
+    // 設定タブのメーカー絞り込みで候補に無い台は、絞り込みを外して選択を一致させる
+    const makerSel = document.getElementById('in-maker-filter');
+    if (makerSel) makerSel.value = '';
+    options = getKishuOptions();
+  }
+  renderKishuOptions(sel, options, name);
+  sel.value = resolveKishuOptionValue(name, options);
+  onKishuChange();
+}
+
+function toggleMachineMaker(maker) {
+  if (pickerMakers.has(maker)) pickerMakers.delete(maker);
+  else pickerMakers.add(maker);
+  renderMachinePicker();
+}
+
+function onMachineFindInput(value) {
+  pickerFindTerm = String(value ?? '');
+  renderMachinePicker();
+}
+
+// メーカーの複数選択ボタンを描画する。
+function renderMachineMakers(makers) {
+  const makersEl = document.getElementById('machine-makers');
+  if (!makersEl) return;
+  makersEl.replaceChildren();
+  makers.forEach(maker => {
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'maker-btn';
+    btn.textContent = maker;
+    btn.setAttribute('data-maker', maker);
+    btn.setAttribute('aria-pressed', String(pickerMakers.has(maker)));
+    btn.onclick = () => toggleMachineMaker(maker);
+    makersEl.appendChild(btn);
+  });
+}
+
+// 機種一覧の1行（名前・初当たり確率・メーカー・ボーダー・選択中の印）を作る。
+function buildMachineRow(k, selected) {
+  const isSelected = !!selected && (selected === k || selected.name === k.name);
+  const row = document.createElement('button');
+  row.type = 'button';
+  row.className = 'machine-row' + (isSelected ? ' selected' : '');
+  row.setAttribute('data-kishu', k.name);
+  row.setAttribute('aria-current', isSelected ? 'true' : 'false');
+  row.onclick = () => selectKishuFromPicker(k.name);
+
+  const info = document.createElement('span');
+  info.className = 'machine-info';
+  const nameEl = document.createElement('span');
+  nameEl.className = 'machine-name';
+  nameEl.textContent = kishuDisplayName(k);
+  const meta = document.createElement('span');
+  meta.className = 'machine-meta';
+  const hatsua = Number(k.hatsua) > 0 ? Number(k.hatsua).toFixed(1) : '—';
+  meta.textContent = '初当たり 1/' + hatsua + '　' + machineMakerLabel(k);
+  info.append(nameEl, meta);
+
+  const value = document.createElement('span');
+  value.className = 'machine-value';
+  const borderEl = document.createElement('b');
+  borderEl.className = 'num';
+  const border = machineBorder(k);
+  borderEl.textContent = border !== null ? border.toFixed(1) : '—';
+  const tag = document.createElement('small');
+  tag.textContent = isSelected ? '選択中' : 'ボーダー';
+  value.append(borderEl, tag);
+
+  row.append(info, value);
+  return row;
+}
+
+// メーカーのボタンと機種の一覧を描画する。外から入る文字はすべて textContent で入れる。
+function renderMachinePicker() {
+  const listEl = document.getElementById('machine-list');
+  if (!listEl) return;
+  const kishuList = Array.isArray(KISHU) ? KISHU.filter(k => k && k.name) : [];
+  const makers = [...new Set(kishuList.map(machineMakerLabel))].sort((a, b) => a.localeCompare(b, 'ja'));
+  for (const m of [...pickerMakers]) {
+    if (!makers.includes(m)) pickerMakers.delete(m);
+  }
+  renderMachineMakers(makers);
+  const shown = filterMachineList(kishuList, pickerFindTerm, [...pickerMakers]);
+  listEl.replaceChildren();
+  if (!shown.length) {
+    const empty = document.createElement('p');
+    empty.className = 'note machine-empty';
+    empty.textContent = '見つかりません';
+    listEl.appendChild(empty);
+    return;
+  }
+  shown.forEach(k => listEl.appendChild(buildMachineRow(k, S.kishu)));
 }
 
 // =============================================
@@ -2806,68 +2956,78 @@ function confirmHit() {
 // =============================================
 // 当たりリスト描画
 // =============================================
+// 当たり1件の編集・削除ボタン。対象は入力順の添字 i のまま。
+function buildHitActions(i) {
+  const editBtn = document.createElement('button');
+  editBtn.type = 'button';
+  editBtn.className = 'edit';
+  editBtn.textContent = '編集';
+  editBtn.setAttribute('aria-label', '当たり'+(i+1)+'を編集');
+  (function(idx) {
+    editBtn.onclick = function() { openEditModal(idx); };
+  })(i);
+
+  const delBtn = document.createElement('button');
+  delBtn.type = 'button';
+  delBtn.className = 'del';
+  delBtn.textContent = '削除';
+  delBtn.setAttribute('aria-label', '当たり'+(i+1)+'を削除');
+  (function(idx) {
+    delBtn.onclick = function() {
+      showConfirm('この当たり記録を削除しますか？', () => {
+        beginUndo(); // 変更前の状態を控える（削除は1回で区切る）
+        S.hits.splice(idx, 1);
+        renderHitList();
+        recalc();
+        save();
+        commitUndo();
+      });
+    };
+  })(i);
+
+  const actionsEl = document.createElement('div');
+  actionsEl.className = 'hit-actions';
+  actionsEl.append(editBtn, delBtn);
+  return actionsEl;
+}
+
+// 当たり1件の行（番号は入力順、並べる順は呼び出し側で新しい順にする）。
+function buildHitRow(hit, i) {
+  const totalCount = hit.rounds.reduce((s,r)=>s+r.count, 0);
+  const label = totalCount > 1 ? '連チャン '+totalCount+'回' : '単発';
+  const roundsText = hit.rounds.map(r => r.name+' ×'+r.count).join('　');
+
+  const row = document.createElement('div');
+  row.className = 'hit';
+
+  const numEl = document.createElement('span');
+  numEl.className = 'no num';
+  numEl.textContent = String(i + 1);
+
+  const typeEl = document.createElement('span');
+  typeEl.className = 't';
+  typeEl.textContent = label;
+
+  const ballsEl = document.createElement('span');
+  ballsEl.className = 'b num';
+  ballsEl.textContent = fmtN(hit.balls)+'玉';
+
+  const roundsEl = document.createElement('span');
+  roundsEl.className = 'rs';
+  roundsEl.textContent = roundsText;
+
+  row.append(numEl, typeEl, ballsEl, roundsEl, buildHitActions(i));
+  return row;
+}
+
 function renderHitList() {
   const list = document.getElementById('hit-list');
   if (!list) return;
   list.replaceChildren();
-  S.hits.forEach((hit, i) => {
-    const totalCount = hit.rounds.reduce((s,r)=>s+r.count, 0);
-    const label = totalCount > 1 ? '連チャン '+totalCount+'回' : '単発';
-    const roundsText = hit.rounds.map(r => r.name+' ×'+r.count).join('　');
-
-    const row = document.createElement('div');
-    row.className = 'hit';
-
-    const numEl = document.createElement('span');
-    numEl.className = 'no num';
-    numEl.textContent = String(i + 1);
-
-    const typeEl = document.createElement('span');
-    typeEl.className = 't';
-    typeEl.textContent = label;
-
-    const ballsEl = document.createElement('span');
-    ballsEl.className = 'b num';
-    ballsEl.textContent = fmtN(hit.balls)+'玉';
-
-    const roundsEl = document.createElement('span');
-    roundsEl.className = 'rs';
-    roundsEl.textContent = roundsText;
-
-    const editBtn = document.createElement('button');
-    editBtn.type = 'button';
-    editBtn.className = 'edit';
-    editBtn.textContent = '編集';
-    editBtn.setAttribute('aria-label', '当たり'+(i+1)+'を編集');
-    (function(idx) {
-      editBtn.onclick = function() { openEditModal(idx); };
-    })(i);
-
-    const delBtn = document.createElement('button');
-    delBtn.type = 'button';
-    delBtn.className = 'del';
-    delBtn.textContent = '削除';
-    delBtn.setAttribute('aria-label', '当たり'+(i+1)+'を削除');
-    (function(idx) {
-      delBtn.onclick = function() {
-        showConfirm('この当たり記録を削除しますか？', () => {
-          beginUndo(); // 変更前の状態を控える（削除は1回で区切る）
-          S.hits.splice(idx, 1);
-          renderHitList();
-          recalc();
-          save();
-          commitUndo();
-        });
-      };
-    })(i);
-
-    const actionsEl = document.createElement('div');
-    actionsEl.className = 'hit-actions';
-    actionsEl.append(editBtn, delBtn);
-
-    row.append(numEl, typeEl, ballsEl, roundsEl, actionsEl);
-    list.appendChild(row);
-  });
+  // 新しい記録を上に出す。S.hits の並びは変えず、添字 i で操作する。
+  for (let i = S.hits.length - 1; i >= 0; i--) {
+    list.appendChild(buildHitRow(S.hits[i], i));
+  }
 }
 
 // =============================================
@@ -3196,27 +3356,26 @@ function recalc() {
   setBadge('sum-total-delta', todayHits > 0 ? fmtDelta(hitBalls - riron)+'玉' : '—', hitBalls - riron);
   setBadge('sum-hit-delta',  todayHits > 0 ? fmtDelta(Math.round(hitDelta))+'玉' : '—', hitDelta);
 
-  // 当たりタブ：初当たり・大当たり全体（期待回数との差つき）・初当たり確率・平均出玉
+  // 当たりタブ：初当たり・大当たり全体（期待との差は言葉で）・初当たり確率・平均出玉
   const hitCount      = S.hits.length;
   const jitsuHatsua   = hatsuaJikkyoRate(hitCount, normalKaiten);
   const avgHatsuBalls = hatsuaAverageBalls(hitBalls, hitCount);
-  // 初当たり：期待回数＝通常回転 ÷ hatsua
+  // 初当たり：期待回数＝通常回転 ÷ hatsua（期待回数そのものは折りたたみの中）
   const hatsuaExp = expectedCount(normalKaiten, k.hatsua);
-  const hatsuaDI  = diffInfo(expectedDiff(hitCount, hatsuaExp));
+  const hatsuaDI  = expectedDiffWords(expectedDiff(hitCount, hatsuaExp));
   setText('hit-count', hitCount + '回');
   setText('hatsua-expected', hatsuaExp !== null ? hatsuaExp.toFixed(1) : '—');
-  setDiffEl('hatsua-diff', 'hatsua-diff-label', hatsuaDI);
+  setDiffWord('hatsua-diff', hatsuaDI);
   // 大当たり全体：期待回数＝通常回転 ÷ total
   const totalExp = expectedCount(normalKaiten, k.total);
-  const totalDI  = diffInfo(expectedDiff(todayHits, totalExp));
+  const totalDI  = expectedDiffWords(expectedDiff(todayHits, totalExp));
   setText('total-expected', totalExp !== null ? totalExp.toFixed(1) : '—');
-  setDiffEl('total-diff', 'total-diff-label', totalDI);
+  setDiffWord('total-diff', totalDI);
   setText('hit-jitsu-rate', jitsuHatsua !== null ? '1/' + fmtN(Math.round(jitsuHatsua)) : '—');
-  setText('hit-hatsua-spec', '1/' + k.hatsua.toFixed(1));
-  // 平均出玉：スペックより多ければ緑、少なければ赤
-  const avgBallsDI = diffInfo(expectedDiff(avgHatsuBalls, k.heikin));
+  // 平均出玉：実測とスペック（k.heikin）の差を横に玉数で出す
+  const avgBallsDI = ballsDiffInfo(avgHatsuBalls !== null ? avgHatsuBalls - k.heikin : null);
   setText('hit-avg-balls',  avgHatsuBalls !== null ? fmtN(Math.round(avgHatsuBalls)) + '玉' : '—');
-  setDiffColor('hit-avg-balls', avgBallsDI);
+  setDiffWord('hit-avg-balls-diff', avgBallsDI);
   setText('hit-un', un !== null ? Math.round(un)+'%' : '—');
   const round11Note = document.getElementById('hit-round11-note');
   if (round11Note) round11Note.hidden = !hasRound11Plus(k);
@@ -3224,6 +3383,7 @@ function recalc() {
   // 機種タブ：スペック・ボーダー
   setText('disp-spec-name',   k.name);
   setText('disp-spec-maker',  k.maker || '—');
+  setText('disp-spec-shop',   S.shop.name + '・' + shopRateLabel(S.shop));
   setText('disp-hatsua',      '1/'+k.hatsua.toFixed(1));
   setText('disp-spec-total',  k.total ? '1/'+k.total.toFixed(1) : '—');
   setText('disp-spec-heikin', fmtN(Math.round(heikin))+'玉');
@@ -3924,6 +4084,61 @@ function diffInfo(diff) {
   };
 }
 
+// 期待との差（実測 − 期待）を言葉にする。0.05回未満は「ちょうど期待どおり」。
+function expectedDiffWords(diff) {
+  if (diff === null || diff === undefined || !Number.isFinite(Number(diff))) {
+    return { has: false, text: '—', cls: '' };
+  }
+  const n = Number(diff);
+  if (Math.abs(n) < 0.05) return { has: true, text: 'ちょうど期待どおり', cls: '' };
+  if (n < 0) return { has: true, text: (-n).toFixed(1) + '回足りない', cls: 'minus' };
+  return { has: true, text: n.toFixed(1) + '回多い', cls: 'plus' };
+}
+
+// 平均出玉のスペック差を玉数で表す。記録が無い（null）ときは「—」。
+function ballsDiffInfo(diff) {
+  if (diff === null || diff === undefined || !Number.isFinite(Number(diff))) {
+    return { has: false, text: '—', cls: '' };
+  }
+  const n = Math.round(Number(diff));
+  if (n === 0) return { has: true, text: '±0玉', cls: '' };
+  return {
+    has: true,
+    text: (n > 0 ? '+' : '-') + Math.abs(n) + '玉',
+    cls: n > 0 ? 'plus' : 'minus',
+  };
+}
+
+// 機種のメーカー表示。空欄は「その他」にまとめる。
+function machineMakerLabel(kishu) {
+  const maker = kishu && kishu.maker !== null && kishu.maker !== undefined ? String(kishu.maker).trim() : '';
+  return maker || 'その他';
+}
+
+// 機種一覧に出す理論ボーダー（持ち玉、回/千円）。計算できない機種は null。
+function machineBorder(kishu) {
+  if (!kishu) return null;
+  const hatsua = Number(kishu.hatsua);
+  const heikin = Number(kishu.heikin);
+  const heiren = Number(kishu.heiren);
+  if (!(hatsua > 0) || !(heikin > 0) || !(heiren > 0)) return null;
+  const border = hatsua / (heikin * heiren / 250);
+  return Number.isFinite(border) && border > 0 ? border : null;
+}
+
+// 機種一覧の絞り込み。メーカーは複数選択（空＝全部）、検索は名前の部分一致。
+function filterMachineList(list, term, makers) {
+  const arr = Array.isArray(list) ? list : [];
+  const selected = Array.isArray(makers) ? makers : [];
+  const query = String(term ?? '').normalize('NFKC').toLowerCase().trim();
+  return arr.filter(k => {
+    if (!k || !k.name) return false;
+    if (selected.length && !selected.includes(machineMakerLabel(k))) return false;
+    if (query && !String(k.name).normalize('NFKC').toLowerCase().includes(query)) return false;
+    return true;
+  });
+}
+
 // 段階から差し色を決める。見送り・未計算は灰。虹は代表色（枠は accent-rainbow で回す）。
 function accentColor(tier) {
   if (tier === 1) return 'var(--t1)';
@@ -4142,6 +4357,15 @@ function setBadge(id, text, val) {
   e.textContent = text;
   e.className = 'badge '+(val>0?'up':val<0?'dn':'neu');
 }
+// 差を言葉（「1.2回足りない」など）や玉数で出す。良し悪しの色も付ける。
+function setDiffWord(id, di) {
+  const e = document.getElementById(id);
+  if (!e) return;
+  e.textContent = di.text;
+  e.classList.remove('plus', 'minus');
+  e.classList.toggle('is-empty', !di.has);
+  if (di.has && di.cls) e.classList.add(di.cls);
+}
 
 // =============================================
 // 保存・読込
@@ -4273,6 +4497,7 @@ function applyDataToScreen(d) {
     updateNoriuchiMode(); // ノリうちモード復元
     renderSpecRounds();   // 機種タブのラウンド内訳
     autoGrowMemo();       // メモの高さを内容に合わせる
+    renderMachinePicker(); // 機種タブの選択印
   } catch(e) {}
 }
 
@@ -4375,7 +4600,7 @@ function doReset() {
 }
 </script>
 <script src="meter.js?v=51c2af7a17"></script>
-<script src="v8.js?v=8e659e7a9b"></script>
+<script src="v8.js?v=4789608627"></script>
 <script src="cash.js"></script>
 <script src="keypad.js"></script>
 </body>

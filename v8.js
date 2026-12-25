@@ -46,14 +46,17 @@
    window.selectMeter(skin)
  })
  const range=q('#v-opacity input')
+ const resetBtn=q('#v-opacity button')
  range.value=prefs.density??55
  function shade(){
    prefs.density=range.value
    q('#v-opacity output').textContent=range.value+'%'
    document.body.style.setProperty('--density',range.value/100)
+   if(resetBtn)resetBtn.disabled=Number(range.value)===55
  }
  range.oninput=shade
  range.onchange=store
+ if(resetBtn)resetBtn.onclick=()=>{range.value='55';shade();store()}
  shade()
  const showSettings=choices('v-setting',0,i=>{
    for(const el of q('#tab-setting').children){

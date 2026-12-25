@@ -87,8 +87,12 @@ body :is(.v-choice,.v-steps,.v-cash) button,#v-cash-open,.v-button{background:va
 .v-choice button[aria-pressed=true],#tab-setting .send,#send-btn-main,.v-cash button.primary{background:var(--v-accent);color:var(--ink);font-weight:700}
 #v-photos button:last-child{flex:1.6}
 #v-skins{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
-#v-opacity{display:flex;align-items:center;gap:8px}
-#v-opacity input{flex:1;accent-color:var(--accent)}
+#v-opacity{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:6px 8px}
+#v-opacity label{font-size:13px;color:var(--fg)}
+#v-opacity output{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:16px;color:var(--fg)}
+#v-opacity input{grid-column:1/-1;width:100%;accent-color:var(--accent);min-height:44px}
+#v-opacity-reset{grid-column:1/-1;min-height:44px;padding:0 12px;font-size:13px;font-weight:600;color:var(--fg);background:var(--field);border:1px solid var(--line);border-radius:var(--r-ctl);cursor:pointer}
+#v-opacity-reset:disabled{opacity:.45;cursor:default}
 #tab-setting .row{min-height:42px;padding:3px 0}
 #tab-setting .row-ctl>*{max-width:100%}
 #tab-setting .row-ctl-stack{gap:5px}
@@ -211,7 +215,58 @@ body[data-skin] .time .row .now-btn{min-width:0;padding-inline:0}
 #v-meter .pair b.diff.minus{color:var(--minus)}
 /* 当たり記録の編集・削除を3スキンでコンパクトに並べる */
 .hit-actions{gap:4px;align-self:center}
-.hit-actions .edit,.hit-actions .del{min-height:32px;padding:4px 8px;font-size:11px;line-height:1.1;white-space:nowrap;border-radius:var(--r-ctl)}
+.hit-actions .edit,.hit-actions .del{min-height:44px;padding:6px 10px;font-size:12px;line-height:1.1;white-space:nowrap;border-radius:var(--r-ctl)}
 body[data-skin] .hit-actions .edit{color:var(--v-accent);border-color:var(--line);background:var(--field)}
 body[data-skin] .hit-actions .del{border-color:var(--line);background:transparent}
 .hit-actions :is(.edit,.del):focus-visible{outline:2px solid var(--v-accent);outline-offset:1px}
+
+/* ===== 当たり・機種タブの配置（見本に合わせる） ===== */
+#hit-body .note,#tab-border .note{font-size:12px;line-height:1.45}
+#hit-body .badge{font-size:12px}
+#hit-body input{min-height:44px}
+.hit-hero-cell .s{font-size:12px;line-height:1.35;overflow-wrap:anywhere}
+.hit-hero-cell .s b{font-size:14px}
+.hit-hero-cell .s b.is-empty{font-size:12px}
+.hit-avg-row{margin:0}
+.hit-avg-row dd{white-space:normal;overflow-wrap:anywhere}
+#hit-avg-balls-diff{font-size:14px;font-weight:600}
+.hit .rs{font-size:12px}
+.group-head{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;min-width:0}
+.group-head h2{flex:1 1 auto;min-width:0}
+.add-inline{flex:none;width:auto;max-width:100%;min-height:44px;padding:0 12px;font-size:12px;line-height:1.2;white-space:nowrap}
+details.group.detail{display:block;padding:0 10px;min-width:0}
+details.group.detail>summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:8px;min-height:44px;padding:4px 0;font-size:13px;font-weight:600;color:var(--fg);letter-spacing:.02em;overflow-wrap:anywhere}
+details.group.detail>summary::-webkit-details-marker{display:none}
+details.group.detail>summary::after{content:'開く';margin-left:auto;font-size:12px;font-weight:500;color:var(--fg2);white-space:nowrap;flex-shrink:0}
+details.group.detail[open]>summary::after{content:'閉じる'}
+details.group.detail>.inner{display:grid;gap:8px;padding:0 0 10px;min-width:0}
+.detail-total{margin-left:10px;font-size:12px;font-weight:500;color:var(--fg2);white-space:nowrap}
+.detail-total .num{color:var(--fg);font-size:13px}
+details.group.detail .kv{min-width:0}
+details.group.detail .group{background:transparent;border:0;border-radius:0;padding:8px 0 0;border-top:1px solid var(--rule);gap:8px;min-width:0}
+details.group.detail .group h2{flex-wrap:wrap;gap:4px 8px}
+details.group.detail .group h2>span{font-size:12px;text-align:right;overflow-wrap:anywhere;min-width:0}
+#tab-border .border-cell .s{font-size:12px;color:var(--fg2);line-height:1.35;overflow-wrap:anywhere}
+#tab-border .border-cell .s b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:14px;color:var(--fg)}
+#tab-border .group h2>span{font-size:12px;overflow-wrap:anywhere;text-align:right;min-width:0}
+#tab-border .ratio-slider{min-height:44px}
+#tab-border .ratio-presets .chip{min-height:44px!important;padding:6px 0;font-size:13px}
+#border-picker{min-width:0}
+#machine-find{width:100%;min-height:44px;font-size:16px}
+.maker-chips{display:flex;flex-wrap:wrap;gap:6px;min-width:0}
+.maker-btn{min-height:44px;padding:0 12px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font-size:13px;font-weight:600;cursor:pointer;max-width:100%;text-align:left;overflow-wrap:anywhere}
+.maker-btn[aria-pressed="true"]{background:var(--v-accent);color:var(--ink);border-color:var(--v-accent);font-weight:700}
+.machine-list{display:grid;gap:6px;min-width:0}
+.machine-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;min-width:0;min-height:56px;padding:8px 10px;border:1px solid var(--line);border-radius:var(--r-ctl);background:var(--field);color:var(--fg);text-align:left;cursor:pointer}
+.machine-row.selected{border-color:var(--v-accent);box-shadow:inset 3px 0 var(--v-accent);padding-left:12px}
+.machine-info{display:grid;gap:2px;min-width:0}
+.machine-name{font-size:14px;font-weight:700;color:var(--fg);line-height:1.35;overflow-wrap:anywhere}
+.machine-meta{font-size:12px;color:var(--fg2);line-height:1.35;overflow-wrap:anywhere}
+.machine-value{display:grid;justify-items:end;gap:1px;text-align:right;min-width:0}
+.machine-value b{font-family:var(--font-num);font-variant-numeric:tabular-nums;font-size:20px;line-height:1.1;color:var(--fg)}
+.machine-value small{font-size:12px;color:var(--fg2);white-space:nowrap}
+.machine-row.selected .machine-value small{color:var(--v-accent);font-weight:700}
+.machine-empty{padding:10px 0}
+/* 札は途中で折り返さない。平均出玉と差の間をあける */
+#border-basis{display:inline-block;white-space:nowrap}
+#hit-avg-balls-diff{display:inline-block;margin-left:6px}
