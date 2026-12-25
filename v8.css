@@ -255,6 +255,8 @@ details.group.detail .group h2>span{font-size:12px;text-align:right;overflow-wra
 #machine-find{width:100%;min-height:44px;font-size:16px}
 /* メーカーは2段に収める。余った幅は各ボタンに配る */
 .maker-chips{display:flex;flex-wrap:wrap;gap:6px 4px;min-width:0}
+.maker-break{display:none}
+@media (min-width:360px){.maker-break{display:block;flex:0 0 100%;height:0}.maker-chips{row-gap:3px}}
 .maker-btn{flex:1 1 auto;min-height:44px;padding:0 3px;border:1px solid var(--line);border-radius:999px;background:var(--field);color:var(--fg);font-size:12px;font-weight:600;letter-spacing:0;cursor:pointer;max-width:100%;text-align:center;white-space:nowrap}
 .maker-btn[aria-pressed="true"]{background:var(--v-accent);color:var(--ink);border-color:var(--v-accent)}
 .machine-list{display:grid;gap:6px;min-width:0}

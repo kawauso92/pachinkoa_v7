@@ -2354,7 +2354,7 @@ function renderAddMachine() {
   const today = candidateToday();
   const withSoon = document.getElementById('add-machine-soon').checked;
   const makersEl = document.getElementById('add-machine-makers');
-  makersEl.replaceChildren(...[...new Set(CANDIDATES.map(machineMakerLabel))].sort((a, b) => a.localeCompare(b, 'ja')).map(maker => {
+  makersEl.replaceChildren(...makerButtons([...new Set(CANDIDATES.map(machineMakerLabel))], maker => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'maker-btn';
@@ -2483,12 +2483,28 @@ function onMachineFindInput(value) {
   renderMachinePicker();
 }
 
+// メーカーのボタンの並び。長い名前5つを上段、短い名前6つを下段に分け、上下のすき間をそろえる
+const MAKER_ROWS = [['SANKYO', 'SANYO', 'SanseiR&D', 'DAIICHI', 'ニューギン'], ['京楽', '平和', 'サミー', '藤商事', '大都技研', 'その他']];
+function makerRows(makers) {
+  const lower = MAKER_ROWS[1].filter(m => makers.includes(m));
+  const rest = makers.filter(m => !MAKER_ROWS.flat().includes(m));
+  return [MAKER_ROWS[0].filter(m => makers.includes(m)), [...lower, ...rest]].filter(row => row.length);
+}
+// 段の区切り。幅360px未満では効かせず、入るだけ並べる（v8.css）
+function makerButtons(makers, build) {
+  return makerRows(makers).flatMap((row, i) => {
+    const buttons = row.map(build);
+    if (!i) return buttons;
+    const line = document.createElement('i');
+    line.className = 'maker-break';
+    return [line, ...buttons];
+  });
+}
 // メーカーの複数選択ボタンを描画する。
 function renderMachineMakers(makers) {
   const makersEl = document.getElementById('machine-makers');
   if (!makersEl) return;
-  makersEl.replaceChildren();
-  makers.forEach(maker => {
+  makersEl.replaceChildren(...makerButtons(makers, maker => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'maker-btn';
@@ -2496,8 +2512,8 @@ function renderMachineMakers(makers) {
     btn.setAttribute('data-maker', maker);
     btn.setAttribute('aria-pressed', String(pickerMakers.has(maker)));
     btn.onclick = () => toggleMachineMaker(maker);
-    makersEl.appendChild(btn);
-  });
+    return btn;
+  }));
 }
 
 // 機種一覧の1行（名前・初当たり確率・メーカー・ボーダー・選択中の印）を作る。
