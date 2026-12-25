@@ -9,6 +9,8 @@
  let field=null,value='',replace=true
  const decimal=el=>el.inputMode==='decimal'||el.id==='seisan-slot-rate'||el.id==='seisan-kokan'
  const supported=el=>el instanceof HTMLInputElement&&!el.disabled&&!el.readOnly&&el.type==='number'
+ // 当たり追加・編集の出玉は最後の入力なので、ラウンドを選んであればテンキーの1回で登録まで済ませる
+ const registersHit=el=>el?.id==='modal-balls'&&[...document.querySelectorAll('#round-input-grid .counter-val')].some(v=>parseInt(v.textContent)>0)
  // 下端の入力欄にもスクロールする余地を作り、確定・取消後は元の位置に戻す。
  let scroller,originalTop,originalPadding
  // ほかの場所を押して閉じたときは、余白を一度に消すと画面が下へずれる。
@@ -75,6 +77,7 @@
    for(const k of keys){
      const b=document.createElement('button')
      b.value=b.textContent=k
+     if(k==='確定'&&registersHit(el))b.textContent='登録'
      if(k==='0')b.style.gridColumn=decimal(el)?'span 2':'span 3'
      grid.append(b)
    }
@@ -106,7 +109,12 @@
  }
  function press(k){
    if(k==='cancel'){finish(false);return}
-   if(k==='確定'){finish(true);return}
+   if(k==='確定'){
+     const el=field
+     finish(true)
+     if(registersHit(el)&&parseInt(el.value)>0)confirmHit()
+     return
+   }
    if(k==='戻す'){value=field.value;replace=true;display();return}
    if(k==='clear')value=''
    else if(k==='⌫')value=value.slice(0,-1)
