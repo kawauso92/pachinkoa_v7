@@ -2252,12 +2252,11 @@ function firstSeenDays(prev, kishus, today) {
   (Array.isArray(kishus) ? kishus : []).forEach(k => { if (k && k.name) seen[k.name] = prev ? (prev[k.name] ?? today) : ''; });
   return seen;
 }
-// 使った日・一覧に足した日・導入日のどれも1年より前なら true。履歴を読めていない間は隠さない
-function isUnusedKishu(kishu, usage, candidates, today) {
+// 1年以内に使った台と、自分で足した台だけを残す（App Bが全体のマスタ）。履歴を読めていない間は隠さない
+function isUnusedKishu(kishu, usage, today) {
   if (!kishu || !usage || !usage.used || !Object.keys(usage.used).length) return false;
   const from = oneYearBefore(today), name = kishu.name;
-  const intro = ((Array.isArray(candidates) ? candidates : []).find(c => c.name === name) || {}).intro || '';
-  return ![usage.used[name], (usage.seen || {})[name], intro].some(day => day && day >= from);
+  return ![usage.used[name], (usage.seen || {})[name]].some(day => day && day >= from);
 }
 // ==== 1年使っていない台の純関数（ここまで） ====
 
@@ -2268,7 +2267,7 @@ function readMachineUsage() {
   try { return JSON.parse(localStorage.getItem(MACHINE_USAGE_KEY)) || null; } catch (e) { return null; }
 }
 function isHiddenMachine(k) {
-  return !isTrialKishu(k) && !(S.kishu && S.kishu.name === k.name) && isUnusedKishu(k, machineUsage, CANDIDATES, todayStr());
+  return !isTrialKishu(k) && !(S.kishu && S.kishu.name === k.name) && isUnusedKishu(k, machineUsage, todayStr());
 }
 // 稼働記録を1日1回だけ読み、使った台を覚える。読めないときは前の内容のまま
 async function loadMachineUsage() {
