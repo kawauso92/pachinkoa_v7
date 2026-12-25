@@ -552,8 +552,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 <div class="tab-content active" id="tab-main">
   <div class="guard" id="guard-main">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
-    <div class="guard-msg">先に設定タブで<br>店と機種を選択してください</div>
-    <div class="guard-action">設定へ</div>
+    <div class="guard-msg" id="guard-main-msg">先に設定タブで<br>店と機種を選択してください</div>
+    <div class="guard-action" id="guard-main-action">設定へ</div>
   </div>
   <div id="main-body" style="display:none;">
 
@@ -714,8 +714,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 <div class="tab-content" id="tab-hit">
   <div class="guard" id="guard-hit">
     <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7"/><circle cx="12" cy="12" r="2.5"/></svg>
-    <div class="guard-msg">先に設定タブで<br>店と機種を選択してください</div>
-    <div class="guard-action">設定へ</div>
+    <div class="guard-msg" id="guard-hit-msg">先に設定タブで<br>店と機種を選択してください</div>
+    <div class="guard-action" id="guard-hit-action">設定へ</div>
   </div>
   <div id="hit-body" style="display:none;">
 
@@ -784,8 +784,8 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
 <div class="tab-content" id="tab-border">
   <div class="guard" id="guard-border">
     <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="5" y="4" width="14" height="16" rx="2"/><path d="M9 9h6M9 13h6M9 17h3"/></svg>
-    <div class="guard-msg">先に設定タブで<br>店と機種を選択してください</div>
-    <div class="guard-action">設定へ</div>
+    <div class="guard-msg" id="guard-border-msg">先に設定タブで<br>店と機種を選択してください</div>
+    <div class="guard-action" id="guard-border-action">設定へ</div>
   </div>
   <div id="border-body" style="display:none;">
   <div class="spec-head"><div class="spec-name" id="disp-spec-name">—</div><div class="spec-maker" id="disp-spec-maker">—</div></div>
@@ -862,8 +862,10 @@ html.theme-race .switch[aria-pressed="true"]::after{background:#fff;}
       <div class="row"><label class="row-label" for="in-daiban">台番号</label><span class="row-ctl"><input type="number" inputmode="numeric" placeholder="123" id="in-daiban" oninput="save()"></span></div>
       <div class="row"><label class="row-label" for="in-shop">店</label><span class="row-ctl"><select id="in-shop" onchange="onShopChange()"><option value="">選択してください</option></select></span></div>
       <div class="row">
-        <label class="row-label" for="in-kishu">機種</label>
-        <span class="row-ctl row-ctl-stack">
+        <span class="row-label">機種</span>
+        <span class="row-ctl"><button type="button" class="pick-kishu" id="pick-kishu" onclick="openMachineTab()">機種タブで選ぶ</button></span>
+        <!-- 台は機種タブで選ぶ。下の欄は選択の記憶と復元に使うだけで、画面には出さない -->
+        <span class="row-ctl row-ctl-stack" hidden>
           <select id="in-maker-filter" aria-label="メーカー絞り込み" onchange="onMakerFilterChange()"><option value="">全メーカー</option></select>
           <input id="v-find" type="search" placeholder="機種名で検索" aria-label="機種名で検索">
           <select id="in-kishu" onchange="onKishuChange()"><option value="">選択してください</option></select>
@@ -1787,10 +1789,10 @@ function bindEvents() {
   document.getElementById('nav-border').onclick  = () => switchTab('border');
   document.getElementById('nav-setting').onclick = () => switchTab('setting');
 
-  // ガードタップ→設定へ
-  document.getElementById('guard-main').onclick   = () => switchTab('setting');
-  document.getElementById('guard-hit').onclick    = () => switchTab('setting');
-  document.getElementById('guard-border').onclick = () => switchTab('setting');
+  // 案内を押したら、足りないもの（店か台）を選ぶタブへ
+  document.getElementById('guard-main').onclick = openGuardTarget;
+  document.getElementById('guard-hit').onclick = openGuardTarget;
+  document.getElementById('guard-border').onclick = openGuardTarget;
 
   // 打ち手チップはbuildUchiChips()で生成するのでここでは不要
 
@@ -1987,13 +1989,33 @@ function switchTab(name) {
 // =============================================
 // ガード表示
 // =============================================
+// 店は設定タブ、台は機種タブで選ぶ。足りないほうへ案内する
+function guardText(hasShop, hasKishu) {
+  if (!hasShop && !hasKishu) return ['店と台を選んでください', '店を選ぶ'];
+  return hasShop ? ['打つ台を選んでください', '台を選ぶ'] : ['店を選んでください', '店を選ぶ'];
+}
+function openMachineTab() {
+  switchTab('border');
+  window.scrollTo(0, 0);
+}
+function openGuardTarget() {
+  if (S.shop && !S.kishu) { openMachineTab(); return; }
+  switchTab('setting');
+  window.scrollTo(0, 0);
+}
 function updateGuard() {
   const ready = !!(S.shop && S.kishu);
+  const [message, action] = guardText(!!S.shop, !!S.kishu);
+  for (const tab of ['main', 'hit', 'border']) {
+    document.getElementById('guard-' + tab + '-msg').textContent = message;
+    document.getElementById('guard-' + tab + '-action').textContent = action;
+  }
+  document.getElementById('pick-kishu').textContent = S.kishu ? kishuDisplayName(S.kishu) : '機種タブで選ぶ';
   document.getElementById('guard-main').classList.toggle('show', !ready);
   document.getElementById('main-body').style.display = ready ? 'block' : 'none';
   document.getElementById('guard-hit').classList.toggle('show', !ready);
   document.getElementById('hit-body').style.display = ready ? 'block' : 'none';
-  document.getElementById('guard-border').classList.toggle('show', !ready);
+  document.getElementById('guard-border').classList.toggle('show', !!S.kishu && !S.shop); // 台が未選択なら、すぐ下の一覧で選べる
   document.getElementById('border-body').style.display = ready ? 'block' : 'none';
   // 台を選ぶ一覧は、店や機種が未選択でも隠さず最新の選択印にする
   renderMachinePicker();
@@ -2404,10 +2426,10 @@ function buildCandidateRow(c, today) {
   const btn = document.createElement('button');
   btn.type = 'button';
   btn.className = 'btn sub';
-  btn.disabled = registered || !!addingMachineId;
-  btn.textContent = registered ? '追加済み' : addingMachineId === c.id ? '追加中…' : '追加';
-  btn.setAttribute('aria-label', c.name + 'を' + (registered ? '追加済み' : '追加'));
-  btn.onclick = () => addCandidateMachine(c.id);
+  btn.disabled = !!addingMachineId;
+  btn.textContent = registered ? '選ぶ' : addingMachineId === c.id ? '追加中…' : '追加';
+  btn.setAttribute('aria-label', c.name + 'を' + (registered ? '打つ台に選ぶ' : '追加'));
+  btn.onclick = registered ? () => { closeAddMachine(); selectKishuFromPicker(c.name); openMachineTab(); } : () => addCandidateMachine(c.id);
   row.append(info, btn);
   return row;
 }
@@ -2442,7 +2464,7 @@ async function addCandidateMachine(id) {
     adoptMasters(data);
     buildKishuSelect();
     renderMachinePicker();
-    setAddMachineStatus('「' + c.name + '」を追加しました');
+    setAddMachineStatus('「' + c.name + '」を追加しました。「選ぶ」を押すと打つ台になります');
   } catch (e) {
     setAddMachineStatus('追加を確認できません。開き直して確かめてください。（' + e.message + '）', true);
   } finally {
@@ -2523,7 +2545,7 @@ function buildMachineRow(k, selected) {
   row.className = 'machine-row' + (isSelected ? ' selected' : '');
   row.setAttribute('data-kishu', k.name);
   row.setAttribute('aria-current', isSelected ? 'true' : 'false');
-  row.onclick = () => selectKishuFromPicker(k.name);
+  row.onclick = () => { selectKishuFromPicker(k.name); openMachineTab(); }; // 選んだ台のスペックが見える位置へ戻す
 
   const info = document.createElement('span');
   info.className = 'machine-info';
@@ -3181,7 +3203,7 @@ function updateHeader() {
 // =============================================
 let editingHitIndex = null; // 編集中の当たり位置。追加・モーダルを閉じたときは null
 function openModal() {
-  if (!S.kishu) { showAlert('設定タブで機種を選択してください'); return; }
+  if (!S.kishu) { showAlert('機種タブで打つ台を選んでください'); return; }
   hideDialog(); // 前回の警告が残っていれば解除
   editingHitIndex = null; // 追加は必ず初期化して開く
   document.getElementById('modal-title').textContent = '当たり追加';
@@ -3189,7 +3211,7 @@ function openModal() {
   document.getElementById('hitModal').classList.add('show');
 }
 function openEditModal(index) {
-  if (!S.kishu) { showAlert('設定タブで機種を選択してください'); return; }
+  if (!S.kishu) { showAlert('機種タブで打つ台を選んでください'); return; }
   const hit = S.hits[index];
   if (!hit || typeof hit !== 'object') { showAlert('この当たり記録は編集できません'); return; }
   hideDialog(); // 前回の警告が残っていれば解除

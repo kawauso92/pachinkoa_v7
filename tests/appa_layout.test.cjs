@@ -157,7 +157,7 @@ function createApp() {
     documentElement: makeNode('html'),
   };
   const context = vm.createContext({
-    window: { addEventListener() {} },
+    window: { addEventListener() {}, scrollTo() {} },
     document,
     localStorage: {
       getItem: k => (storage.has(k) ? storage.get(k) : null),
@@ -324,6 +324,15 @@ function createApp() {
   assert.ok(selectedRow().className.includes('selected'));
   assert.equal(selectedRow().children[1].children[1].textContent, '選択中');
   assert.deepEqual(app.json('undoLog'), ['begin', 'commit'], '選択は設定タブと同じ元に戻す区切りを通る');
+
+  // 足りないほうへ案内する。台が未選択のときは、下の一覧で選べるので機種タブの案内は出さない
+  assert.deepEqual(app.json("[[false,false],[true,false],[false,true]].map(([a, b]) => guardText(a, b)[1])"), ['店を選ぶ', '台を選ぶ', '店を選ぶ']);
+  assert.equal(app.get('guard-border-action').textContent, '店を選ぶ');
+  assert.equal(app.get('pick-kishu').textContent, 'ベータ', '設定の機種欄に選んだ台が出る');
+  app.run('S.kishu = null; updateGuard();');
+  assert.equal(app.get('guard-border').classList.contains('show'), false);
+  assert.equal(app.get('guard-main').classList.contains('show'), true);
+  assert.equal(app.get('pick-kishu').textContent, '機種タブで選ぶ');
 
   // 設定タブから選んだときと同じ結果（同じ関数を通る）。
   app.run("S.kishu = null; document.getElementById('in-kishu').value = ''; renderMachinePicker();");

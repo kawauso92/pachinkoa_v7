@@ -298,3 +298,8 @@ details.group.detail .group h2>span{font-size:12px;text-align:right;overflow-wra
 .machine-tag.warn{color:var(--minus);border-color:currentColor}
 #machine-unused{width:100%;min-height:44px;margin-top:8px;font-size:14px}
 #machine-unused[hidden]{display:none}
+
+/* 設定の「機種」。押すと機種タブで選べる */
+.pick-kishu{flex:1;min-width:0;min-height:44px;padding:4px 0;border:0;background:none;color:var(--fg);font:inherit;font-size:16px;text-align:right;overflow-wrap:anywhere}
+.pick-kishu::after{content:'›';margin-left:8px;color:var(--fg2)}
+.row-ctl[hidden]{display:none}
