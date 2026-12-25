@@ -1,6 +1,8 @@
 // スペック詳細の表（名前と行の配列）から、台のタイプを決めずに1Rトータルを計算する
 // 考え方：時短条件の1行＝1つのモード。各モードを「当たる・c時短で移る・使い切る」で抜け、次のモードへ移る。
 // 長い目で各モードに入る割合を出し、1Rトータル＝低ベースで回した回転数÷取れたR数 とする
+// Nodeでは module.exports、Google Apps Script ではグローバル HYOU だけを公開する
+(function (root) {
 'use strict';
 const num = t => { const m = /[\d,]+(?:\.\d+)?/.exec(t || ''); return m ? +m[0].replace(/,/g, '') : null; };
 const den = t => { const m = /1\/([\d.,]+)/.exec(t || ''); return m ? +m[1].replace(/,/g, '') : null; };
@@ -201,4 +203,6 @@ function calculate(tables) {
   const R = sum('R'), spins = sum('spins'), lowHits = sum('lowHits');
   return { total1R: spins / R, avgRounds: R / lowHits, hatsua: spins / lowHits, renchan: sum('hits') / lowHits, notes, modes: nodes.map((x, i) => ({ key: x.key, share: pi[i], miss: x.miss, R: x.R })) };
 }
-module.exports = { readTables, build, stationary, calculate, num, den };
+const api = { readTables, build, stationary, calculate, num, den };
+if (typeof module !== 'undefined' && module.exports) module.exports = api; else root.HYOU = api;
+})(typeof globalThis !== 'undefined' ? globalThis : this);
