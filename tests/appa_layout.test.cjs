@@ -295,6 +295,22 @@ function createApp() {
   assert.match(allText(listEl.children[0].children[0].children[1]), /その他/);
   clickMaker('その他');
 
+  // 試し打ちは、検索・メーカー・1年使っていない台の扱いに関係なく、いつも一番上に1件だけ出る。
+  for (const trialName of ['試し打ち', '試しうち']) {
+    app.run(`KISHU.push({ name: '${trialName}', maker: 'その他', hatsua: 0, heikin: 0, heiren: 0, total: 0, total1R: 0, jikan: 0, rounds: [] }); renderMachinePicker();`);
+    assert.deepEqual(rowNames(), ['試し打ち', 'アルファ', 'ベータ', 'ガンマ', 'アルファ2'], trialName + 'が先頭');
+    clickMaker('A');
+    app.run("onMachineFindInput('アルファ2')");
+    assert.deepEqual(rowNames(), ['試し打ち', 'アルファ2'], '絞り込み中も先頭');
+    app.run("onMachineFindInput('')");
+    clickMaker('A');
+    const trialRow = app.get('machine-list').children[0];
+    assert.equal(trialRow.children[1].children.length, 0, '試し打ちにボーダーは出さない');
+    trialRow.onclick();
+    assert.equal(app.run('S.kishu.name'), trialName, '押すと試し打ちが選ばれる');
+    app.run("KISHU.pop(); S.kishu = null; document.getElementById('in-kishu').value = ''; renderMachinePicker();");
+  }
+
   // 店が未選択でも一覧は見え、一覧から選ぶと設定タブのセレクトと一致する。
   app.run('undoLog = []');
   clickRow('ベータ');

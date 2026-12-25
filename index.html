@@ -2354,17 +2354,15 @@ function renderAddMachine() {
   const today = candidateToday();
   const withSoon = document.getElementById('add-machine-soon').checked;
   const makersEl = document.getElementById('add-machine-makers');
-  const left = makersEl.scrollLeft;
   makersEl.replaceChildren(...[...new Set(CANDIDATES.map(machineMakerLabel))].sort((a, b) => a.localeCompare(b, 'ja')).map(maker => {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'maker-btn';
-    btn.textContent = maker;
+    btn.textContent = maker === 'SanseiR&D' ? 'Sansei' : maker;
     btn.setAttribute('aria-pressed', String(addMachineMakers.has(maker)));
     btn.onclick = () => toggleAddMachineMaker(maker);
     return btn;
   }));
-  makersEl.scrollLeft = left;
   const shown = sortCandidates(filterMachineList(CANDIDATES, document.getElementById('add-machine-find').value, [...addMachineMakers]), today)
     .filter(c => withSoon || candidateStage(c, today) !== 'soon');
   listEl.replaceChildren(...shown.map(c => buildCandidateRow(c, today)));
@@ -2494,7 +2492,7 @@ function renderMachineMakers(makers) {
     const btn = document.createElement('button');
     btn.type = 'button';
     btn.className = 'maker-btn';
-    btn.textContent = maker;
+    btn.textContent = maker === 'SanseiR&D' ? 'Sansei' : maker;
     btn.setAttribute('data-maker', maker);
     btn.setAttribute('aria-pressed', String(pickerMakers.has(maker)));
     btn.onclick = () => toggleMachineMaker(maker);
@@ -2522,7 +2520,7 @@ function buildMachineRow(k, selected) {
   if (kishuDoubt(k, CANDIDATES)) meta.append(machineTag('ずれ注意', 'warn'));
   const makerEl = document.createElement('span');
   makerEl.className = 'machine-part';
-  makerEl.textContent = machineMakerLabel(k);
+  makerEl.textContent = isTrialKishu(k) ? '収支だけ記録' : machineMakerLabel(k);
   meta.append(...machineTraits(k).map(text => machineTag(text)), makerEl);
   info.append(nameEl, meta);
 
@@ -2534,7 +2532,8 @@ function buildMachineRow(k, selected) {
   borderEl.textContent = border !== null ? border.toFixed(1) : '—';
   const tag = document.createElement('small');
   tag.textContent = isSelected ? '選択中' : 'ボーダー';
-  value.append(borderEl, tag);
+  if (isTrialKishu(k)) value.append(...(isSelected ? [tag] : []));
+  else value.append(borderEl, tag);
 
   row.append(info, value);
   return row;
@@ -2554,21 +2553,24 @@ function renderMachinePicker() {
   const unused = matched.filter(isHiddenMachine);
   // 名前で探しているときは、使っていない台も出す
   const showAll = showUnusedMachines || !!String(pickerFindTerm ?? '').trim();
-  const shown = showAll ? matched : matched.filter(k => !unused.includes(k));
+  // 試し打ちは、検索・メーカー・並び順に関係なくいつも一番上に出す
+  const trial = findTrialKishu(kishuList);
+  const machines = (showAll ? matched : matched.filter(k => !unused.includes(k))).filter(k => !isTrialKishu(k));
   const more = document.getElementById('machine-unused');
   if (more) {
     more.hidden = !unused.length || !!String(pickerFindTerm ?? '').trim();
     more.textContent = showUnusedMachines ? '1年使っていない台を隠す' : '1年使っていない台も出す（' + unused.length + '台）';
   }
   listEl.replaceChildren();
-  if (!shown.length) {
+  if (trial) listEl.appendChild(buildMachineRow(trial, S.kishu));
+  if (!machines.length) {
     const empty = document.createElement('p');
     empty.className = 'note machine-empty';
     empty.textContent = '見つかりません';
     listEl.appendChild(empty);
     return;
   }
-  shown.forEach(k => listEl.appendChild(buildMachineRow(k, S.kishu)));
+  machines.forEach(k => listEl.appendChild(buildMachineRow(k, S.kishu)));
 }
 
 // =============================================
