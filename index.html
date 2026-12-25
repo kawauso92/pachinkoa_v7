@@ -2214,10 +2214,20 @@ function candidateToKishu(c) {
   return { name: c.name, maker: c.maker, heikin: Math.round(c.balls / c.heiren), total: Math.round(c.hatsua / c.heiren * 1000) / 1000,
     total1R: c.total1R, jikan: c.jikan, hatsua: c.hatsua, heiren: c.heiren, rounds: c.rounds.map(r => ({ ...r })) };
 }
-// 計算が合っていない候補の値を、そのまま登録して使っている台か
-function isProvisionalKishu(k, candidates) {
+// 公表値から裏どりが済んだ登録値の照合コード（機種名と1Rトータル）。数字は載せない。値を変えると照合が外れ、また印が付く
+const CHECKED_KISHU = new Set(['de0124f', '8cc4d266', '4c95bdfd', '906f1a78', 'edeecb76', '4e53fdc2', 'a907621b']);
+function kishuCheckCode(k) {
+  let code = 0x811c9dc5;
+  for (const ch of k.name + '|' + Number(k.total1R).toFixed(3)) code = Math.imul(code ^ ch.codePointAt(0), 0x01000193) >>> 0;
+  return code.toString(16);
+}
+// 登録値がずれている可能性があれば理由、無ければ ''
+function kishuDoubt(k, candidates) {
   const c = k && candidates.find(x => x.name === k.name);
-  return !!c && c.judge === '要確認' && Math.abs(Number(k.total1R) - c.total1R) < 0.002;
+  if (!c || CHECKED_KISHU.has(kishuCheckCode(k))) return '';
+  const pct = (c.border / (250 * Number(k.hatsua) / (Number(k.heikin) * Number(k.heiren))) - 1) * 100;
+  const far = Math.abs(pct) >= 1 && Math.abs(c.total1R / Number(k.total1R) - 1) >= 0.01;
+  return [c.judge === '要確認' ? '元の確率が仮の値' : '', far ? `大リストとボーダーが${Math.abs(pct).toFixed(1)}%ちがう` : ''].filter(Boolean).join('、');
 }
 // ==== 機種候補（大リスト）の純関数（ここまで） ====
 
@@ -2262,6 +2272,12 @@ async function loadMachineUsage() {
   const today = todayStr(), prev = machineUsage;
   const next = { day: prev ? prev.day : '', used: prev ? prev.used : {}, seen: firstSeenDays(prev && prev.seen, KISHU, today) };
   if (!KISHU.length) return;
+  if (next.day !== today || !CANDIDATES.length) {
+    try { // 「ずれ注意」の印に使う大リスト。読めないときは前回の一覧のまま
+      const list = parseCandidates((await readGasJson(GAS_URL + '?action=listKishuCandidates')).items);
+      if (list.length) { CANDIDATES = list; localStorage.setItem(CANDIDATES_KEY, JSON.stringify(list)); }
+    } catch (e) { console.warn('大リストの読み込みに失敗:', e); }
+  }
   if (next.day !== today) {
     try {
       const used = lastUsedDays((await readGasJson(GAS_URL + '?action=records&limit=100000')).records);
@@ -2500,7 +2516,7 @@ function buildMachineRow(k, selected) {
   nameEl.textContent = kishuDisplayName(k);
   const meta = document.createElement('span');
   meta.className = 'machine-meta';
-  if (isProvisionalKishu(k, CANDIDATES)) meta.append(machineTag('仮の値', 'warn'));
+  if (kishuDoubt(k, CANDIDATES)) meta.append(machineTag('ずれ注意', 'warn'));
   const makerEl = document.createElement('span');
   makerEl.className = 'machine-part';
   makerEl.textContent = machineMakerLabel(k);
